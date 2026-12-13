@@ -904,14 +904,14 @@ const HAM={
 stepper("h",HAM);
 
 /* ---------- Mini-jeux ---------- */
-const PARTS=[["Mât",214,45],["Grand-voile",180,125],["Foc",272,150],["Pataras",86,182],["Hauban",226,184],["Bôme",145,171],["Hale-bas",192,190],["Coque",290,222],["Quille",222,276],["Safran",121,262]];
+const PARTS=[["Mât",214,45,"le mât"],["Grand-voile",180,125,"la grand-voile"],["Foc",272,150,"le foc"],["Pataras",86,182,"le pataras"],["Hauban",226,184,"le hauban"],["Bôme",145,171,"la bôme"],["Hale-bas",192,190,"le hale-bas"],["Coque",290,222,"la coque"],["Quille",222,276,"la quille"],["Safran",121,262,"le safran"]];
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const short=t=>t.split(/[.:;]/)[0];
 let game="piece",G={};
 const GAMES={
  piece(){G={order:shuffle(PARTS.map((p,i)=>i)),k:0,ok:0};const base=$("profil").innerHTML.replace(/<g font-size[\s\S]*?<\/g>/,"");
   $("gBox").innerHTML=`<h3 id="gQ"></h3><svg id="gSv" viewBox="0 0 420 310" role="img" aria-label="Voilier de profil avec des repères numérotés">${base}${PARTS.map((p,i)=>`<g class="mk" data-i="${i}" tabindex="0" role="button" aria-label="Repère ${i+1}"><circle cx="${p[1]}" cy="${p[2]}" r="12"/><text x="${p[1]}" y="${p[2]+5}" text-anchor="middle" font-size="13">${i+1}</text></g>`).join("")}</svg><p id="gR" style="font-weight:600"></p><div class="row"><button id="gAgain">Nouvelle partie</button></div>`;
-  const ask=()=>{$("gQ").textContent=G.k<PARTS.length?`Repère ${G.k+1} / ${PARTS.length} : où est ${/^[AEIOUÉÂ]/.test(PARTS[G.order[G.k]][0])?"l'":"le ou la "}${PARTS[G.order[G.k]][0].toLowerCase()} ?`:`Score : ${G.ok} / ${PARTS.length}`};
+  const ask=()=>{$("gQ").textContent=G.k<PARTS.length?`Repère ${G.k+1} / ${PARTS.length} : où est ${PARTS[G.order[G.k]][3]} ?`:`Score : ${G.ok} / ${PARTS.length}`};
   const pick=i=>{if(G.k>=PARTS.length)return;const t=G.order[G.k],good=+i===t;if(good)G.ok++;$("gR").textContent=good?`Exact : ${PARTS[t][0]}.`:`Non, c'était le repère ${t+1} (${PARTS[t][0]}).`;$("gR").style.color=good?"var(--tri)":"var(--bab)";G.k++;ask();
    if(G.k===PARTS.length){gain(G.ok*2,"Nomme la pièce");if(G.ok>=9)award("pieces")}};
   $("gSv").onclick=e=>{const m=e.target.closest(".mk");if(m)pick(m.dataset.i)};$("gSv").onkeydown=e=>{const m=e.target.closest(".mk");if(m&&(e.key==="Enter"||e.key===" ")){e.preventDefault();pick(m.dataset.i)}};
