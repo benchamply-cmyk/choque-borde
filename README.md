@@ -26,6 +26,7 @@ Pas d'étape de build : le dossier `app/` est publié tel quel (voir `netlify.to
 
 ## Historique
 
+- v0.3 (en cours, branche v0.3) : nom Choque&Borde, module Sécurité / homme à la mer, quiz adaptatif, niveaux et badges, 4 mini-jeux, 10 situations, fiche à bord.
 - v0.2 (13/12/2026) : public équipier, bascule monocoque/catamaran, modules Mouillage et Port, quiz 24 questions, PWA hors ligne.
 - v0.1 (11/12/2026) : premier prototype.
 

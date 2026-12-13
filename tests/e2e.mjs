@@ -25,6 +25,30 @@ try {
     ok(await p.evaluate(() => document.documentElement.scrollWidth) <= w, `${name} : pas de débordement horizontal`);
     await p.close();
   }
+  // Mini-jeux et situations : parties complètes
+  {
+    const p = await b.newPage({ viewport: { width: 1280, height: 900 } });
+    p.on('pageerror', e => errs.push(`jeux: ${e.message}`));
+    await p.goto(url); await p.waitForTimeout(500);
+    await p.click('[data-game=piece]');
+    for (let i = 0; i < 10; i++) await p.locator('#gSv .mk').nth(i).click();
+    ok(/Score/.test(await p.textContent('#gQ')), 'Nomme la pièce : partie terminée');
+    await p.click('[data-game=ordre]');
+    for (let k = 0; k < 12 && await p.locator('#gPool button').count(); k++) await p.locator(`#gPool button[data-i="${k}"]`).click();
+    ok(/Termin|Parfait/.test(await p.textContent('#gR')), 'Remets dans l\'ordre : partie terminée');
+    await p.click('[data-game=amarre]');
+    for (let i = 0; i < 5; i++) { await p.locator('#gO button').first().click(); await p.click('#gN'); }
+    ok(/Score/.test(await p.textContent('#gQ')), 'Quelle amarre ? : partie terminée');
+    await p.click('[data-game=barre]'); await p.click('#gGo');
+    for (let i = 0; i < 10; i++) { await p.click('#gL'); await p.click('#gB'); }
+    await p.waitForTimeout(31000);
+    ok(/%/.test(await p.textContent('#gR')), 'Barre aux penons : partie terminée');
+    for (let i = 0; i < 10; i++) { await p.locator('#scO button').nth(1).click(); await p.click('#scNext'); }
+    const xp = await p.evaluate(() => JSON.parse(localStorage.getItem('voile-prog')).xp);
+    ok(xp > 0, `points gagnés (${xp})`);
+    const nb = await p.locator('.bd.on').count(); ok(nb >= 2, `badges débloqués (${nb}) : ` + await p.evaluate(() => localStorage.getItem('voile-prog')));
+    await p.close();
+  }
   const ctx = await b.newContext(); const p = await ctx.newPage();
   await p.goto(url); await p.waitForTimeout(1500); await p.reload(); await p.waitForTimeout(800);
   ok(await p.evaluate(() => navigator.serviceWorker.getRegistration().then(r => !!r?.active)), 'service worker actif');
