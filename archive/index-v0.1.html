@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Apprendre la voile</title>
+<meta name="claude:search" content="Application pédagogique interactive pour apprendre la navigation à voile en français. On fait tourner un voilier face au vent pour voir les allures, on règle les voiles avec les penons, on calcule le vent apparent et le cap, on suit les manœuvres et les nœuds pas à pas, puis on se teste avec un quiz. Style marin, bleu océan, rouge bâbord et vert tribord. Aussi appelé cours de voile, initiation voile, manuel de navigation.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#07141d);--ink:light-dark(#0d1b26,#e8f1f7);--mut:light-dark(#4a5d6b,#9db3c3);
+--sea:light-dark(#0b5f8f,#0a3a57);--sea2:light-dark(#e6f1f8,#0c2333);--line:light-dark(#cfdde7,#1d3a4f);
+--bab:#d7263d;--tri:#13955a;--acc:light-dark(#d7263d,#ff5a6e);--card:light-dark(#f4f8fb,#0c1d29);--sail:light-dark(#ffffff,#f1f5f8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0 0 .4em}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(28px,4vw,40px)}h3{font-size:22px}
+p{margin:0 0 .8em;max-width:68ch}
+a{color:inherit}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.top{background:var(--sea);color:#fff}
+.top p{color:#dcecf6}
+nav.scroll{position:sticky;top:0;z-index:5;display:flex;gap:4px;overflow-x:auto;background:var(--sea);padding:8px max(5vw,16px);border-bottom:1px solid rgba(255,255,255,.15)}
+nav.scroll a{flex:none;color:#fff;text-decoration:none;padding:10px 12px;border-radius:8px;font-weight:600;font-size:15px}
+nav.scroll a:hover,nav.scroll a:focus-visible{background:rgba(255,255,255,.16);outline:none}
+nav.scroll a.done::after{content:" ✓";color:#9ff0c4}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(16px,3vw,40px);align-items:center}
+@media(max-width:820px){.hero,.two{grid-template-columns:minmax(0,1fr)!important}}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,3vw,40px);align-items:start}
+svg{display:block;width:100%;height:auto}
+.panel{background:rgba(255,255,255,.08);border-radius:14px;padding:18px}
+.big{font-family:"Barlow Condensed",sans-serif;font-size:clamp(34px,5vw,48px);font-weight:700;line-height:1}
+.tag{display:inline-block;padding:2px 10px;border-radius:99px;font-weight:600;font-size:14px;color:#fff}
+.b{background:var(--bab)}.t{background:var(--tri)}.n{background:#5b6f7d}
+label{display:block;font-weight:600;margin:10px 0 2px}
+input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
+.top input[type=range]{accent-color:#fff}
+input[type=number],select{font:16px Barlow,sans-serif;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%;min-height:44px}
+button{font:600 16px Barlow,sans-serif;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.p{background:var(--sea);color:#fff;border-color:transparent}
+.top button{background:#fff;color:#0b5f8f;border:0}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.alt{background:var(--sea2)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.alt .card{background:var(--bg)}
+.card h3{margin-bottom:.3em}
+.mut{color:var(--mut)}
+.small{font-size:14px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.tabs button[aria-selected=true]{background:var(--sea);color:#fff;border-color:transparent}
+ol.steps{list-style:none;padding:0;margin:0;counter-reset:s}
+ol.steps li{counter-increment:s;padding:10px 12px 10px 48px;position:relative;border-radius:10px;margin-bottom:6px;opacity:.55}
+ol.steps li::before{content:counter(s);position:absolute;left:10px;top:9px;width:28px;height:28px;border-radius:50%;background:var(--line);display:grid;place-items:center;font-weight:700}
+ol.steps li.on{opacity:1;background:var(--card);border:1px solid var(--line)}
+ol.steps li.on::before{background:var(--sea);color:#fff}
+ol.steps li.ok{opacity:.85}
+.cmd{display:inline-block;background:var(--acc);color:#fff;border-radius:10px 10px 10px 2px;padding:2px 10px;font-weight:600;margin-bottom:4px}
+.bar{height:22px;border-radius:6px;background:var(--sea);margin:4px 0}
+.bars div{display:grid;grid-template-columns:110px minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+.pen{stroke-linecap:round;fill:none;stroke-width:4}
+.wave{animation:wv .35s infinite alternate ease-in-out;transform-box:fill-box;transform-origin:left center}
+@keyframes wv{from{transform:rotate(-18deg)}to{transform:rotate(18deg)}}
+.flap{animation:fl .25s infinite alternate}
+@keyframes fl{from{opacity:.55}to{opacity:1}}
+.q button.opt{display:block;width:100%;text-align:left;margin:6px 0}
+.q button.right{background:var(--tri);color:#fff}
+.q button.wrong{background:var(--bab);color:#fff}
+footer{font-size:14px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<nav class="scroll" id="nav" aria-label="Modules">
+<a href="#allures">Allures</a><a href="#bases">Bases</a><a href="#reglages">Réglages</a><a href="#vent">Vent apparent</a><a href="#cap">Cap</a><a href="#manoeuvres">Manœuvres</a><a href="#voilure">Changer de voiles</a><a href="#noeuds">Nœuds</a><a href="#quiz">Quiz</a>
+</nav>
+
+<!-- ALLURES (hero) -->
+<section class="band top" id="allures">
+<div class="in hero">
+<div>
+<svg id="rose" viewBox="-160 -160 320 320" role="img" aria-label="Voilier vu du dessus, vent venant du haut"></svg>
+</div>
+<div>
+<h1>Apprendre la voile</h1>
+<p>Le vent vient du haut. Faites tourner le bateau : l'allure, l'amure et la position des voiles suivent.</p>
+<div class="panel">
+<div class="row" style="justify-content:space-between"><div><div class="big" id="aName">Près</div><div id="aDeg" class="small">45° du vent</div></div><span class="tag" id="aAm">Bâbord amure</span></div>
+<label for="th">Angle du bateau par rapport au vent</label>
+<input type="range" id="th" min="-180" max="180" step="5" value="45">
+<div class="row"><button id="lof">Lofer (vers le vent)</button><button id="abat">Abattre (s'éloigner du vent)</button></div>
+<p id="aTip" style="margin-top:12px"></p>
+</div>
+</div>
+</div>
+</section>
+
+<!-- BASES -->
+<section class="band" id="bases">
+<div class="in">
+<h2>Le bateau et ses mots</h2>
+<div class="two">
+<svg viewBox="0 0 420 310" role="img" aria-label="Voilier vu de profil avec le nom des pièces" id="profil">
+<path d="M0 214H420V310H0Z" fill="var(--sea2)"/>
+<path d="M62 200H352Q340 236 305 240H112Q76 234 62 200Z" fill="var(--ink)"/>
+<path d="M205 240L212 292H240L236 240Z" fill="var(--ink)"/>
+<path d="M118 240L112 278H128L134 240Z" fill="var(--ink)"/>
+<path d="M214 34V170Q170 120 120 168Z" fill="var(--sail)" stroke="var(--ink)" stroke-width="2"/>
+<path d="M218 52L340 196Q300 180 248 192Z" fill="var(--sail)" stroke="var(--ink)" stroke-width="2"/>
+<line x1="214" y1="28" x2="214" y2="200" stroke="var(--ink)" stroke-width="4"/>
+<line x1="214" y1="170" x2="112" y2="172" stroke="var(--ink)" stroke-width="5"/>
+<line x1="214" y1="34" x2="348" y2="200" stroke="var(--mut)" stroke-width="1.5"/>
+<line x1="214" y1="30" x2="70" y2="202" stroke="var(--mut)" stroke-width="1.5"/>
+<line x1="214" y1="60" x2="228" y2="200" stroke="var(--mut)" stroke-width="1.5"/>
+<line x1="170" y1="172" x2="200" y2="196" stroke="var(--mut)" stroke-width="1.5"/>
+<g font-size="13" font-family="Barlow" fill="var(--ink)">
+<text x="222" y="22">Mât</text>
+<text x="132" y="100">Grand-voile</text>
+<text x="262" y="132">Foc / génois</text>
+<text x="300" y="70">Étai</text><line x1="298" y1="74" x2="272" y2="100" stroke="var(--ink)"/>
+<text x="40" y="110">Pataras</text><line x1="88" y1="112" x2="124" y2="137" stroke="var(--ink)"/>
+<text x="238" y="160">Hauban</text><line x1="236" y1="156" x2="224" y2="150" stroke="var(--ink)"/>
+<text x="92" y="188">Bôme</text>
+<text x="146" y="198">Hale-bas</text>
+<text x="250" y="230" fill="#fff">Coque</text>
+<text x="246" y="282">Quille</text>
+<text x="64" y="282">Safran</text>
+<text x="356" y="232">Avant</text>
+<text x="4" y="230">Arrière</text>
+</g>
+</svg>
+<div>
+<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr))">
+<div class="card"><h3><span style="color:var(--bab)">Bâbord</span> / <span style="color:var(--tri)">tribord</span></h3><p class="small">Gauche / droite en regardant l'avant. Feu rouge à bâbord, vert à tribord. Moyen mnémotechnique : « batterie » (bâ-gauche, tri-droite).</p></div>
+<div class="card"><h3>Au vent / sous le vent</h3><p class="small">Le côté qui reçoit le vent / le côté abrité, vers lequel le bateau gîte.</p></div>
+<div class="card"><h3>Lofer / abattre</h3><p class="small">Lofer : rapprocher l'avant du lit du vent. Abattre : l'en éloigner.</p></div>
+<div class="card"><h3>Border / choquer</h3><p class="small">Border : tirer l'écoute, rapprocher la voile de l'axe. Choquer : relâcher.</p></div>
+<div class="card"><h3>Amure</h3><p class="small">Côté d'où vient le vent. Vent sur bâbord = bâbord amure. Bâbord amure doit priorité à tribord amure.</p></div>
+<div class="card"><h3>Écoute, drisse, bout</h3><p class="small">Écoute : règle l'angle d'une voile. Drisse : la hisse. Bout (prononcé « boute ») : tout cordage à bord.</p></div>
+</div>
+</div>
+</div>
+<h3 style="margin-top:24px">Pourquoi un voilier avance</h3>
+<div class="grid">
+<div class="card"><h3>Au près : la voile est une aile</h3><p class="small">L'air qui contourne la voile accélère côté sous le vent et crée une dépression : c'est la portance. La quille ou la dérive empêche le bateau de glisser de côté et transforme cette force en avancée.</p></div>
+<div class="card"><h3>Au portant : la voile pousse</h3><p class="small">Vent de l'arrière, la voile fait obstacle et le vent la pousse. C'est moins efficace qu'au près en vitesse relative, car le vent apparent baisse.</p></div>
+<div class="card"><h3>Zone morte</h3><p class="small">Aucun voilier ne remonte droit dans le vent : environ 40 à 45° de chaque côté pour un croiseur. Pour aller au vent, on tire des bords (on louvoie).</p></div>
+<div class="card"><h3>Équilibre : ardent ou mou</h3><p class="small">Un bateau ardent a tendance à lofer seul (trop de toile à l'arrière, trop de gîte) ; un bateau mou à abattre. Un léger ardent est recherché, il rend la barre vivante et sûre.</p></div>
+</div>
+</div>
+</section>
+
+<!-- REGLAGES -->
+<section class="band alt" id="reglages">
+<div class="in">
+<h2>Régler ses voiles avec les penons</h2>
+<p>Les penons sont des brins de laine collés sur le guindant du foc, de chaque côté. Quand les deux filent à l'horizontale, l'écoulement est propre.</p>
+<div class="two">
+<div class="card">
+<label for="pA">Angle du bateau au vent : <span id="pAv"></span></label>
+<input type="range" id="pA" min="35" max="100" step="1" value="50">
+<label for="pS">Écoute de foc (angle de la voile) : <span id="pSv"></span></label>
+<input type="range" id="pS" min="4" max="60" step="1" value="12">
+<svg id="pen" viewBox="0 0 320 150" role="img" aria-label="Penons du foc"></svg>
+<p id="pTip" style="font-weight:600"></p>
+<p class="small mut">Règle : penon au vent qui décroche, on borde ou on abat. Penon sous le vent qui décroche, on choque ou on lofe. Dans le doute, on choque jusqu'au faseyement puis on reborde juste ce qu'il faut.</p>
+</div>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Réglage</th><th>Effet</th><th>Quand l'utiliser</th></tr></thead>
+<tbody id="regT"></tbody>
+</table>
+</div>
+</div>
+</div>
+</section>
+
+<!-- VENT APPARENT -->
+<section class="band" id="vent">
+<div class="in">
+<h2>Vent réel, vent apparent</h2>
+<p>Le vent que l'on ressent à bord (et que voient penons et girouette) est la somme du vent réel et du vent créé par la vitesse du bateau. Il vient toujours de plus en avant que le vent réel.</p>
+<div class="two">
+<svg id="va" viewBox="-150 -150 300 300" role="img" aria-label="Triangle des vents"></svg>
+<div>
+<label for="vW">Vent réel : <span id="vWv"></span></label><input type="range" id="vW" min="4" max="35" value="12">
+<label for="vB">Vitesse du bateau : <span id="vBv"></span></label><input type="range" id="vB" min="0" max="12" value="6">
+<label for="vT">Angle du vent réel : <span id="vTv"></span></label><input type="range" id="vT" min="30" max="180" step="5" value="90">
+<div class="row" style="gap:24px;margin-top:12px">
+<div><div class="small mut">Angle apparent</div><div class="big" id="vAA"></div></div>
+<div><div class="small mut">Vent apparent</div><div class="big" id="vAS"></div></div>
+</div>
+<p class="small" style="margin-top:12px"><span style="color:var(--mut)">■</span> vent réel · <span style="color:var(--tri)">■</span> vent vitesse · <span style="color:var(--acc)">■</span> vent apparent. Au près, le vent apparent forcit ; au vent arrière, il faiblit : on sous-estime la brise au portant.</p>
+</div>
+</div>
+</div>
+</section>
+
+<!-- CAP -->
+<section class="band alt" id="cap">
+<div class="in">
+<h2>Le cap : compas, magnétique, vrai</h2>
+<p>Le compas indique le cap compas (Cc). On corrige la déviation (d, propre au bateau) pour obtenir le cap magnétique (Cm), puis la déclinaison (D, donnée sur la carte) pour le cap vrai (Cv). Est = positif, Ouest = négatif.</p>
+<p style="font-weight:600">Cm = Cc + d &nbsp;·&nbsp; Cv = Cm + D</p>
+<div class="two">
+<div class="card">
+<div class="row" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr))">
+<div><label for="cC">Cc (°)</label><input type="number" id="cC" value="125" min="0" max="359"></div>
+<div><label for="cd">d (°)</label><input type="number" id="cd" value="-3"></div>
+<div><label for="cD">D (°)</label><input type="number" id="cD" value="1"></div>
+</div>
+<div class="row" style="gap:24px;margin-top:14px">
+<div><div class="small mut">Cap magnétique</div><div class="big" id="cM"></div></div>
+<div><div class="small mut">Cap vrai</div><div class="big" id="cV"></div></div>
+</div>
+<p class="small mut" style="margin-top:8px">Pour tracer sur la carte, on part du compas vers le vrai (on ajoute). Pour donner un cap au barreur depuis la carte, on fait l'inverse : Cc = Cv − D − d.</p>
+<h3 style="margin-top:16px">Exercice</h3>
+<p id="exQ"></p>
+<div class="row"><input type="number" id="exA" style="width:120px" aria-label="Votre réponse"><button class="p" id="exOk">Vérifier</button><button id="exNew">Autre exercice</button></div>
+<p id="exR" style="margin-top:8px;font-weight:600"></p>
+</div>
+<svg id="comp" viewBox="-130 -130 260 260" role="img" aria-label="Rose des vents avec le cap vrai"></svg>
+</div>
+<p class="small mut">La déclinaison en Manche et Atlantique français est aujourd'hui proche de 0° à 1° Ouest ou Est selon les zones : lisez toujours la valeur et son évolution annuelle sur votre carte.</p>
+</div>
+</section>
+
+<!-- MANOEUVRES -->
+<section class="band" id="manoeuvres">
+<div class="in">
+<h2>Les manœuvres pas à pas</h2>
+<div class="tabs" role="tablist" id="mTabs"></div>
+<div class="two">
+<div><ol class="steps" id="mSteps"></ol>
+<div class="row"><button id="mPrev">Étape précédente</button><button class="p" id="mNext">Étape suivante</button></div>
+</div>
+<div><svg id="mSvg" viewBox="-160 -160 320 320" role="img" aria-label="Position du bateau à cette étape"></svg><p class="small mut" id="mNote"></p></div>
+</div>
+</div>
+</section>
+
+<!-- VOILURE -->
+<section class="band alt" id="voilure">
+<div class="in">
+<h2>Changer de voiles selon le vent</h2>
+<p>Repères indicatifs pour un croiseur de 9 à 10 m avec équipage moyen. Ils varient selon le bateau, la mer et l'allure : au près on réduit plus tôt qu'au portant. Le bon moment pour prendre un ris, c'est quand on y pense.</p>
+<div class="two">
+<div class="card">
+<label for="bf">Force du vent : <span id="bfv"></span></label>
+<input type="range" id="bf" min="0" max="8" value="4">
+<div class="big" id="bfS" style="margin:6px 0"></div>
+<p id="bfT"></p>
+<div class="bars" id="bfB"></div>
+</div>
+<div class="card">
+<h3>Les voiles du bord</h3>
+<table><tbody>
+<tr><th>Grand-voile</th><td class="small">Voile principale, sur le mât et la bôme. Réduite par des ris (1, 2, 3).</td></tr>
+<tr><th>Génois</th><td class="small">Grand foc qui dépasse le mât. Souvent sur enrouleur : on le réduit en l'enroulant.</td></tr>
+<tr><th>Foc</th><td class="small">Voile d'avant plus petite, ne recouvre pas le mât.</td></tr>
+<tr><th>Tourmentin</th><td class="small">Très petit foc renforcé, pour le gros temps.</td></tr>
+<tr><th>Spinnaker</th><td class="small">Grande voile légère et symétrique du portant, avec tangon.</td></tr>
+<tr><th>Gennaker</th><td class="small">Voile de portant asymétrique, sans tangon, du largue au grand largue.</td></tr>
+</tbody></table>
+</div>
+</div>
+</div>
+</section>
+
+<!-- NOEUDS -->
+<section class="band" id="noeuds">
+<div class="in">
+<h2>Les nœuds essentiels</h2>
+<p>Le courant est le brin libre que l'on manipule, le dormant le brin sous tension.</p>
+<div class="tabs" role="tablist" id="kTabs"></div>
+<div class="two">
+<div class="card"><h3 id="kName"></h3><p id="kUse"></p><p class="small mut" id="kTip"></p><label class="row" style="font-weight:500"><input type="checkbox" id="kDone" style="width:22px;height:22px"> Je le maîtrise</label></div>
+<div><ol class="steps" id="kSteps"></ol><div class="row"><button id="kPrev">Précédent</button><button class="p" id="kNext">Suivant</button></div></div>
+</div>
+</div>
+</section>
+
+<!-- QUIZ -->
+<section class="band alt" id="quiz">
+<div class="in">
+<h2>Testez-vous</h2>
+<div class="card q" style="max-width:720px">
+<div class="row" style="justify-content:space-between"><span class="small mut" id="qN"></span><span class="small" id="qS"></span></div>
+<h3 id="qQ"></h3>
+<div id="qO"></div>
+<p id="qE" class="small" style="margin-top:8px"></p>
+<div class="row"><button class="p" id="qNext">Question suivante</button><button id="qReset">Recommencer</button></div>
+</div>
+</div>
+</section>
+
+<footer class="band top"><div class="in"><p>Version 0.1 · prototype. Contenu pédagogique, ne remplace pas une formation encadrée ni le règlement (RIPAM, Division 240).</p></div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('voile-'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('voile-'+k,JSON.stringify(v))}catch(e){}}};
+const rad=d=>d*Math.PI/180, deg=r=>r*180/Math.PI;
+const norm=a=>((Math.round(a)%360)+360)%360;
+
+/* ---------- Allures ---------- */
+const ALL=[
+ [0,40,'Vent debout','Zone morte : les voiles faseyent, le bateau ne peut pas avancer. Abattez pour remplir les voiles.'],
+ [40,55,'Près serré','Voiles bordées au maximum, chariot au centre. Barrer finement aux penons.'],
+ [55,80,'Bon plein','Choquer légèrement les écoutes : le bateau accélère, allure confortable et rapide.'],
+ [80,100,'Travers','Vent perpendiculaire. Voiles à mi-course, souvent l\'allure la plus rapide d\'un croiseur.'],
+ [100,135,'Largue','Choquer largement, reprendre le hale-bas pour limiter le vrillage. Spi ou gennaker possibles.'],
+ [135,165,'Grand largue','Grand-voile très choquée, le foc commence à être déventé par la grand-voile.'],
+ [165,181,'Vent arrière','Bôme presque contre les haubans, retenue de bôme conseillée. Risque d\'empannage involontaire : vigilance.']];
+const allure=a=>ALL.find(x=>a>=x[0]&&a<x[1]);
+const SECT=[[0,40,'Zone morte'],[40,80,'Près'],[80,100,'Travers'],[100,165,'Largue'],[165,180,'Arrière']];
+
+function windArrows(){let s='';for(const x of [-90,0,90])s+=`<g opacity=".9"><line x1="${x}" y1="-160" x2="${x}" y2="-144" stroke="currentColor" stroke-width="3"/><path d="M${x-7} -146L${x} -134L${x+7} -146Z" fill="currentColor"/></g>`;return s+`<text x="100" y="-146" font-size="13" fill="currentColor">vent</text>`}
+function sectors(r){let s='';const col=[.08,.18,.28,.18,.1];
+ SECT.forEach((z,i)=>{for(const sg of [1,-1]){const a1=rad(z[0]),a2=rad(z[1]);const p=a=>`${(sg*r*Math.sin(a)).toFixed(1)} ${(-r*Math.cos(a)).toFixed(1)}`;
+  s+=`<path d="M0 0L${p(a1)}A${r} ${r} 0 0 ${sg>0?1:0} ${p(a2)}Z" fill="currentColor" fill-opacity="${col[i]}"/>`;
+  const m=rad(i==4?180:(z[0]+z[1])/2);if((i>0&&i<4)||sg>0)s+=`<text x="${(sg*(r-14)*Math.sin(m)).toFixed(1)}" y="${(-(r-14)*Math.cos(m)+4).toFixed(1)}" font-size="11" text-anchor="middle" fill="currentColor">${z[2]}</text>`}});
+ return s}
+/* boat top view: th = angle from wind, >0 = wind on bâbord (boat turned clockwise) */
+function boat(th,o={}){
+ const a=Math.abs(th), dead=a<40;
+ const side=th>0?1:-1; // leeward side in local coords (+x = tribord)
+ let b=o.boom??(dead?0:Math.min(85,Math.max(6,(a-35)*0.62)));
+ const s=b<3&&o.boom==null?0:side*(o.boomSide??1);
+ const bx=s*Math.sin(rad(b))*62, by=-14+Math.cos(rad(b))*62;
+ const jb=dead?0:Math.min(60,Math.max(8,(a-35)*0.5)), jbHide=a>150&&o.boom==null;
+ const jx=s*Math.sin(rad(jb))*44, jy=-62+Math.cos(rad(jb))*44;
+ const bulge=(x1,y1,x2,y2,k)=>{const mx=(x1+x2)/2,my=(y1+y2)/2,dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1;return `${(mx+s*Math.abs(dy)/L*k).toFixed(1)} ${(my+(-dx)/L*k*0).toFixed(1)}`};
+ const main=dead?`<path class="flap" d="M0 -14Q6 10 0 48Q-6 28 0 -14" fill="var(--sail)" stroke="#0d1b26" stroke-width="1.5"/>`:`<path d="M0 -14Q${bulge(0,-14,bx,by,16)} ${bx.toFixed(1)} ${by.toFixed(1)}Z" fill="var(--sail)" stroke="#0d1b26" stroke-width="1.5"/>`;
+ const jib=jbHide?'':dead?`<path class="flap" d="M0 -62Q5 -40 0 -22" stroke="var(--sail)" stroke-width="4" fill="none"/>`:`<path d="M0 -62Q${bulge(0,-62,jx,jy,12)} ${jx.toFixed(1)} ${jy.toFixed(1)}Z" fill="var(--sail)" stroke="#0d1b26" stroke-width="1.5"/>`;
+ return `<g transform="rotate(${o.rot??th})">
+ <path d="M0 -74C24 -44 28 18 20 62L-20 62C-28 18 -24 -44 0 -74Z" fill="#f4f7fa" stroke="#0d1b26" stroke-width="2"/>
+ <path d="M-21 40L-20 62" stroke="var(--bab)" stroke-width="5"/><path d="M21 40L20 62" stroke="var(--tri)" stroke-width="5"/>
+ <circle cx="-14" cy="-40" r="4" fill="var(--bab)"/><circle cx="14" cy="-40" r="4" fill="var(--tri)"/>
+ ${jib}
+ <line x1="0" y1="-14" x2="${bx.toFixed(1)}" y2="${by.toFixed(1)}" stroke="#0d1b26" stroke-width="4" stroke-linecap="round"/>
+ ${main}
+ <circle cx="0" cy="-14" r="4.5" fill="#0d1b26"/>
+ </g>`}
+function drawRose(svg,th,extra={},c='#fff'){svg.innerHTML=`<g style="color:${c}">${sectors(130)}${windArrows()}</g>${boat(th,extra)}`}
+function amure(th){const a=Math.abs(th);if(a<40)return['Face au vent','n'];if(a>=178)return['Vent arrière pur','n'];return th>0?['Bâbord amure','b']:['Tribord amure','t']}
+function upd(){const th=+$('th').value,a=Math.abs(th),al=allure(a);
+ drawRose($('rose'),th);$('aName').textContent=al[2];$('aDeg').textContent=`${a}° du vent`;
+ const [am,c]=amure(th);$('aAm').textContent=am;$('aAm').className='tag '+c;$('aTip').textContent=al[3]}
+$('th').addEventListener('input',upd);
+const step=d=>{const el=$('th');let v=+el.value;const sg=v>=0?1:-1;let a=Math.abs(v)+d;a=Math.max(0,Math.min(180,a));el.value=sg*a;upd()};
+$('lof').onclick=()=>step(-5);$('abat').onclick=()=>step(5);
+upd();
+
+/* ---------- Réglages ---------- */
+const REG=[
+ ['Écoute de grand-voile','Ouvre ou ferme la voile ; au près, contrôle aussi le vrillage (la chute).','En permanence, selon l\'allure et les risées.'],
+ ['Chariot d\'écoute','Déplace la bôme latéralement sans changer la tension de chute.','Au vent dans le petit temps, sous le vent dans la brise pour soulager la gîte.'],
+ ['Hale-bas','Empêche la bôme de monter, limite le vrillage.','Indispensable du travers au vent arrière ; le choquer avant de prendre un ris.'],
+ ['Cunningham / drisse','Tend le guindant, avance le creux.','Reprendre quand le vent forcit (le creux recule avec la brise).'],
+ ['Bordure','Tend le bas de la voile : plus tendue = plus plate.','Choquée dans le petit temps et au portant, bordée dans la brise.'],
+ ['Pataras','Cintre le mât (aplatit la grand-voile) et tend l\'étai (aplatit le foc).','À reprendre au près dans la brise, à relâcher au portant.'],
+ ['Écoute de foc','Règle l\'angle du foc, se lit aux penons.','À chaque changement de cap ou de force de vent.'],
+ ['Point de tire du foc','Avancé : bas plus creux, chute fermée. Reculé : bas plat, haut qui vrille.','Avancer dans le petit temps et le clapot, reculer dans la brise.']];
+$('regT').innerHTML=REG.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+function tell(x,y,c,bad){return `<g transform="translate(${x} ${y})"><path class="pen ${bad?'wave':''}" d="${bad?'M0 0q10 -14 20 -4t22 6':'M0 0h44'}" stroke="${c}"/></g>`}
+function pen(){const A=+$('pA').value,S=+$('pS').value;$('pAv').textContent=A+'°';$('pSv').textContent=S+'°';
+ const ideal=Math.max(6,A-24),d=S-ideal;let w=false,l=false,tip;
+ if(d>14){w=true;tip='Le foc faseye au guindant : bordez nettement, ou abattez.'}
+ else if(d>4){w=true;tip='Penon au vent qui décroche : bordez un peu, ou abattez légèrement.'}
+ else if(d<-4){l=true;tip='Penon sous le vent qui décroche : choquez, ou lofez légèrement.'}
+ else tip='Les deux penons filent à l\'horizontale : réglage juste.';
+ const flap=d>14;
+ $('pen').innerHTML=`<rect width="320" height="150" rx="10" fill="var(--sea2)"/>
+ <text x="12" y="22" font-size="13" fill="var(--mut)">Vent apparent →</text>
+ <path class="${flap?'flap':''}" d="M60 80Q160 ${flap?80:38} 290 ${flap?84:72}" fill="none" stroke="var(--ink)" stroke-width="4"/>
+ <text x="236" y="${flap?102:96}" font-size="13" fill="var(--ink)">foc (coupe)</text>
+ ${tell(82,96,w?'var(--bab)':'var(--tri)',w)}<text x="140" y="118" font-size="13" fill="var(--ink)">penon au vent</text>
+ ${tell(96,48,l?'var(--bab)':'var(--tri)',l)}<text x="150" y="36" font-size="13" fill="var(--ink)">penon sous le vent</text>`;
+ $('pTip').textContent=tip}
+$('pA').oninput=pen;$('pS').oninput=pen;pen();
+
+/* ---------- Vent apparent ---------- */
+function arrow(x1,y1,x2,y2,c,w=4){const a=Math.atan2(y2-y1,x2-x1),h=10;return `<line x1="${x1}" y1="${y1}" x2="${x2-Math.cos(a)*h*.8}" y2="${y2-Math.sin(a)*h*.8}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/><path d="M${x2} ${y2}L${x2-h*Math.cos(a-0.45)} ${y2-h*Math.sin(a-0.45)}L${x2-h*Math.cos(a+0.45)} ${y2-h*Math.sin(a+0.45)}Z" fill="${c}"/>`}
+function va(){const W=+$('vW').value,V=+$('vB').value,T=+$('vT').value;$('vWv').textContent=W+' nœuds';$('vBv').textContent=V+' nœuds';$('vTv').textContent=T+'°';
+ const ax=W*Math.sin(rad(T)),ay=W*Math.cos(rad(T))+V,AWS=Math.hypot(ax,ay),AWA=deg(Math.atan2(ax,ay));
+ $('vAA').textContent=Math.round(AWA)+'°';$('vAS').textContent=AWS.toFixed(1)+' nds';
+ const k=120/Math.max(W+V,1);
+ // vent venant de tribord (droite) : il souffle vers (-sin T, +cos T) ; le vent vitesse souffle de l'avant vers l'arrière
+ const tx=-W*Math.sin(rad(T))*k, ty=W*Math.cos(rad(T))*k, px=-(tx), py=-(ty+V*k);
+ const P=[px,py];
+ $('va').innerHTML=`<g transform="scale(.7)">${boat(-Math.max(41,AWA),{rot:0})}</g>
+ ${arrow(P[0],P[1],P[0]+tx,P[1]+ty,'var(--mut)')}
+ ${V>0?arrow(P[0]+tx,P[1]+ty,0,0,'var(--tri)'):''}
+ ${arrow(P[0],P[1],0,0,'var(--acc)',5)}`}
+['vW','vB','vT'].forEach(i=>$(i).oninput=va);va();
+
+/* ---------- Cap ---------- */
+function compass(cv){let s='<circle r="120" fill="var(--bg)" stroke="var(--line)" stroke-width="2"/>';
+ for(let i=0;i<360;i+=10){const L=i%30?6:12;s+=`<line x1="${Math.sin(rad(i))*120}" y1="${-Math.cos(rad(i))*120}" x2="${Math.sin(rad(i))*(120-L)}" y2="${-Math.cos(rad(i))*(120-L)}" stroke="var(--ink)" stroke-width="1.5"/>`}
+ [['N',0],['E',90],['S',180],['O',270]].forEach(([t,a])=>s+=`<text x="${Math.sin(rad(a))*92}" y="${-Math.cos(rad(a))*92+6}" text-anchor="middle" font-size="18" font-weight="700" font-family="Barlow Condensed" fill="${t=='N'?'var(--acc)':'var(--ink)'}">${t}</text>`);
+ s+=`<g transform="rotate(${cv})"><path d="M0 -100L9 0L0 -6L-9 0Z" fill="var(--sea)"/><circle r="5" fill="var(--sea)"/></g><text y="40" text-anchor="middle" font-size="14" fill="var(--mut)">Cv ${cv}°</text>`;
+ $('comp').innerHTML=s}
+function cap(){const c=+$('cC').value||0,d=+$('cd').value||0,D=+$('cD').value||0;const m=norm(c+d),v=norm(c+d+D);$('cM').textContent=m+'°';$('cV').textContent=v+'°';compass(v)}
+['cC','cd','cD'].forEach(i=>$(i).oninput=cap);cap();
+let ex;const sgn=x=>(x>=0?x+'° E':(-x)+'° O');
+function newEx(){const c=Math.floor(Math.random()*360),d=Math.floor(Math.random()*11)-5,D=Math.floor(Math.random()*7)-3,inv=Math.random()<.5;
+ ex=inv?{q:`Sur la carte, vous tracez un cap vrai de ${c}°. Déclinaison ${sgn(D)}, déviation ${sgn(d)}. Quel cap compas donnez-vous au barreur ?`,a:norm(c-D-d)}:{q:`Le compas indique ${c}°. Déviation ${sgn(d)}, déclinaison ${sgn(D)}. Quel est le cap vrai ?`,a:norm(c+d+D)};
+ $('exQ').textContent=ex.q;$('exA').value='';$('exR').textContent=''}
+$('exNew').onclick=newEx;$('exOk').onclick=()=>{const v=norm(+$('exA').value);$('exR').textContent=v===ex.a?'Exact.':`Pas tout à fait : la réponse est ${String(ex.a).padStart(3,'0')}°.`;$('exR').style.color=v===ex.a?'var(--tri)':'var(--bab)'};newEx();
+
+/* ---------- Manœuvres ---------- */
+const MAN={
+ 'Virement de bord':{note:'Passage de l\'avant du bateau dans le vent, d\'une amure à l\'autre. Manœuvre de base pour remonter au vent.',s:[
+  ['Paré à virer ?','Le barreur annonce. L\'équipier prépare la nouvelle écoute de foc (au vent) sur son winch, l\'ancienne reste tournée.',50],
+  ['Paré !','L\'équipier confirme qu\'il est prêt. Chacun vérifie la place libre autour du bateau.',50],
+  ['On vire !','Le barreur pousse la barre sous le vent (ou tourne la roue vers le vent) franchement mais sans à-coup. Le bateau lofe.',25],
+  ['','Bateau face au vent : le foc faseye. L\'équipier largue l\'ancienne écoute. La bôme passe au-dessus du cockpit : têtes baissées.',0],
+  ['','Le bateau abat sur la nouvelle amure. L\'équipier borde la nouvelle écoute de foc ; on laisse le bateau reprendre de la vitesse avant de serrer le vent.',-50]]},
+ 'Empannage':{note:'Passage de l\'arrière du bateau dans le vent. La bôme change de bord violemment si on ne la contrôle pas.',s:[
+  ['Paré à empanner ?','Le barreur annonce. Vérifier qu\'il n\'y a pas d\'obstacle sous le nouveau vent ; l\'équipage se place, têtes hors de la trajectoire de la bôme.',150],
+  ['Paré !','Le barreur abat progressivement jusqu\'au vent arrière.',170],
+  ['','On borde la grand-voile au centre pour réduire la course de la bôme.',180],
+  ['Empannez !','Le barreur continue de tourner doucement : la bôme passe. On choque aussitôt la grand-voile sur le nouveau bord, sans laisser filer.',-172],
+  ['','Contre-barre légère pour éviter l\'auloffée, puis passer le foc sur le nouveau bord et régler l\'allure.',-150]]},
+ 'Prise de ris':{note:'Réduire la surface de la grand-voile. Exemple de ris classique à bosses ; les systèmes varient selon les bateaux.',s:[
+  ['Paré à prendre un ris','Se mettre au près bon plein, ralentir. Choquer l\'écoute de grand-voile pour déventer la voile.',60],
+  ['','Reprendre la balancine (elle soutient la bôme) et choquer le hale-bas.',60],
+  ['','Affaler la drisse de grand-voile jusqu\'à la hauteur du ris.',60],
+  ['','Crocher l\'œillet d\'amure du ris sur le croc (ou reprendre la bosse d\'amure).',60],
+  ['','Étarquer la drisse : le guindant doit être bien tendu.',60],
+  ['','Border la bosse de ris (point d\'écoute) jusqu\'à la bôme.',60],
+  ['','Choquer la balancine, reprendre le hale-bas, border l\'écoute. Rassembler le mou de toile avec les garcettes (nœud plat), autour de la toile seulement, pas de la bôme.',60]]}};
+let mk=Object.keys(MAN)[0],mi=0;
+$('mTabs').innerHTML=Object.keys(MAN).map(k=>`<button role="tab" data-k="${k}">${k}</button>`).join('');
+$('mTabs').onclick=e=>{const k=e.target.dataset.k;if(k){mk=k;mi=0;man()}};
+function man(){const m=MAN[mk];[...$('mTabs').children].forEach(b=>b.setAttribute('aria-selected',b.dataset.k===mk));
+ $('mSteps').innerHTML=m.s.map((s,i)=>`<li class="${i===mi?'on':i<mi?'ok':''}">${s[0]?`<span class="cmd">« ${s[0]} »</span><br>`:''}${s[1]}</li>`).join('');
+ const th=m.s[mi][2];const o=mk==='Empannage'&&mi===2?{boom:4}:{};drawRose($('mSvg'),th,o,'var(--sea)');
+ $('mNote').textContent=m.note;$('mPrev').disabled=mi===0;$('mNext').textContent=mi===m.s.length-1?'Recommencer':'Étape suivante'}
+$('mPrev').onclick=()=>{if(mi>0){mi--;man()}};$('mNext').onclick=()=>{mi=mi<MAN[mk].s.length-1?mi+1:0;man()};
+man();
+
+/* ---------- Voilure ---------- */
+const BF=[
+ ['0','Calme','moins de 1 nœud','Moteur ou patience. Voiles creuses, bateau à plat, poids sous le vent.',[100,100,0]],
+ ['1','Très légère brise','1 à 3 nœuds','Grand-voile haute et génois, réglages creux. Gennaker ou spi léger au portant.',[100,100,100]],
+ ['2','Légère brise','4 à 6 nœuds','Grand-voile haute, génois plein. Spi ou gennaker au portant.',[100,100,100]],
+ ['3','Petite brise','7 à 10 nœuds','Toute la toile. Le bateau prend sa vitesse de croisière.',[100,100,100]],
+ ['4','Jolie brise','11 à 16 nœuds','Toute la toile, on commence à aplatir (pataras, cunningham). Spi pour équipage entraîné.',[100,90,60]],
+ ['5','Bonne brise','17 à 21 nœuds','1 ris dans la grand-voile, génois partiellement enroulé. Plus de spi pour un équipage moyen.',[80,70,0]],
+ ['6','Vent frais','22 à 27 nœuds','2 ris, foc ou génois très enroulé. Navigation exigeante, préparez l\'abri.',[60,45,0]],
+ ['7','Grand frais','28 à 33 nœuds','3 ris ou grand-voile affalée, tourmentin. Rester au port si possible.',[40,25,0]],
+ ['8','Coup de vent','34 à 40 nœuds','Tourmentin seul ou voile de cape. Ne pas sortir ; en mer, gérer la sécurité avant la route.',[0,15,0]]];
+function bf(){const b=BF[+$('bf').value];$('bfv').textContent='Force '+b[0]+' Beaufort';$('bfS').textContent=b[1]+' · '+b[2];$('bfT').textContent=b[3];
+ $('bfB').innerHTML=['Grand-voile','Voile d\'avant','Voile de portant'].map((n,i)=>`<div><span>${n}</span><span class="bar" style="width:${b[4][i]}%;${b[4][i]?'':'background:transparent'}"></span><span>${b[4][i]}%</span></div>`).join('')+'<p class="small mut">Surface utilisée, ordre de grandeur.</p>'}
+$('bf').oninput=bf;bf();
+
+/* ---------- Nœuds ---------- */
+const KN=[
+ ['Nœud de huit','Nœud d\'arrêt en bout d\'écoute : empêche le cordage de sortir de la poulie.','Facile à défaire même après forte tension.',[
+  'Former une boucle en passant le courant par-dessus le dormant.','Faire passer le courant derrière le dormant.','Rentrer le courant dans la boucle, par l\'avant.','Souquer : le nœud dessine un 8.']],
+ ['Nœud de chaise','Boucle fixe qui ne glisse pas et ne coince pas : amarrage, écoute sur le point d\'écoute, sauvetage.','Le lapin sort du terrier, fait le tour de l\'arbre et rentre dans le terrier.',[
+  'Former une petite boucle (le terrier) sur le dormant, le courant par-dessus.','Passer le courant dans la boucle, de dessous vers dessus (le lapin sort).','Faire passer le courant derrière le dormant (le tour de l\'arbre).','Redescendre le courant dans la petite boucle (il rentre).','Souquer en tenant la grande boucle et le courant ensemble. Laisser un courant assez long.']],
+ ['Nœud de cabestan','Amarrage rapide sur un bastingage ou un piquet, fixation de pare-battage.','Peut glisser s\'il est tiré de côté : on le sécurise par une demi-clé.',[
+  'Faire un tour autour du support.','Croiser le courant par-dessus le dormant et faire un second tour.','Glisser le courant sous ce second tour, entre les deux tours.','Souquer : les deux brins sortent en sens opposés.']],
+ ['Tour mort et deux demi-clés','Amarrer à un anneau ou un pieu ; se défait sous tension.','Le tour mort encaisse l\'effort, les demi-clés ne font que tenir.',[
+  'Passer le courant deux fois autour de l\'anneau (tour mort).','Faire une demi-clé autour du dormant.','Faire une seconde demi-clé dans le même sens.','Souquer les demi-clés contre le tour mort.']],
+ ['Tour de taquet','Tourner une écoute ou une amarre sur un taquet.','Toujours terminer par une clé retournée, jamais en empilant les tours.',[
+  'Arriver par la corne la plus éloignée et faire un tour mort autour de la base.','Faire un ou deux tours en huit sur les cornes.','Finir par une clé : retourner la boucle pour que le courant passe dessous.','Ranger le mou en glène.']],
+ ['Nœud plat','Réunir deux bouts de même diamètre, nouer les garcettes de ris.','Gauche sur droite, puis droite sur gauche. Jamais pour une charge lourde ni des bouts différents.',[
+  'Croiser le bout gauche par-dessus le droit et faire un premier nœud.','Croiser à nouveau, cette fois droite par-dessus gauche.','Vérifier que chaque courant ressort du même côté que son dormant.','Souquer.']],
+ ['Nœud d\'écoute','Réunir deux cordages de diamètres différents.','Doublez le tour pour plus de tenue (nœud d\'écoute double).',[
+  'Former une ganse (boucle en U) avec le plus gros cordage.','Passer le petit cordage dans la ganse, par-dessous.','Lui faire faire le tour de la ganse, par-derrière.','Le coincer sous lui-même, sans repasser dans la ganse.','Souquer les quatre brins.']]];
+let ki=0,ks=0;const done=store.get('noeuds',{});
+$('kTabs').innerHTML=KN.map((k,i)=>`<button role="tab" data-i="${i}">${k[0]}</button>`).join('');
+$('kTabs').onclick=e=>{const i=e.target.dataset.i;if(i!=null){ki=+i;ks=0;kn()}};
+function kn(){const k=KN[ki];[...$('kTabs').children].forEach((b,i)=>{b.setAttribute('aria-selected',i===ki);b.textContent=KN[i][0]+(done[i]?' ✓':'')});
+ $('kName').textContent=k[0];$('kUse').textContent=k[1];$('kTip').textContent=k[2];$('kDone').checked=!!done[ki];
+ $('kSteps').innerHTML=k[3].map((s,i)=>`<li class="${i===ks?'on':i<ks?'ok':''}">${s}</li>`).join('');
+ $('kPrev').disabled=ks===0;$('kNext').textContent=ks===k[3].length-1?'Recommencer':'Suivant'}
+$('kPrev').onclick=()=>{if(ks>0){ks--;kn()}};$('kNext').onclick=()=>{ks=ks<KN[ki][3].length-1?ks+1:0;kn()};
+$('kDone').onchange=e=>{done[ki]=e.target.checked;store.set('noeuds',done);kn()};kn();
+
+/* ---------- Quiz ---------- */
+const QZ=[
+ ['Le vent vient de votre gauche quand vous regardez l\'avant. Vous êtes…',['Bâbord amure','Tribord amure','Vent arrière'],0,'Le vent arrive sur le côté gauche, bâbord : bâbord amure.'],
+ ['Deux voiliers se croisent, l\'un bâbord amure, l\'autre tribord amure. Qui doit s\'écarter ?',['Tribord amure','Bâbord amure','Le plus petit'],1,'Bâbord amure doit laisser passer tribord amure (règle 12 du RIPAM).'],
+ ['Le penon au vent de votre foc décroche. Que faites-vous ?',['Je choque','Je borde ou j\'abats','Je lofe'],1,'Penon au vent qui décroche : voile trop choquée pour l\'angle, on borde ou on abat.'],
+ ['Lofer signifie…',['S\'éloigner du vent','Se rapprocher du vent','Réduire la voilure'],1,'Lofer : rapprocher l\'avant du lit du vent. Abattre : l\'en éloigner.'],
+ ['Quelle allure correspond à un vent à 90° de l\'axe du bateau ?',['Près','Travers','Largue'],1,'Vent perpendiculaire : vent de travers.'],
+ ['Au près, le vent apparent est…',['Plus fort que le vent réel','Plus faible','Identique'],0,'Le vent vitesse s\'ajoute au vent réel : le vent apparent forcit au près et faiblit au portant.'],
+ ['Cc 090°, déviation 2° O, déclinaison 1° E. Cap vrai ?',['093°','089°','087°'],1,'Cv = 90 − 2 + 1 = 089°.'],
+ ['Quel nœud fait une boucle fixe qui ne coince pas ?',['Nœud plat','Nœud de chaise','Nœud de cabestan'],1,'Le nœud de chaise : boucle fixe, facile à défaire même après effort.'],
+ ['Avant un empannage, on…',['Choque la grand-voile en grand','Borde la grand-voile au centre','Affale le foc'],1,'Border la grand-voile limite la course de la bôme et la violence du passage.'],
+ ['Le vent forcit à 18 nœuds au près. Première action pour un croiseur de 9 m ?',['Envoyer le spi','Prendre un ris','Choquer le pataras'],1,'Force 5 : on prend un ris (et on reprend le pataras pour aplatir).'],
+ ['À quoi sert le hale-bas ?',['Hisser la grand-voile','Empêcher la bôme de monter','Régler le foc'],1,'Il tient la bôme basse et limite le vrillage, surtout au portant.'],
+ ['Dans quelle zone un voilier ne peut-il pas naviguer ?',['À moins de 40 à 45° du vent','Au vent arrière','Au travers'],0,'C\'est la zone morte : on louvoie pour remonter au vent.']];
+let qi=0,score=0,answered=false;
+function qz(){if(qi>=QZ.length){$('qN').textContent='Terminé';$('qQ').textContent=`Score : ${score} / ${QZ.length}`;$('qO').innerHTML='';$('qE').textContent=score>=10?'Très bon niveau.':score>=7?'Bonnes bases, revoyez les modules manqués.':'Reprenez les modules puis retentez.';$('qNext').hidden=true;const b=store.get('best',0);if(score>b)store.set('best',score);$('qS').textContent='Meilleur score : '+Math.max(b,score);return}
+ const q=QZ[qi];answered=false;$('qNext').hidden=false;$('qN').textContent=`Question ${qi+1} / ${QZ.length}`;$('qS').textContent=`Score : ${score}`;$('qQ').textContent=q[0];$('qE').textContent='';
+ $('qO').innerHTML=q[1].map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join('')}
+$('qO').onclick=e=>{const i=e.target.dataset.i;if(i==null||answered)return;answered=true;const q=QZ[qi];
+ [...$('qO').children].forEach((b,j)=>{if(j===q[2])b.classList.add('right');else if(j===+i)b.classList.add('wrong')});
+ if(+i===q[2])score++;$('qS').textContent=`Score : ${score}`;$('qE').textContent=q[3]};
+$('qNext').onclick=()=>{if(!answered)return;qi++;qz()};$('qReset').onclick=()=>{qi=0;score=0;qz()};qz();
+
+/* ---------- Progression ---------- */
+const seen=store.get('vus',{});const links=[...$('nav').querySelectorAll('a')];
+const mark=()=>links.forEach(a=>a.classList.toggle('done',!!seen[a.hash.slice(1)]));mark();
+const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){seen[e.target.id]=1;store.set('vus',seen);mark()}})},{threshold:.5});
+document.querySelectorAll('section[id]').forEach(s=>io.observe(s));
+}
+</script>
+</body>
+</html>
