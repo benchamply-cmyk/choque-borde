@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Apprendre la voile</title>
-<meta name="claude:search" content="Application pédagogique pour équipier de voilier en formation, monocoque ou catamaran. On fait tourner le bateau face au vent pour voir les allures, on règle les voiles aux penons, on suit pas à pas manœuvres, mouillage et amarrage au port, on calcule la longueur de chaîne et le cap, puis on se teste avec un quiz. Style marin, bleu océan, rouge bâbord et vert tribord. Aussi appelé cours de voile, formation équipier, manuel du matelot.">
+<title>Choque&amp;Borde</title>
+<meta name="claude:search" content="Choque&amp;Borde, application pédagogique pour équipier de voilier en formation, monocoque ou catamaran. On fait tourner le bateau face au vent pour voir les allures, on règle les voiles aux penons, on suit pas à pas manœuvres, mouillage et amarrage au port, on calcule la longueur de chaîne et le cap, puis on joue à des mini-jeux, des mises en situation et un quiz qui s'adapte, avec niveaux et badges. Module sécurité et homme à la mer, fiche à bord. Style marin, bleu océan, rouge bâbord et vert tribord. Aussi appelé cours de voile, formation équipier, manuel du matelot.">
 <meta name="theme-color" content="#0b5f8f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -89,6 +89,12 @@ footer{font-size:14px}
 .note b{color:var(--sea)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .note b{color:#7cc4ee}}
 :root[data-theme=dark] .note b{color:#7cc4ee}
+.mk circle{fill:var(--acc);stroke:#fff;stroke-width:2;cursor:pointer}.mk text{fill:#fff;font-weight:700;pointer-events:none}.mk:focus-visible circle{stroke:var(--ink);stroke-width:4}.mk{outline:none}
+.xp{height:14px;border-radius:7px;background:var(--line);overflow:hidden;margin:8px 0}.xp span{display:block;height:100%;background:var(--tri);width:0}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:10px}
+.bd{border:1px dashed var(--line);border-radius:10px;padding:10px;opacity:.5;display:grid;gap:2px}.bd.on{opacity:1;border:1px solid var(--tri);background:var(--card)}.alt .bd.on{background:var(--bg)}.bd b{font-family:"Barlow Condensed",sans-serif;font-size:19px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-weight:600;z-index:20;max-width:90vw;text-align:center}
+.fiche th{width:8.5em}.fiche td,.fiche th{padding:5px 6px}
 .calc{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:8px}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600}.stack td:empty{display:none}}
 </style>
@@ -97,7 +103,7 @@ footer{font-size:14px}
 <body>
 
 <nav class="scroll" id="nav" aria-label="Modules">
-<a href="#allures">Allures</a><a href="#bases">Bases</a><a href="#reglages">Réglages</a><a href="#vent">Vent apparent</a><a href="#cap">Cap</a><a href="#manoeuvres">Manœuvres</a><a href="#voilure">Changer de voiles</a><a href="#mouillage">Mouillage</a><a href="#port">Port</a><a href="#noeuds">Nœuds</a><a href="#quiz">Quiz</a>
+<a href="#allures">Allures</a><a href="#bases">Bases</a><a href="#securite">Sécurité</a><a href="#reglages">Réglages</a><a href="#vent">Vent apparent</a><a href="#cap">Cap</a><a href="#manoeuvres">Manœuvres</a><a href="#voilure">Voilure</a><a href="#mouillage">Mouillage</a><a href="#port">Port</a><a href="#noeuds">Nœuds</a><a href="#jeux">Jeux</a><a href="#scenarios">Situations</a><a href="#quiz">Quiz</a><a href="#fiche">Fiche</a><a href="#livret">Livret</a>
 <div class="seg" role="group" aria-label="Type de bateau"><button data-t="mono" aria-pressed="true">Monocoque</button><button data-t="cata" aria-pressed="false">Catamaran</button></div>
 </nav>
 
@@ -108,8 +114,9 @@ footer{font-size:14px}
 <svg id="rose" viewBox="-160 -160 320 320" role="img" aria-label="Voilier vu du dessus, vent venant du haut"></svg>
 </div>
 <div>
-<h1>Apprendre la voile</h1>
-<p>Formation équipier, sur monocoque ou catamaran (bouton en haut à droite). Le vent vient du haut : faites tourner le bateau, l'allure, l'amure et la position des voiles suivent.</p>
+<h1>Choque&amp;Borde</h1>
+<p style="margin-top:-6px"><a href="#livret" class="tag n" id="lvlPill" style="text-decoration:none"></a></p>
+<p>Apprendre la voile en tant qu'équipier, sur monocoque ou catamaran (bouton en haut à droite). Le vent vient du haut : faites tourner le bateau, l'allure, l'amure et la position des voiles suivent.</p>
 <div class="panel">
 <div class="row" style="justify-content:space-between"><div><div class="big" id="aName">Près</div><div id="aDeg" class="small">45° du vent</div></div><span class="tag" id="aAm">Bâbord amure</span></div>
 <label for="th">Angle du bateau par rapport au vent</label>
@@ -186,6 +193,32 @@ footer{font-size:14px}
 <div class="card"><h3>Au portant : la voile pousse</h3><p class="small">Vent de l'arrière, la voile fait obstacle et le vent la pousse. C'est moins efficace qu'au près en vitesse relative, car le vent apparent baisse.</p></div>
 <div class="card"><h3>Zone morte</h3><p class="small">Aucun voilier ne remonte droit dans le vent : environ 40 à 45° de chaque côté pour un monocoque de croisière, 50 à 55° pour un catamaran. Pour aller au vent, on tire des bords (on louvoie).</p></div>
 <div class="card"><h3>Équilibre : ardent ou mou</h3><p class="small">Un bateau ardent a tendance à lofer seul (trop de toile à l'arrière, trop de gîte) ; un bateau mou à abattre. Un léger ardent est recherché, il rend la barre vivante et sûre. Un catamaran ne gîte pas : sa barre reste douce même quand il est surtoilé.</p></div>
+</div>
+</div>
+</section>
+
+<!-- SECURITE -->
+<section class="band alt" id="securite">
+<div class="in">
+<h2>Sécurité et homme à la mer</h2>
+<p>La sécurité est le premier rôle de l'équipier. Une chute à l'eau se joue dans les dix premières secondes : qui crie, qui montre, qui lance la bouée.</p>
+<div class="two">
+<div class="card">
+<h3>Ma check-list avant de larguer</h3>
+<div id="ckL"></div>
+<p class="small mut" id="ckS"></p>
+</div>
+<div>
+<div class="tabs" role="tablist" id="hTabs"></div>
+<ol class="steps" id="hSteps"></ol>
+<div class="row"><button id="hPrev">Étape précédente</button><button class="p" id="hNext">Étape suivante</button></div>
+</div>
+</div>
+<div class="grid" style="margin-top:20px">
+<div class="card"><h3>Numéros d'urgence</h3><p class="small"><b>VHF canal 16</b> ou bouton rouge ASN/DSC (5 s) : appel de détresse. <b>196</b> : CROSS depuis un téléphone (France). <b>112</b> : urgences générales.</p></div>
+<div class="card"><h3>Mayday, Pan-Pan, Sécurité</h3><p class="small"><b>Mayday</b> : danger grave et immédiat pour le bateau ou une vie. <b>Pan-Pan</b> : urgence sans danger immédiat (avarie, blessé). <b>Sécurité</b> : information pour la navigation (objet dérivant).</p></div>
+<div class="card"><h3>Longe et ligne de vie</h3><p class="small">On s'attache de nuit, par mer formée, seul sur le pont, ou dès que le chef de bord le dit. On s'accroche avant de sortir du cockpit, on se décroche en dernier.</p></div>
+<div class="card"><h3>Le gilet</h3><p class="small">Capelé et réglé, sangle sous-cutale passée. Vérifier la cartouche et le percuteur (témoin vert) avant la saison.</p></div>
 </div>
 </div>
 </section>
@@ -389,10 +422,38 @@ footer{font-size:14px}
 </div>
 </section>
 
+<!-- JEUX -->
+<section class="band alt" id="jeux">
+<div class="in">
+<h2>Mini-jeux</h2>
+<p>Pour ancrer le vocabulaire et les gestes. Chaque partie réussie rapporte de l'expérience pour ton livret.</p>
+<div class="tabs" role="tablist" id="gTabs">
+<button role="tab" data-game="piece">Nomme la pièce</button><button role="tab" data-game="ordre">Remets dans l'ordre</button><button role="tab" data-game="amarre">Quelle amarre ?</button><button role="tab" data-game="barre">Barre aux penons</button>
+</div>
+<div class="card" id="gBox"></div>
+</div>
+</section>
+
+<!-- SCENARIOS -->
+<section class="band" id="scenarios">
+<div class="in">
+<h2>Que fais-tu ?</h2>
+<p>Des situations vécues à bord. Choisis ce que tu fais en tant qu'équipier.</p>
+<div class="card q" style="max-width:760px">
+<div class="row" style="justify-content:space-between"><span class="small mut" id="scN"></span><span class="small" id="scS"></span></div>
+<h3 id="scQ"></h3>
+<div id="scO"></div>
+<p id="scE" style="margin-top:8px"></p>
+<div class="row"><button class="p" id="scNext">Situation suivante</button></div>
+</div>
+</div>
+</section>
+
 <!-- QUIZ -->
 <section class="band alt" id="quiz">
 <div class="in">
 <h2>Testez-vous</h2>
+<p>Séries de 10 questions. Celles que vous ratez reviennent plus souvent ; une question est maîtrisée après 3 bonnes réponses d'affilée.</p>
 <div class="card q" style="max-width:720px">
 <div class="row" style="justify-content:space-between"><span class="small mut" id="qN"></span><span class="small" id="qS"></span></div>
 <h3 id="qQ"></h3>
@@ -403,9 +464,72 @@ footer{font-size:14px}
 </div>
 </section>
 
-<footer class="band top"><div class="in"><p>Version 0.2 · prototype. Contenu pédagogique, ne remplace pas une formation encadrée, les consignes du chef de bord ni le règlement (RIPAM, Division 240).</p>
+<!-- FICHE -->
+<section class="band" id="fiche">
+<div class="in">
+<h2>Fiche à bord</h2>
+<p>L'essentiel en un coup d'œil, disponible hors ligne.</p>
+<div class="grid fiche">
+<div class="card"><h3>Annonces</h3><table class="small"><tbody>
+<tr><th>Virement</th><td>« Paré à virer ? » · « Paré ! » · « On vire ! »</td></tr>
+<tr><th>Empannage</th><td>« Paré à empanner ? » · « Paré ! » · « Empannez ! »</td></tr>
+<tr><th>Mouillage</th><td>« Mouillez ! » · « À pic ! » · « Dérapée ! » · « Haute et claire ! »</td></tr>
+<tr><th>Port</th><td>« Débarquez ! » · « Larguez ! »</td></tr>
+<tr><th>Urgence</th><td>« Un homme à la mer ! » en montrant du doigt</td></tr>
+</tbody></table></div>
+<div class="card"><h3>Priorités entre voiliers</h3><table class="small"><tbody>
+<tr><th>Amures opposées</th><td>Bâbord amure s'écarte de tribord amure.</td></tr>
+<tr><th>Même amure</th><td>Le bateau au vent s'écarte de celui sous le vent.</td></tr>
+<tr><th>Rattrapant</th><td>Celui qui rattrape s'écarte, quelle que soit l'amure.</td></tr>
+<tr><th>Prudence</th><td>Pêcheurs en action, navires gênés ou dans un chenal étroit : on s'écarte tôt.</td></tr>
+</tbody></table></div>
+<div class="card"><h3>Chaîne à filer</h3><table class="small"><tbody>
+<tr><th>Tout chaîne</th><td>3 × la hauteur (5 × si le vent forcit)</td></tr>
+<tr><th>Chaîne + cordage</th><td>5 × la hauteur (7 × par vent fort)</td></tr>
+<tr><th>Hauteur</th><td>Profondeur + marée à venir + étrave</td></tr>
+</tbody></table></div>
+<div class="card"><h3>Amarres</h3><table class="small"><tbody>
+<tr><th>Pointe avant</th><td>Étrave vers l'avant · empêche de reculer</td></tr>
+<tr><th>Garde avant</th><td>Avant vers l'arrière · empêche d'avancer</td></tr>
+<tr><th>Garde arrière</th><td>Arrière vers l'avant · empêche de reculer</td></tr>
+<tr><th>Pointe arrière</th><td>Poupe vers l'arrière · empêche d'avancer</td></tr>
+</tbody></table></div>
+<div class="card"><h3>Signes de main (à convenir)</h3><table class="small"><tbody>
+<tr><th>Bras tendu</th><td>Direction de la chaîne</td></tr>
+<tr><th>Paume levée</th><td>Stop, point mort</td></tr>
+<tr><th>Poing fermé</th><td>Ancre crochée</td></tr>
+<tr><th>Pouce levé</th><td>Ancre haute et claire</td></tr>
+</tbody></table></div>
+<div class="card"><h3>Urgences</h3><table class="small"><tbody>
+<tr><th>VHF</th><td>Canal 16, ou ASN/DSC 5 s</td></tr>
+<tr><th>Téléphone</th><td>196 (CROSS) · 112</td></tr>
+<tr><th>Mayday</th><td>Mayday ×3 · nom du bateau ×3 · position · nature · aide demandée · personnes à bord · « À vous »</td></tr>
+</tbody></table></div>
+</div>
+</div>
+</section>
+
+<!-- LIVRET -->
+<section class="band alt" id="livret">
+<div class="in">
+<h2>Mon livret d'équipier</h2>
+<div class="two">
+<div class="card">
+<div class="small mut">Niveau</div><div class="big" id="lvN"></div>
+<div class="xp"><span id="lvBar"></span></div>
+<p class="small" id="lvT"></p>
+<p class="small mut">Points : 10 par module consulté, 5 par bonne réponse au quiz, 10 par bon choix en situation, 15 à 30 par mini-jeu réussi.</p>
+<div class="row"><button id="lvReset">Remettre ma progression à zéro</button></div>
+</div>
+<div><h3>Badges</h3><div class="badges" id="bdg"></div></div>
+</div>
+</div>
+</section>
+
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<footer class="band top"><div class="in"><p>Choque&amp;Borde · version 0.3 · prototype. Contenu pédagogique, ne remplace pas une formation encadrée, les consignes du chef de bord ni le règlement (RIPAM, Division 240).</p>
 <p id="offl" class="small"></p>
-<details><summary>Historique des versions</summary><p class="small">v0.2 (13/12/2026) : public équipier, bascule monocoque / catamaran, rôle de l'équipier, comparatif mono/cata, modules Mouillage et Port, quiz à 24 questions, app installable hors ligne.<br>v0.1 (11/12/2026) : allures, vocabulaire, réglages et penons, vent apparent, cap, manœuvres, voilure, 7 nœuds, quiz 12 questions.</p></details>
+<details><summary>Historique des versions</summary><p class="small">v0.3 (13/12/2026) : nouveau nom Choque&amp;Borde, module Sécurité et homme à la mer, quiz adaptatif (révision espacée), niveaux et badges, 4 mini-jeux, 10 mises en situation, fiche à bord.<br>v0.2 (13/12/2026) : public équipier, bascule monocoque / catamaran, rôle de l'équipier, comparatif mono/cata, modules Mouillage et Port, quiz à 24 questions, app installable hors ligne.<br>v0.1 (11/12/2026) : allures, vocabulaire, réglages et penons, vent apparent, cap, manœuvres, voilure, 7 nœuds, quiz 12 questions.</p></details>
 </div></footer>
 
 <script>
@@ -414,6 +538,7 @@ const $=id=>document.getElementById(id);
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('voile-'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('voile-'+k,JSON.stringify(v))}catch(e){}}};
 const rad=d=>d*Math.PI/180, deg=r=>r*180/Math.PI;
 const norm=a=>((Math.round(a)%360)+360)%360;
+const seenAll=store.get('vus',{});
 let BT=store.get('type','mono')==='cata'?'cata':'mono';const isC=()=>BT==='cata';const redraw=[];
 document.documentElement.dataset.boat=BT;
 
@@ -625,7 +750,7 @@ function moui(){const P=Math.max(0,+$('mP').value||0),M=Math.max(0,+$('mM').valu
  <text x="8" y="${sea-8}" font-size="13" fill="var(--mut)">surface</text><text x="8" y="${Math.min(164,fond+16)}" font-size="13" fill="var(--ink)">fond : ${P} m</text>
  <text x="${Math.max(90,(ax+bx)/2-60)}" y="${sea-10}" font-size="13" font-weight="600" fill="var(--acc)">${L} m de ligne</text>`}
 ['mP','mM','mF','mL'].forEach(i=>$(i).oninput=moui);moui();redraw.push(moui);
-stepper('a',{
+const MOU={
  'Mouiller':[
   ['','Choisir l\'endroit avec le chef de bord : abrité du vent et de la houle prévus, fond de sable ou de vase, assez d\'eau à marée basse, hors chenal et hors herbier.'],
   ['Paré à mouiller ?','L\'équipier va à l\'avant, gilet capelé. Il libère l\'ancre de sa sécurité, vérifie que la chaîne est libre et repère ses marques de longueur. Signes de main convenus.'],
@@ -640,7 +765,8 @@ stepper('a',{
   ['','Le barreur avance doucement en suivant le bras tendu de l\'équipier ; celui-ci remonte la chaîne au guindeau sans tirer le bateau avec.'],
   ['À pic !','La chaîne est verticale : l\'équipier l\'annonce.'],
   ['Dérapée !','L\'ancre a quitté le fond : le bateau est libre, le barreur prend le contrôle.'],
-  ['Haute et claire !','L\'ancre est visible, propre, rentrée dans son davier, sécurité remise. Pouce levé.']]});
+  ['Haute et claire !','L\'ancre est visible, propre, rentrée dans son davier, sécurité remise. Pouce levé.']]};
+stepper('a',MOU);
 
 /* ---------- Port ---------- */
 const AM=[
@@ -664,7 +790,7 @@ function lines(){const c=isC(),sc=c?1.05:.95,cy=104,edge=cy+(c?38:22)*sc;
 $('lTabs').innerHTML=AM.map((a,i)=>`<button data-i="${i}">${a[0]}</button>`).join('');
 $('lTabs').onclick=e=>{const i=e.target.dataset.i;if(i!=null){li=+i===li?-1:+i;lines()}};
 lines();redraw.push(lines);
-stepper('p',{
+const POR={
  'Accoster le long du ponton':[
   ['Paré à accoster ?','Avant l\'entrée du port, le chef de bord annonce le côté. L\'équipage sort les pare-battages à la hauteur du ponton et prépare les amarres avant et arrière, passées à l\'extérieur des filières.'],
   ['Paré !','Un équipier à l\'avant, un à l\'arrière, amarre lovée à la main, un pare-battage volant à portée.','Un équipier à chaque étrave ou un à l\'avant et un à la jupe arrière côté ponton, amarre à la main. Pare-battage volant à portée.'],
@@ -682,7 +808,8 @@ stepper('p',{
   ['','Moteur chaud. Le chef de bord explique la sortie et l\'ordre de largage.','Moteurs chauds. Le chef de bord explique la sortie et l\'ordre de largage.'],
   ['','Larguer les amarres inutiles. La dernière est passée en double : autour du taquet du ponton, les deux bouts à bord, pour la larguer sans descendre.'],
   ['Larguez !','On largue un brin et on ramène l\'amarre à bord sans la laisser traîner dans l\'eau, près de l\'hélice. Pare-battage volant prêt.','On largue un brin et on ramène l\'amarre à bord sans la laisser traîner dans l\'eau, près des hélices. Pare-battage volant prêt.'],
-  ['','Une fois sortis du port : amarres lovées et rangées, pare-battages rentrés. On ne navigue pas pare-battages dehors.']]});
+  ['','Une fois sortis du port : amarres lovées et rangées, pare-battages rentrés. On ne navigue pas pare-battages dehors.']]};
+stepper('p',POR);
 
 /* ---------- Nœuds ---------- */
 const KN=[
@@ -708,7 +835,141 @@ function kn(){const k=KN[ki];[...$('kTabs').children].forEach((b,i)=>{b.setAttri
  $('kSteps').innerHTML=k[3].map((s,i)=>`<li class="${i===ks?'on':i<ks?'ok':''}">${s}</li>`).join('');
  $('kPrev').disabled=ks===0;$('kNext').textContent=ks===k[3].length-1?'Recommencer':'Suivant'}
 $('kPrev').onclick=()=>{if(ks>0){ks--;kn()}};$('kNext').onclick=()=>{ks=ks<KN[ki][3].length-1?ks+1:0;kn()};
-$('kDone').onchange=e=>{done[ki]=e.target.checked;store.set('noeuds',done);kn()};kn();
+$('kDone').onchange=e=>{done[ki]=e.target.checked;store.set('noeuds',done);kn();checkB()};kn();
+
+/* ---------- Progression : XP, niveaux, badges ---------- */
+const prog=store.get("prog",{xp:0,b:{},st:{}});
+const MODS=["allures","bases","securite","reglages","vent","cap","manoeuvres","voilure","mouillage","port","noeuds","jeux","scenarios","quiz","fiche"];
+const LV=[[0,"Mousse"],[150,"Matelot"],[400,"Équipier"],[800,"Équipier confirmé"]];
+const BADGES=[
+ ["explorer","Explorateur","Consulter tous les modules"],
+ ["quiz1","Premier quiz","Terminer une série de quiz"],
+ ["parfait","Sans faute","10/10 sur une série de quiz"],
+ ["savant","Savant","20 questions maîtrisées"],
+ ["noeuds","Matelotage","Cocher les 7 nœuds"],
+ ["pieces","Œil de marin","9/10 ou plus à « Nomme la pièce »"],
+ ["ordre","Méthodique","Remettre une procédure dans l'ordre sans erreur"],
+ ["sauveteur","Sauveteur","Remettre l'homme à la mer dans l'ordre sans erreur"],
+ ["amarres","Lamaneur","5/5 à « Quelle amarre ? »"],
+ ["barreur","Barreur","80 % ou plus à « Barre aux penons »"],
+ ["sage","Bon réflexe","7 bons choix ou plus dans les situations"],
+ ["confirme","Équipier confirmé","Atteindre le dernier niveau"]];
+let toastT;
+function toast(t){const el=$("toast");el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,3500)}
+const xpTot=()=>prog.xp+10*MODS.filter(m=>seenAll[m]).length;
+const lvOf=x=>{let i=0;LV.forEach((l,j)=>{if(x>=l[0])i=j});return i};
+function save(){store.set("prog",prog)}
+function gain(n,why){const before=lvOf(xpTot());prog.xp+=n;save();const after=lvOf(xpTot());
+ if(after>before)toast(`Nouveau niveau : ${LV[after][1]} !`);else if(why)toast(`+${n} points · ${why}`);checkB()}
+function award(id){if(prog.b[id])return;prog.b[id]=Date.now();save();const b=BADGES.find(x=>x[0]===id);toast(`Badge obtenu : ${b[1]}`);livret()}
+function checkB(){const s=prog.st;
+ if(MODS.every(m=>seenAll[m]))award("explorer");
+ if(s.series)award("quiz1");if(s.perfect)award("parfait");
+ if(Object.values(lt).filter(v=>v>=2).length>=20)award("savant");
+ if(Object.values(done).filter(Boolean).length>=7)award("noeuds");
+ if((s.scGood||0)>=7)award("sage");
+ if(lvOf(xpTot())===LV.length-1)award("confirme");livret()}
+function livret(){const x=xpTot(),i=lvOf(x),nx=LV[i+1];
+ $("lvN").textContent=LV[i][1];$("lvlPill").textContent=`${LV[i][1]} · ${x} pts`;
+ $("lvBar").style.width=(nx?Math.round((x-LV[i][0])/(nx[0]-LV[i][0])*100):100)+"%";
+ $("lvT").textContent=nx?`${x} points. Encore ${nx[0]-x} pour devenir ${nx[1]}.`:`${x} points. Niveau maximal atteint.`;
+ $("bdg").innerHTML=BADGES.map(b=>`<div class="bd ${prog.b[b[0]]?"on":""}"><b>${b[1]}</b><span class="small">${b[2]}</span></div>`).join("")}
+let resetArm=false;
+$("lvReset").onclick=()=>{if(!resetArm){resetArm=true;$("lvReset").textContent="Confirmer la remise à zéro";setTimeout(()=>{resetArm=false;$("lvReset").textContent="Remettre ma progression à zéro"},4000);return}
+ prog.xp=0;prog.b={};prog.st={};save();for(const k in lt)delete lt[k];store.set("lt",lt);resetArm=false;$("lvReset").textContent="Remettre ma progression à zéro";livret();toast("Progression remise à zéro")};
+
+/* ---------- Sécurité ---------- */
+const CK=["Gilet capelé et réglé, sous-cutale passée","Longe à portée (nuit, mer formée)","Couteau et lampe sur moi","Je sais où sont la bouée et le feu à retournement","Je sais où sont la VHF et son bouton de détresse","Je sais où sont les extincteurs et la trousse de secours","Je sais où est le radeau et comment le percuter","Chaussures fermées, vêtements chauds et coupe-vent"];
+const ck=store.get("ck",{});
+function ckDraw(){$("ckL").innerHTML=CK.map((c,i)=>`<label class="row" style="font-weight:500;margin:6px 0;flex-wrap:nowrap"><input type="checkbox" data-i="${i}" ${ck[i]?"checked":""} style="width:22px;height:22px;flex:none"> ${c}</label>`).join("");
+ const n=CK.filter((c,i)=>ck[i]).length;$("ckS").textContent=n===CK.length?"Tout est prêt : bonne navigation.":`${n} / ${CK.length} : à revoir avec le chef de bord avant de partir.`}
+$("ckL").onchange=e=>{const i=e.target.dataset.i;if(i!=null){ck[i]=e.target.checked;store.set("ck",ck);ckDraw()}};ckDraw();
+const HAM={
+ "Homme à la mer":[
+  ["Un homme à la mer !","Crier l'alerte et montrer la personne du doigt. Un équipier est désigné : il ne fait plus que la regarder et la montrer, sans jamais la quitter des yeux."],
+  ["","Lancer tout de suite la bouée fer à cheval et le feu à retournement (ou la perche), le plus près possible de la personne."],
+  ["","Appuyer sur la touche MOB du GPS ou du traceur : la position est enregistrée."],
+  ["","Le chef de bord ramène le bateau : en monocoque, souvent virement sans toucher au foc puis retour en se laissant porter vers la victime. Avant de démarrer le moteur, on vérifie qu'aucun bout ne traîne dans l'eau.","Le chef de bord ramène le cata : voiles enroulées ou choquées, retour au moteur. Avant de démarrer, on vérifie qu'aucun bout ne traîne dans l'eau."],
+  ["","Si on perd la personne de vue ou si la récupération n'est pas immédiate : appel Mayday sur le canal 16 ou bouton de détresse ASN."],
+  ["","Approche lente, la personne sous le vent du bateau. Moteur au point mort à proximité : l'hélice est un danger."],
+  ["","Établir le contact avec un bout, l'attacher au bateau, puis la hisser par l'échelle de bain, la jupe ou avec une drisse sur un winch.","Établir le contact avec un bout, l'attacher au bateau, puis la hisser par la jupe arrière, basse sur un cata, ou avec une drisse sur un winch."],
+  ["","À bord : la mettre au sec et au chaud, la surveiller (froid, eau avalée). Si un Mayday a été lancé, prévenir le CROSS que la personne est récupérée."]],
+ "Appel Mayday":[
+  ["","VHF sur le canal 16, puissance maximale. Si la VHF a un bouton de détresse ASN, l'appuyer 5 secondes avant de parler."],
+  ["Mayday, Mayday, Mayday","Annoncer la détresse trois fois."],
+  ["Ici …, …, …","Donner trois fois le nom du bateau (et son indicatif)."],
+  ["Mayday …","Répéter Mayday et le nom du bateau, puis donner la position (latitude et longitude, ou relèvement et distance d'un point connu)."],
+  ["","Décrire la détresse, l'aide demandée, le nombre de personnes à bord et toute information utile (couleur du bateau, radeau, gilets)."],
+  ["À vous","Terminer, relâcher l'alternat et écouter. Si personne ne répond, recommencer. Par téléphone : 196 (CROSS)."]]};
+stepper("h",HAM);
+
+/* ---------- Mini-jeux ---------- */
+const PARTS=[["Mât",214,45,"le mât"],["Grand-voile",180,125,"la grand-voile"],["Foc",272,150,"le foc"],["Pataras",86,182,"le pataras"],["Hauban",226,184,"le hauban"],["Bôme",145,171,"la bôme"],["Hale-bas",192,190,"le hale-bas"],["Coque",290,222,"la coque"],["Quille",222,276,"la quille"],["Safran",121,262,"le safran"]];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const short=t=>t.split(/[.:;]/)[0];
+let game="piece",G={};
+const GAMES={
+ piece(){G={order:shuffle(PARTS.map((p,i)=>i)),k:0,ok:0};const base=$("profil").innerHTML.replace(/<g font-size[\s\S]*?<\/g>/,"");
+  $("gBox").innerHTML=`<h3 id="gQ"></h3><svg id="gSv" viewBox="0 0 420 310" role="img" aria-label="Voilier de profil avec des repères numérotés">${base}${PARTS.map((p,i)=>`<g class="mk" data-i="${i}" tabindex="0" role="button" aria-label="Repère ${i+1}"><circle cx="${p[1]}" cy="${p[2]}" r="12"/><text x="${p[1]}" y="${p[2]+5}" text-anchor="middle" font-size="13">${i+1}</text></g>`).join("")}</svg><p id="gR" style="font-weight:600"></p><div class="row"><button id="gAgain">Nouvelle partie</button></div>`;
+  const ask=()=>{$("gQ").textContent=G.k<PARTS.length?`Repère ${G.k+1} / ${PARTS.length} : où est ${PARTS[G.order[G.k]][3]} ?`:`Score : ${G.ok} / ${PARTS.length}`};
+  const pick=i=>{if(G.k>=PARTS.length)return;const t=G.order[G.k],good=+i===t;if(good)G.ok++;$("gR").textContent=good?`Exact : ${PARTS[t][0]}.`:`Non, c'était le repère ${t+1} (${PARTS[t][0]}).`;$("gR").style.color=good?"var(--tri)":"var(--bab)";G.k++;ask();
+   if(G.k===PARTS.length){gain(G.ok*2,"Nomme la pièce");if(G.ok>=9)award("pieces")}};
+  $("gSv").onclick=e=>{const m=e.target.closest(".mk");if(m)pick(m.dataset.i)};$("gSv").onkeydown=e=>{const m=e.target.closest(".mk");if(m&&(e.key==="Enter"||e.key===" ")){e.preventDefault();pick(m.dataset.i)}};
+  $("gAgain").onclick=GAMES.piece;ask()},
+ ordre(){const P={"Virement de bord":MAN["Virement de bord"].s.map(s=>[s[0],s[1]]),"Prise de ris":MAN["Prise de ris"].s.map(s=>[s[0],s[1]]),"Mouiller":MOU["Mouiller"],"Relever l'ancre":MOU["Relever l'ancre"],"Accoster le long du ponton":POR["Accoster le long du ponton"],"Homme à la mer":HAM["Homme à la mer"]};
+  const names=Object.keys(P);
+  $("gBox").innerHTML=`<label for="gSel">Procédure</label><select id="gSel">${names.map(n=>`<option>${n}</option>`).join("")}</select><p class="small mut" style="margin-top:10px">Touche les étapes dans le bon ordre.</p><ol class="steps" id="gDone"></ol><div id="gPool"></div><p id="gR" style="font-weight:600"></p>`;
+  const start=()=>{const n=$("gSel").value,L=P[n].map(s=>(isC()&&s[2]?s[2]:s[1]));G={n,L,k:0,err:0,pool:shuffle(L.map((t,i)=>i))};draw()};
+  const draw=()=>{$("gDone").innerHTML=G.L.slice(0,G.k).map(t=>`<li class="on">${short(t)}</li>`).join("");
+   $("gPool").innerHTML=G.pool.filter(i=>i>=G.k).map(i=>`<button class="opt" data-i="${i}" style="display:block;width:100%;text-align:left;margin:6px 0">${short(G.L[i])}</button>`).join("");
+   if(G.k===G.L.length){$("gR").textContent=G.err?`Terminé avec ${G.err} erreur${G.err>1?"s":""}.`:"Parfait, aucune erreur !";$("gR").style.color=G.err?"var(--ink)":"var(--tri)";gain(G.err?10:20,"Remets dans l'ordre");if(!G.err){award("ordre");if(G.n==="Homme à la mer")award("sauveteur")}}};
+  $("gPool").onclick=e=>{const i=e.target.dataset.i;if(i==null)return;if(+i===G.k){G.k++;$("gR").textContent=""}else{G.err++;$("gR").textContent="Pas encore : quelle étape vient avant ?";$("gR").style.color="var(--bab)"}draw()};
+  $("gSel").onchange=start;start()},
+ amarre(){const Q=shuffle([["Part de l'étrave vers l'avant du ponton.",0],["Part de l'avant du bateau vers l'arrière, sur le ponton.",1],["Part de l'arrière du bateau vers l'avant, sur le ponton.",2],["Part de la poupe vers l'arrière du ponton.",3],["Le courant pousse le bateau vers l'avant : quelle garde le retient ?",1],["Le vent de face pousse le bateau vers l'arrière : quelle pointe le retient ?",0],["Le bateau avance sur son amarre : quelle pointe le retient ?",3],["Le bateau recule : quelle garde le retient ?",2]]).slice(0,5);
+  G={Q,k:0,ok:0};
+  $("gBox").innerHTML=`<h3 id="gQ"></h3><div id="gO"></div><p id="gR" style="font-weight:600"></p><div class="row"><button class="p" id="gN">Suivante</button><button id="gAgain">Nouvelle partie</button></div>`;
+  const ask=()=>{if(G.k>=G.Q.length){$("gQ").textContent=`Score : ${G.ok} / ${G.Q.length}`;$("gO").innerHTML="";$("gN").hidden=true;gain(G.ok*3,"Quelle amarre ?");if(G.ok===G.Q.length)award("amarres");return}
+   G.ans=false;$("gQ").textContent=`${G.k+1} / ${G.Q.length} · ${G.Q[G.k][0]}`;$("gR").textContent="";$("gO").innerHTML=AM.map((a,i)=>`<button class="opt" data-i="${i}" style="display:block;width:100%;text-align:left;margin:6px 0">${a[0]}</button>`).join("")};
+  $("gO").onclick=e=>{const i=e.target.dataset.i;if(i==null||G.ans)return;G.ans=true;const r=G.Q[G.k][1];[...$("gO").children].forEach((b,j)=>{if(j===r)b.classList.add("right");else if(j===+i)b.classList.add("wrong")});if(+i===r)G.ok++;$("gR").textContent=AM[r][0]+" : "+AM[r][1]};
+  $("gN").onclick=()=>{if(!G.ans)return;G.k++;ask()};$("gAgain").onclick=GAMES.amarre;ask()},
+ barre(){clearInterval(G.tm);G={};
+  $("gBox").innerHTML=`<p>Le vent tourne et souffle par risées. Garde les deux penons à l'horizontale pendant 30 secondes en lofant ou en abattant (flèches du clavier ou boutons). Ton écoute de foc est réglée pour 45° du vent.</p>
+  <svg id="gPen" viewBox="0 0 320 150" role="img" aria-label="Penons du foc pendant le jeu"></svg>
+  <div class="row" style="gap:24px"><div><div class="small mut">Angle au vent</div><div class="big" id="gA">45°</div></div><div><div class="small mut">Temps</div><div class="big" id="gT">30 s</div></div><div><div class="small mut">Penons justes</div><div class="big" id="gP">–</div></div></div>
+  <div class="row" style="margin-top:10px"><button id="gL">Lofer</button><button id="gB">Abattre</button><button class="p" id="gGo">Démarrer</button></div><p id="gR" style="font-weight:600"></p>`;
+  const S=21;let A=45,shift=0,user=0,t=0,inz=0;
+  const draw=()=>{A=Math.round(45+user+shift);const d=S-Math.max(6,A-24),w=d>4,l=d<-4;$("gA").textContent=A+"°";
+   $("gPen").innerHTML=`<rect width="320" height="150" rx="10" fill="var(--sea2)"/><path d="M60 80Q160 38 290 72" fill="none" stroke="var(--ink)" stroke-width="4"/>${tell(82,96,w?"var(--bab)":"var(--tri)",w)}<text x="140" y="118" font-size="13" fill="var(--ink)">penon au vent</text>${tell(96,48,l?"var(--bab)":"var(--tri)",l)}<text x="150" y="36" font-size="13" fill="var(--ink)">penon sous le vent</text><text x="12" y="140" font-size="13" fill="var(--mut)">${w?"Trop près : abats":l?"Trop abattu : lofe":"Réglage juste"}</text>`;return !w&&!l};
+  const mv=d=>{user+=d;draw()};$("gL").onclick=()=>mv(-2);$("gB").onclick=()=>mv(2);
+  G.key=e=>{if(!G.tm)return;if(e.key==="ArrowLeft"){e.preventDefault();mv(-2)}if(e.key==="ArrowRight"){e.preventDefault();mv(2)}};
+  $("gGo").onclick=()=>{clearInterval(G.tm);shift=0;user=0;t=0;inz=0;$("gR").textContent="";
+   G.tm=setInterval(()=>{shift+=(Math.random()-.5)*2.4+(Math.random()<.03?(Math.random()<.5?-8:8):0);shift=Math.max(-18,Math.min(18,shift));t++;if(draw())inz++;
+    $("gT").textContent=Math.ceil((300-t)/10)+" s";$("gP").textContent=Math.round(inz/t*100)+" %";
+    if(t>=300){clearInterval(G.tm);G.tm=null;const p=Math.round(inz/t*100);$("gR").textContent=p>=80?`Bravo, ${p} % du temps aux penons !`:`${p} % du temps aux penons. Anticipe les risées.`;gain(Math.round(p/4),"Barre aux penons");if(p>=80)award("barreur")}},100)};
+  draw()}};
+document.addEventListener("keydown",e=>G.key&&G.key(e));
+function playG(g){game=g;clearInterval(G.tm);G={};[...$("gTabs").children].forEach(b=>b.setAttribute("aria-selected",b.dataset.game===g));GAMES[g]()}
+$("gTabs").onclick=e=>{const g=e.target.dataset.game;if(g)playG(g)};playG("piece");
+
+/* ---------- Scénarios ---------- */
+const SC=[
+ ["Au près, une forte risée couche le bateau et la barre devient dure. Le barreur te crie « Choque ! ».",["Je borde la grand-voile pour accélérer","Je choque la grand-voile (ou le chariot sous le vent)","Je ne touche à rien, ça va passer"],1,"Choquer la grand-voile soulage le bateau tout de suite. Ensuite on pensera à réduire la toile."],
+ ["« Paré à virer ? » demande le barreur, mais ton écoute est coincée sous un winch.",["Je réponds « Paré ! » et je me débrouillerai","Je réponds « Pas paré ! » et je dégage l'écoute","Je largue l'écoute tout de suite"],1,"On ne dit « Paré ! » que quand on l'est vraiment. Le barreur attendra."],
+ ["À l'arrivée au ponton, le bateau est encore à 1,5 m et le chef de bord dit « Débarque ! ».",["Je saute avec l'amarre","Je dis « Trop loin ! » et j'attends d'être à un pas","Je mets un pied sur le ponton pour tirer le bateau"],1,"On ne saute jamais. On annonce la distance et on attend que le bateau soit à un pas."],
+ ["La nuit au mouillage, l'alarme GPS sonne et les alignements ont bougé.",["Je l'éteins et je me recouche","Je réveille le chef de bord, je vérifie la chaîne et je prépare le moteur","Je file toute la chaîne seul"],1,"L'ancre chasse sans doute. On prévient le chef de bord et on se prépare à relever ou à remouiller."],
+ ["Au vent arrière dans la houle, la bôme se balance et le barreur a du mal à tenir le cap.",["Je m'assois sous la bôme pour la retenir","Je propose de gréer une retenue de bôme ou de passer au grand largue","J'attends l'empannage"],1,"Un empannage involontaire est dangereux. Une retenue de bôme ou une allure moins arrière évite l'accident."],
+ ["Tu vois un équipier tomber à l'eau.",["Je saute pour l'aider","Je crie « Un homme à la mer ! » et je le montre du doigt sans le quitter des yeux","Je cours chercher un gilet"],1,"Crier et montrer d'abord, lancer la bouée ensuite. Ne jamais sauter à l'eau."],
+ ["Au départ du port, tu vois une amarre qui traîne dans l'eau près de l'arrière.",["Je la ramène discrètement plus tard","Je crie « Point mort ! » au barreur et je la remonte","Je la coupe"],1,"Une amarre dans l'hélice, c'est un bateau sans moteur en plein port. On prévient tout de suite."],
+ ["Au portant, le vent monte à 22 nœuds, la voile de portant est encore envoyée et le bateau devient dur à tenir.",["On garde la voile, ça va vite","Je propose d'affaler la voile de portant tant qu'on contrôle encore le bateau","J'attends que le chef de bord le remarque"],1,"On réduit tôt, tant que c'est facile. En catamaran surtout : il ne gîte pas et ne prévient pas."],
+ ["Vous êtes bâbord amure. Un voilier tribord amure arrive à 2 heures, le barreur ne l'a pas vu.",["Rien à dire, nous sommes prioritaires","J'annonce « Voilier tribord amure à 2 heures, il est prioritaire ! »","Je borde pour accélérer"],1,"Bâbord amure s'écarte de tribord amure. Signaler un bateau avec sa position en heures fait partie de la veille."],
+ ["Pendant l'accostage, le bateau va toucher le ponton entre deux pare-battages.",["Je mets mon pied pour amortir","Je glisse le pare-battage volant à l'endroit du contact","Je repousse avec la main"],1,"Ni pied ni main entre le bateau et le quai : c'est le rôle du pare-battage volant."]];
+let si=0,sOk=0,sAns=false;const scOrder=shuffle(SC.map((s,i)=>i));
+function sc(){const s=SC[scOrder[si%SC.length]];sAns=false;$("scN").textContent=`Situation ${si%SC.length+1} / ${SC.length}`;$("scS").textContent=`Bons choix : ${prog.st.scGood||0}`;
+ $("scQ").textContent=s[0];$("scE").textContent="";$("scO").innerHTML=s[1].map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join("")}
+$("scO").onclick=e=>{const i=e.target.dataset.i;if(i==null||sAns)return;sAns=true;const s=SC[scOrder[si%SC.length]];
+ [...$("scO").children].forEach((b,j)=>{if(j===s[2])b.classList.add("right");else if(j===+i)b.classList.add("wrong")});$("scE").textContent=s[3];
+ const k=scOrder[si%SC.length];prog.st.sc=prog.st.sc||{};if(prog.st.sc[k]==null){prog.st.sc[k]=+i===s[2]?1:0;prog.st.scGood=Object.values(prog.st.sc).filter(Boolean).length;save();if(+i===s[2])gain(10,"Bon réflexe")}$("scS").textContent=`Bons choix : ${prog.st.scGood||0}`};
+$("scNext").onclick=()=>{si++;sc()};sc();
 
 /* ---------- Quiz ---------- */
 const QZ=[
@@ -735,15 +996,30 @@ const QZ=[
  ['Où ne faut-il pas mouiller en Méditerranée ?',['Sur le sable','Dans les herbiers de posidonie','Dans une crique abritée'],1,'Les herbiers sont protégés et souvent interdits ; le sable tient mieux.'],
  ['Quelle amarre empêche le bateau d\'avancer le long du ponton ?',['Pointe avant','Garde avant','Garde arrière'],1,'La garde avant (avec la pointe arrière) retient le bateau vers l\'arrière.'],
  ['À l\'accostage, quand débarque-t-on ?',['En sautant dès qu\'on est à un mètre','Bateau presque arrêté, à un pas, sans sauter','Avant l\'entrée du port'],1,'On ne saute jamais, et ni pied ni main entre le bateau et le quai.'],
+ ['Vous voyez un équipier tomber à l\'eau. Premier réflexe ?',['Sauter pour l\'aider','Crier « Un homme à la mer ! » et le montrer du doigt','Démarrer le moteur'],1,'Alerter et ne jamais le quitter des yeux ; puis bouée et touche MOB.'],
+ ['Juste après l\'alerte homme à la mer, on lance…',['La bouée fer à cheval et le feu à retournement','Le radeau de survie','Une fusée'],0,'Au plus près de la personne, immédiatement.'],
+ ['Quel canal VHF pour un appel de détresse ?',['Canal 9','Canal 16','Canal 72'],1,'Canal 16, ou le bouton de détresse ASN maintenu 5 secondes.'],
+ ['Depuis un téléphone en France, le CROSS se joint au…',['15','196','118'],1,'196 joint le CROSS. Le 112 fonctionne aussi.'],
+ ['« Pan-Pan » signale…',['Un danger grave et immédiat','Une urgence sans danger immédiat','Une information météo'],1,'Mayday = détresse ; Pan-Pan = urgence ; Sécurité = information.'],
+ ['Quand s\'attache-t-on avec sa longe ?',['Jamais au près','De nuit, par mer formée ou quand le chef de bord le demande','Seulement au port'],1,'On s\'accroche avant de sortir du cockpit et on se décroche en dernier.'],
  ['En appareillant, la dernière amarre est passée…',['En double, pour la larguer depuis le bord','Avec un nœud de chaise sur le taquet','Sous le bateau'],0,'Passée en double autour du taquet du ponton, on la récupère sans descendre.']];
-let qi=0,score=0,answered=false;
-function qz(){if(qi>=QZ.length){$('qN').textContent='Terminé';$('qQ').textContent=`Score : ${score} / ${QZ.length}`;$('qO').innerHTML='';$('qE').textContent=score>=QZ.length*.8?'Très bon niveau.':score>=QZ.length*.6?'Bonnes bases, revoyez les modules manqués.':'Reprenez les modules puis retentez.';$('qNext').hidden=true;const b=store.get('best',0);if(score>b)store.set('best',score);$('qS').textContent='Meilleur score : '+Math.max(b,score);return}
- const q=QZ[qi];answered=false;$('qNext').hidden=false;$('qN').textContent=`Question ${qi+1} / ${QZ.length}`;$('qS').textContent=`Score : ${score}`;$('qQ').textContent=q[0];$('qE').textContent='';
+const lt=store.get('lt',{});
+let ser=[],qi=0,score=0,answered=false;
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function newSer(){ser=mix(QZ.map((q,i)=>i)).sort((x,y)=>(lt[x]||0)-(lt[y]||0)).slice(0,10);qi=0;score=0}
+const mastered=()=>QZ.filter((q,i)=>(lt[i]||0)>=3).length;
+function qz(){if(qi>=ser.length){$('qN').textContent='Série terminée';$('qQ').textContent=`Score : ${score} / ${ser.length} · ${mastered()} questions maîtrisées sur ${QZ.length}`;$('qO').innerHTML='';
+  $('qE').textContent=score===ser.length?'Sans faute !':score>=ser.length*.7?'Bonnes bases. Les questions ratées reviendront à la prochaine série.':'Reprenez les modules concernés : les questions ratées reviendront.';
+  $('qNext').hidden=true;$('qReset').textContent='Nouvelle série';const b=store.get('best',0);if(score>b)store.set('best',score);
+  prog.st.series=(prog.st.series||0)+1;if(score===ser.length)prog.st.perfect=1;save();checkB();return}
+ const k=ser[qi],q=QZ[k],m=lt[k]||0;answered=false;$('qNext').hidden=false;$('qReset').textContent='Nouvelle série';
+ $('qN').textContent=`Question ${qi+1} / ${ser.length} · maîtrise ${'●'.repeat(m)}${'○'.repeat(3-m)}`;$('qS').textContent=`Score : ${score} · ${mastered()}/${QZ.length} maîtrisées`;$('qQ').textContent=q[0];$('qE').textContent='';
  $('qO').innerHTML=q[1].map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join('')}
-$('qO').onclick=e=>{const i=e.target.dataset.i;if(i==null||answered)return;answered=true;const q=QZ[qi];
+$('qO').onclick=e=>{const i=e.target.dataset.i;if(i==null||answered)return;answered=true;const k=ser[qi],q=QZ[k],m=lt[k]||0;
  [...$('qO').children].forEach((b,j)=>{if(j===q[2])b.classList.add('right');else if(j===+i)b.classList.add('wrong')});
- if(+i===q[2])score++;$('qS').textContent=`Score : ${score}`;$('qE').textContent=q[3]};
-$('qNext').onclick=()=>{if(!answered)return;qi++;qz()};$('qReset').onclick=()=>{qi=0;score=0;qz()};qz();
+ if(+i===q[2]){score++;lt[k]=Math.min(3,m+1);if(m<3)gain(5)}else lt[k]=0;store.set('lt',lt);
+ $('qS').textContent=`Score : ${score} · ${mastered()}/${QZ.length} maîtrisées`;$('qE').textContent=q[3]};
+$('qNext').onclick=()=>{if(!answered)return;qi++;qz()};$('qReset').onclick=()=>{newSer();qz()};newSer();qz();
 
 /* ---------- Type de bateau ---------- */
 const segB=[...document.querySelectorAll('.seg button')];
@@ -754,9 +1030,9 @@ segB.forEach(b=>b.onclick=()=>setT(b.dataset.t));setT(BT);
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(()=>{$('offl').textContent='Disponible hors ligne : ajoutez l\'app à votre écran d\'accueil depuis le menu du navigateur.'}).catch(()=>{$('offl').textContent='Mode hors ligne indisponible dans cette vue : ouvrez la version hébergée pour installer l\'app.'})}
 
 /* ---------- Progression ---------- */
-const seen=store.get('vus',{});const links=[...$('nav').querySelectorAll('a')];
-const mark=()=>links.forEach(a=>a.classList.toggle('done',!!seen[a.hash.slice(1)]));mark();
-const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){seen[e.target.id]=1;store.set('vus',seen);mark()}})},{threshold:.5});
+const links=[...$('nav').querySelectorAll('a')];
+const mark=()=>links.forEach(a=>a.classList.toggle('done',!!seenAll[a.hash.slice(1)]));mark();livret();
+const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting&&!seenAll[e.target.id]){seenAll[e.target.id]=1;store.set('vus',seenAll);mark();if(MODS.includes(e.target.id))gain(0)}})},{threshold:.35});
 document.querySelectorAll('section[id]').forEach(s=>io.observe(s));
 }
 </script>

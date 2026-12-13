@@ -19,7 +19,8 @@ scripts.forEach((s, i) => {
 for (const f of ['sw.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png']) ok(existsSync(join(dir, f)), `${f} présent`);
 try { const m = JSON.parse(readFileSync(join(dir, 'manifest.webmanifest'), 'utf8')); ok(m.name && m.icons?.length, 'manifest JSON valide'); } catch { ok(false, 'manifest JSON valide'); }
 try { execFileSync(process.execPath, ['--check', join(dir, 'sw.js')]); ok(true, 'sw.js : syntaxe valide'); } catch (e) { ok(false, 'sw.js : ' + e.stderr); }
-const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map(m => m[1]);
+const body = html.replace(/<script>[\s\S]*?<\/script>/g, '');
+const ids = [...body.matchAll(/\sid="([^"]+)"/g)].map(m => m[1]);
 const dup = ids.filter((x, i) => ids.indexOf(x) !== i);
 ok(dup.length === 0, 'aucun id en double' + (dup.length ? ' : ' + dup.join(', ') : ''));
 process.exit(fail ? 1 : 0);
