@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Choque&amp;Borde</title>
-<meta name="claude:search" content="Choque&amp;Borde, application pédagogique pour équipier de voilier en formation, monocoque ou catamaran. On fait tourner le bateau face au vent pour voir les allures, on règle les voiles aux penons, on suit pas à pas manœuvres, mouillage et amarrage au port, on calcule la longueur de chaîne et le cap, puis on joue à des mini-jeux, des mises en situation et un quiz qui s'adapte, avec niveaux et badges. Module sécurité et homme à la mer, fiche à bord. Style marin, bleu océan, rouge bâbord et vert tribord. Aussi appelé cours de voile, formation équipier, manuel du matelot.">
+<meta name="claude:search" content="Choque&amp;Borde, application pédagogique pour équipier de voilier en formation, monocoque ou catamaran. On fait tourner le bateau face au vent pour voir les allures, on règle les voiles aux penons, on suit pas à pas manœuvres, mouillage et amarrage au port, on calcule la longueur de chaîne et le cap, puis on joue à des mini-jeux, des mises en situation et un quiz qui s'adapte, avec niveaux et badges. Module sécurité et homme à la mer, fiche à bord, défi du jour, analyse photo des éléments du bateau et assistant chef de bord. Style marin, bleu océan, rouge bâbord et vert tribord. Aussi appelé cours de voile, formation équipier, manuel du matelot.">
 <meta name="theme-color" content="#0b5f8f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -44,7 +44,7 @@ svg{display:block;width:100%;height:auto}
 label{display:block;font-weight:600;margin:10px 0 2px}
 input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 .top input[type=range]{accent-color:#fff}
-input[type=number],select{font:16px Barlow,sans-serif;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%;min-height:44px}
+input[type=number],input[type=text],select{font:16px Barlow,sans-serif;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%;min-height:44px}
 button{font:600 16px Barlow,sans-serif;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 button.p{background:var(--sea);color:#fff;border-color:transparent}
 .top button{background:#fff;color:#0b5f8f;border:0}
@@ -95,6 +95,12 @@ footer{font-size:14px}
 .bd{border:1px dashed var(--line);border-radius:10px;padding:10px;opacity:.5;display:grid;gap:2px}.bd.on{opacity:1;border:1px solid var(--tri);background:var(--card)}.alt .bd.on{background:var(--bg)}.bd b{font-family:"Barlow Condensed",sans-serif;font-size:19px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-weight:600;z-index:20;max-width:90vw;text-align:center}
 .fiche th{width:8.5em}.fiche td,.fiche th{padding:5px 6px}
+.btn{display:inline-flex;align-items:center;font:600 16px Barlow,sans-serif;min-height:44px;padding:8px 16px;border-radius:10px;cursor:pointer}.btn.p{background:var(--sea);color:#fff}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+input.vh:focus-visible+img,.vh:focus-visible{outline:none}label.btn:has(+.vh:focus-visible){outline:3px solid var(--acc);outline-offset:2px}
+#chL{display:flex;flex-direction:column;gap:8px;max-height:420px;overflow-y:auto;padding:4px}
+.msg{max-width:85%;padding:8px 12px;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere}.msg.me{align-self:flex-end;background:var(--sea);color:#fff;border-bottom-right-radius:2px}.msg.cb{align-self:flex-start;background:var(--sea2);border-bottom-left-radius:2px}
+.alt .msg.cb{background:var(--card)}#chSug button{font-size:14px;min-height:40px}
 .calc{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:8px}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600}.stack td:empty{display:none}}
 </style>
@@ -103,7 +109,7 @@ footer{font-size:14px}
 <body>
 
 <nav class="scroll" id="nav" aria-label="Modules">
-<a href="#allures">Allures</a><a href="#bases">Bases</a><a href="#securite">Sécurité</a><a href="#reglages">Réglages</a><a href="#vent">Vent apparent</a><a href="#cap">Cap</a><a href="#manoeuvres">Manœuvres</a><a href="#voilure">Voilure</a><a href="#mouillage">Mouillage</a><a href="#port">Port</a><a href="#noeuds">Nœuds</a><a href="#jeux">Jeux</a><a href="#scenarios">Situations</a><a href="#quiz">Quiz</a><a href="#fiche">Fiche</a><a href="#livret">Livret</a>
+<a href="#allures">Allures</a><a href="#bases">Bases</a><a href="#securite">Sécurité</a><a href="#reglages">Réglages</a><a href="#vent">Vent apparent</a><a href="#cap">Cap</a><a href="#manoeuvres">Manœuvres</a><a href="#voilure">Voilure</a><a href="#mouillage">Mouillage</a><a href="#port">Port</a><a href="#noeuds">Nœuds</a><a href="#jeux">Jeux</a><a href="#scenarios">Situations</a><a href="#quiz">Quiz</a><a href="#photo">Photo</a><a href="#assistant">Chef de bord</a><a href="#fiche">Fiche</a><a href="#livret">Livret</a>
 <div class="seg" role="group" aria-label="Type de bateau"><button data-t="mono" aria-pressed="true">Monocoque</button><button data-t="cata" aria-pressed="false">Catamaran</button></div>
 </nav>
 
@@ -454,12 +460,48 @@ footer{font-size:14px}
 <div class="in">
 <h2>Testez-vous</h2>
 <p>Séries de 10 questions. Celles que vous ratez reviennent plus souvent ; une question est maîtrisée après 3 bonnes réponses d'affilée.</p>
+<div class="card" id="dfC" style="max-width:720px;margin-bottom:16px">
+<div class="row" style="justify-content:space-between"><h3 style="margin:0">Défi du jour</h3><span class="tag t" id="dfS"></span></div>
+<p id="dfQ" style="margin-top:8px;font-weight:600"></p><div class="q" id="dfO"></div><p id="dfE" class="small" style="margin-top:8px"></p>
+</div>
 <div class="card q" style="max-width:720px">
 <div class="row" style="justify-content:space-between"><span class="small mut" id="qN"></span><span class="small" id="qS"></span></div>
 <h3 id="qQ"></h3>
 <div id="qO"></div>
 <p id="qE" class="small" style="margin-top:8px"></p>
 <div class="row"><button class="p" id="qNext">Question suivante</button><button id="qReset">Recommencer</button></div>
+</div>
+</div>
+</section>
+
+<!-- PHOTO -->
+<section class="band" id="photo">
+<div class="in">
+<h2>Analyse photo</h2>
+<p>Photographie une partie du bateau (pied de mât, winch, plage avant, cockpit…) : l'app nomme les éléments, explique leur rôle et ce que tu dois vérifier. À confirmer avec le chef de bord.</p>
+<div class="two">
+<div class="card">
+<label class="btn p" for="phF">Prendre ou choisir une photo</label>
+<input type="file" id="phF" accept="image/*" capture="environment" class="vh">
+<img id="phI" alt="Photo envoyée pour l'analyse" hidden style="width:100%;max-height:320px;object-fit:contain;border-radius:10px;margin-top:12px">
+<p id="phS" class="small" role="status" style="margin-top:8px"></p>
+<p class="small mut">Nécessite une connexion. La photo est réduite puis envoyée au service d'IA (Anthropic) pour l'analyse ; l'app ne la garde que le temps de l'envoi.</p>
+</div>
+<div id="phR"></div>
+</div>
+</div>
+</section>
+
+<!-- ASSISTANT -->
+<section class="band alt" id="assistant">
+<div class="in">
+<h2>Demande au chef de bord</h2>
+<p>Pose ta question sur la voile, les manœuvres ou la sécurité. Les réponses sont générées par une IA : en cas de doute, c'est le vrai chef de bord qui décide.</p>
+<div class="card chat" style="max-width:820px">
+<div id="chL" aria-live="polite"></div>
+<div class="row" id="chSug" style="margin:10px 0"></div>
+<form id="chF" class="row" autocomplete="off"><input type="text" id="chI" maxlength="500" placeholder="Ex. : pourquoi choque-t-on le hale-bas avant un ris ?" aria-label="Ta question" style="flex:1 1 240px"><button class="p" id="chB">Envoyer</button></form>
+<div class="row" style="margin-top:10px"><button id="chClr">Nouvelle conversation</button><span class="small mut" id="chS" role="status"></span></div>
 </div>
 </div>
 </section>
@@ -518,7 +560,7 @@ footer{font-size:14px}
 <div class="small mut">Niveau</div><div class="big" id="lvN"></div>
 <div class="xp"><span id="lvBar"></span></div>
 <p class="small" id="lvT"></p>
-<p class="small mut">Points : 10 par module consulté, 5 par bonne réponse au quiz, 10 par bon choix en situation, 15 à 30 par mini-jeu réussi.</p>
+<p class="small mut">Points : 10 par module consulté, 5 par bonne réponse au quiz, 10 par défi du jour réussi, 10 par bon choix en situation, 15 à 30 par mini-jeu réussi, 5 par analyse photo, 2 par question au chef de bord.</p>
 <div class="row"><button id="lvReset">Remettre ma progression à zéro</button></div>
 </div>
 <div><h3>Badges</h3><div class="badges" id="bdg"></div></div>
@@ -527,9 +569,9 @@ footer{font-size:14px}
 </section>
 
 <div id="toast" role="status" aria-live="polite" hidden></div>
-<footer class="band top"><div class="in"><p>Choque&amp;Borde · version 0.3 · prototype. Contenu pédagogique, ne remplace pas une formation encadrée, les consignes du chef de bord ni le règlement (RIPAM, Division 240).</p>
+<footer class="band top"><div class="in"><p>Choque&amp;Borde · version 0.4 · prototype. Contenu pédagogique, ne remplace pas une formation encadrée, les consignes du chef de bord ni le règlement (RIPAM, Division 240).</p>
 <p id="offl" class="small"></p>
-<details><summary>Historique des versions</summary><p class="small">v0.3 (13/12/2026) : nouveau nom Choque&amp;Borde, module Sécurité et homme à la mer, quiz adaptatif (révision espacée), niveaux et badges, 4 mini-jeux, 10 mises en situation, fiche à bord.<br>v0.2 (13/12/2026) : public équipier, bascule monocoque / catamaran, rôle de l'équipier, comparatif mono/cata, modules Mouillage et Port, quiz à 24 questions, app installable hors ligne.<br>v0.1 (11/12/2026) : allures, vocabulaire, réglages et penons, vent apparent, cap, manœuvres, voilure, 7 nœuds, quiz 12 questions.</p></details>
+<details><summary>Historique des versions</summary><p class="small">v0.4 (14/12/2026) : analyse photo des éléments du bateau, assistant « chef de bord » (IA, en ligne), défi du jour avec série de jours, 2 nouveaux badges.<br>v0.3 (13/12/2026) : nouveau nom Choque&amp;Borde, module Sécurité et homme à la mer, quiz adaptatif (révision espacée), niveaux et badges, 4 mini-jeux, 10 mises en situation, fiche à bord.<br>v0.2 (13/12/2026) : public équipier, bascule monocoque / catamaran, rôle de l'équipier, comparatif mono/cata, modules Mouillage et Port, quiz à 24 questions, app installable hors ligne.<br>v0.1 (11/12/2026) : allures, vocabulaire, réglages et penons, vent apparent, cap, manœuvres, voilure, 7 nœuds, quiz 12 questions.</p></details>
 </div></footer>
 
 <script>
@@ -839,7 +881,7 @@ $('kDone').onchange=e=>{done[ki]=e.target.checked;store.set('noeuds',done);kn();
 
 /* ---------- Progression : XP, niveaux, badges ---------- */
 const prog=store.get("prog",{xp:0,b:{},st:{}});
-const MODS=["allures","bases","securite","reglages","vent","cap","manoeuvres","voilure","mouillage","port","noeuds","jeux","scenarios","quiz","fiche"];
+const MODS=["allures","bases","securite","reglages","vent","cap","manoeuvres","voilure","mouillage","port","noeuds","jeux","scenarios","quiz","photo","assistant","fiche"];
 const LV=[[0,"Mousse"],[150,"Matelot"],[400,"Équipier"],[800,"Équipier confirmé"]];
 const BADGES=[
  ["explorer","Explorateur","Consulter tous les modules"],
@@ -853,6 +895,8 @@ const BADGES=[
  ["amarres","Lamaneur","5/5 à « Quelle amarre ? »"],
  ["barreur","Barreur","80 % ou plus à « Barre aux penons »"],
  ["sage","Bon réflexe","7 bons choix ou plus dans les situations"],
+ ["assidu","Assidu","Relever le défi du jour 7 jours de suite"],
+ ["curieux","Curieux","Poser 5 questions au chef de bord"],
  ["confirme","Équipier confirmé","Atteindre le dernier niveau"]];
 let toastT;
 function toast(t){const el=$("toast");el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,3500)}
@@ -868,6 +912,7 @@ function checkB(){const s=prog.st;
  if(Object.values(lt).filter(v=>v>=2).length>=20)award("savant");
  if(Object.values(done).filter(Boolean).length>=7)award("noeuds");
  if((s.scGood||0)>=7)award("sage");
+ if((store.get("defi",{}).best||0)>=7)award("assidu");if((s.questions||0)>=5)award("curieux");
  if(lvOf(xpTot())===LV.length-1)award("confirme");livret()}
 function livret(){const x=xpTot(),i=lvOf(x),nx=LV[i+1];
  $("lvN").textContent=LV[i][1];$("lvlPill").textContent=`${LV[i][1]} · ${x} pts`;
@@ -1020,6 +1065,62 @@ $('qO').onclick=e=>{const i=e.target.dataset.i;if(i==null||answered)return;answe
  if(+i===q[2]){score++;lt[k]=Math.min(3,m+1);if(m<3)gain(5)}else lt[k]=0;store.set('lt',lt);
  $('qS').textContent=`Score : ${score} · ${mastered()}/${QZ.length} maîtrisées`;$('qE').textContent=q[3]};
 $('qNext').onclick=()=>{if(!answered)return;qi++;qz()};$('qReset').onclick=()=>{newSer();qz()};newSer();qz();
+
+/* ---------- Défi du jour ---------- */
+const dayKey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const df=store.get("defi",{last:"",streak:0,best:0,day:"",ok:null,pick:null});
+function dfToday(){const t=dayKey(new Date());let h=0;for(const c of t)h=(h*31+c.charCodeAt(0))%100003;return {t,k:h%QZ.length}}
+function dfDraw(){const {t,k}=dfToday(),q=QZ[k],y=new Date();y.setDate(y.getDate()-1);
+ const alive=df.last===t||df.last===dayKey(y);$("dfS").textContent=`Série : ${alive?df.streak:0} jour${alive&&df.streak>1?"s":""}`;
+ $("dfQ").textContent=q[0];
+ $("dfO").innerHTML=q[1].map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join("");
+ if(df.day===t){[...$("dfO").children].forEach((b,j)=>{b.disabled=true;if(j===q[2])b.classList.add("right");else if(j===df.pick)b.classList.add("wrong")});
+  $("dfE").textContent=(df.ok?"Bravo ! ":"Raté cette fois. ")+q[3]+" Prochain défi demain."}else $("dfE").textContent="Une question par jour : réponds chaque jour pour allonger ta série."}
+$("dfO").onclick=e=>{const i=e.target.dataset.i;const {t,k}=dfToday();if(i==null||df.day===t)return;const y=new Date();y.setDate(y.getDate()-1);
+ df.streak=df.last===dayKey(y)?df.streak+1:1;df.best=Math.max(df.best||0,df.streak);df.last=t;df.day=t;df.pick=+i;df.ok=+i===QZ[k][2];store.set("defi",df);
+ if(df.ok)gain(10,"Défi du jour");else checkB();dfDraw()};
+dfDraw();
+
+/* ---------- IA : outils communs ---------- */
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+async function api(path,body){let r;try{r=await fetch(path,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)})}catch(e){throw new Error(navigator.onLine?"Le service ne répond pas. Réessayez.":"Hors ligne : connectez-vous pour utiliser cette fonction.")}
+ if(r.status===404||r.status===405)throw new Error("Fonction disponible uniquement sur la version en ligne (choque-borde.netlify.app).");
+ let d;try{d=await r.json()}catch{throw new Error("Réponse illisible du service.")}
+ if(!r.ok)throw new Error(d.error||`Erreur ${r.status}`);return d}
+
+/* ---------- Analyse photo ---------- */
+async function shrink(file){let src;try{src=await createImageBitmap(file,{imageOrientation:"from-image"})}catch{src=await new Promise((ok,ko)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=ko;im.src=URL.createObjectURL(file)})}
+ const w=src.width,h=src.height,k=Math.min(1,1280/Math.max(w,h)),cv=document.createElement("canvas");cv.width=Math.round(w*k);cv.height=Math.round(h*k);
+ cv.getContext("2d").drawImage(src,0,0,cv.width,cv.height);return cv.toDataURL("image/jpeg",.8)}
+const CERT={"sûr":"t","probable":"n","incertain":"b"};
+function phShow(d){$("phR").innerHTML=`<div class="card"><p style="font-weight:600">${esc(d.vue)}</p>
+ ${(d.elements||[]).map(e=>`<div class="note"><div class="row" style="justify-content:space-between"><b>${esc(e.nom)}</b><span class="tag ${CERT[e.certitude]||"n"}">${esc(e.certitude)}</span></div><p class="small" style="margin:4px 0 0">${esc(e.role)}</p><p class="small" style="margin:2px 0 0"><b>À vérifier :</b> ${esc(e.a_verifier)}</p></div>`).join("")||'<p class="small mut">Aucun élément reconnu.</p>'}
+ ${(d.securite||[]).length?`<h3 style="margin-top:12px">Sécurité</h3><ul class="small">${d.securite.map(s=>`<li>${esc(s)}</li>`).join("")}</ul>`:""}
+ ${d.question?`<p class="small"><b>Pour vérifier :</b> ${esc(d.question)}</p>`:""}
+ <p class="small mut">Analyse automatique : peut se tromper, à confirmer avec le chef de bord.</p></div>`}
+async function phSend(img){$("phS").textContent="Analyse en cours… (10 à 30 secondes)";$("phR").innerHTML="";
+ try{const d=await api("/api/analyse",{image:img,bateau:BT});store.set("phPend",null);phShow(d);$("phS").textContent="Analyse terminée.";gain(5,"Analyse photo")}
+ catch(e){$("phS").textContent=e.message;if(!navigator.onLine){store.set("phPend",img);$("phS").textContent="Hors ligne : la photo partira automatiquement au retour de la connexion."}}}
+$("phF").onchange=async e=>{const f=e.target.files[0];if(!f)return;$("phS").textContent="Préparation de la photo…";
+ try{const img=await shrink(f);$("phI").src=img;$("phI").hidden=false;await phSend(img)}catch{$("phS").textContent="Impossible de lire cette image."}e.target.value=""};
+addEventListener("online",()=>{const p=store.get("phPend",null);if(p){$("phI").src=p;$("phI").hidden=false;phSend(p)}});
+
+/* ---------- Assistant chef de bord ---------- */
+const chat=store.get("chat",[]);let chBusy=false;
+const SUG=["Pourquoi choque-t-on le hale-bas avant un ris ?","Que dois-je faire si le bateau gîte trop ?","Comment savoir si l'ancre a croché ?","Quelle différence entre une garde et une pointe ?"];
+function chDraw(){$("chL").innerHTML=chat.length?chat.map(m=>`<div class="msg ${m.role==="user"?"me":"cb"}">${esc(m.content)}</div>`).join(""):'<p class="small mut">Pas encore de question. Essaie une suggestion ci-dessous.</p>';
+ $("chSug").innerHTML=chat.length?"":SUG.map(s=>`<button class="small" data-s="${esc(s)}">${esc(s)}</button>`).join("");
+ $("chB").disabled=chBusy;$("chL").scrollTop=$("chL").scrollHeight}
+async function chAsk(q){q=q.trim();if(!q||chBusy)return;chat.push({role:"user",content:q});chBusy=true;$("chS").textContent="Le chef de bord réfléchit…";chDraw();
+ try{const d=await api("/api/assistant",{messages:chat.slice(-12),bateau:BT});chat.push({role:"assistant",content:d.reponse});$("chS").textContent="";
+  prog.st.questions=(prog.st.questions||0)+1;save();if(prog.st.questions<=20)gain(2);checkB()}
+ catch(e){chat.pop();$("chS").textContent=e.message;$("chI").value=q}
+ chBusy=false;while(chat.length>20)chat.splice(0,2);store.set("chat",chat);chDraw()}
+$("chF").onsubmit=e=>{e.preventDefault();const q=$("chI").value;$("chI").value="";chAsk(q)};
+$("chSug").onclick=e=>{const s=e.target.dataset.s;if(s)chAsk(s)};
+$("chClr").onclick=()=>{chat.length=0;store.set("chat",chat);$("chS").textContent="";chDraw()};
+const netState=()=>{const off=!navigator.onLine;$("chI").disabled=off;$("chB").disabled=off||chBusy;if(off)$("chS").textContent="Hors ligne : l'assistant revient avec la connexion.";else if(/^Hors ligne/.test($("chS").textContent))$("chS").textContent=""};
+addEventListener("online",netState);addEventListener("offline",netState);chDraw();netState();
 
 /* ---------- Type de bateau ---------- */
 const segB=[...document.querySelectorAll('.seg button')];
