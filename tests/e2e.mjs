@@ -49,6 +49,33 @@ try {
     const nb = await p.locator('.bd.on').count(); ok(nb >= 2, `badges débloqués (${nb}) : ` + await p.evaluate(() => localStorage.getItem('voile-prog')));
     await p.close();
   }
+  // Défi du jour, analyse photo et assistant (appels IA simulés)
+  {
+    const p = await b.newPage({ viewport: { width: 390, height: 844 } });
+    p.on('pageerror', e => errs.push(`ia: ${e.message}`));
+    let sent = null;
+    await p.route('**/api/analyse', async r => { sent = r.request().postDataJSON(); await r.fulfill({ json: { vue: 'Pied de mât', elements: [{ nom: 'Winch <b>', role: 'Démultiplie l\'effort', a_verifier: 'Doigts loin du tambour', certitude: 'sûr' }], securite: ['Manivelle retirée'], question: 'Combien de tours ?' } }); });
+    await p.route('**/api/assistant', r => r.fulfill({ json: { reponse: 'On choque le hale-bas pour laisser monter la bôme.' } }));
+    await p.goto(url); await p.waitForTimeout(500);
+    await p.locator('#dfO button').first().click();
+    ok(/demain/.test(await p.textContent('#dfE')), 'défi du jour : réponse enregistrée');
+    ok(/1 jour/.test(await p.textContent('#dfS')), 'défi du jour : série à 1 jour');
+    await p.setInputFiles('#phF', 'app/icon-192.png');
+    await p.waitForSelector('#phR .note', { timeout: 5000 });
+    ok(sent && /^data:image\/jpeg/.test(sent.image) && sent.bateau === 'mono', 'photo : réduite en JPEG et envoyée');
+    ok((await p.innerHTML('#phR')).includes('Winch &lt;b&gt;'), 'photo : résultat affiché et échappé');
+    await p.locator('#chSug button').first().click();
+    await p.waitForSelector('.msg.cb', { timeout: 5000 });
+    ok((await p.locator('.msg').count()) === 2, 'assistant : question et réponse affichées');
+    await p.fill('#chI', 'Et en catamaran ?'); await p.click('#chB');
+    await p.waitForFunction(() => document.querySelectorAll('.msg').length === 4);
+    ok(true, 'assistant : conversation sur deux tours');
+    await p.unroute('**/api/assistant'); await p.route('**/api/assistant', r => r.fulfill({ status: 503, json: { error: 'La clé API n\'est pas configurée sur Netlify (ANTHROPIC_API_KEY).' } }));
+    await p.fill('#chI', 'Test erreur'); await p.click('#chB');
+    await p.waitForFunction(() => /clé API/.test(document.getElementById('chS').textContent));
+    ok((await p.inputValue('#chI')) === 'Test erreur', 'assistant : erreur affichée, question conservée');
+    await p.close();
+  }
   const ctx = await b.newContext(); const p = await ctx.newPage();
   await p.goto(url); await p.waitForTimeout(1500); await p.reload(); await p.waitForTimeout(800);
   ok(await p.evaluate(() => navigator.serviceWorker.getRegistration().then(r => !!r?.active)), 'service worker actif');
