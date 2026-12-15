@@ -16,7 +16,7 @@ scripts.forEach((s, i) => {
   try { execFileSync(process.execPath, ['--check', f]); ok(true, `script inline ${i + 1} : syntaxe valide`); }
   catch (e) { ok(false, `script inline ${i + 1} : ${e.stderr}`); }
 });
-for (const f of ['sw.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'permis-data.js', 'permis.js', 'regate.js', 'vr.js']) ok(existsSync(join(dir, f)), `${f} présent`);
+for (const f of ['sw.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'permis-data.js', 'permis.js', 'regate.js', 'vr.js', 'culture-data.js', 'culture.js', 'ouvent.js', 'escape.js', 'bord.js']) ok(existsSync(join(dir, f)), `${f} présent`);
 try { const m = JSON.parse(readFileSync(join(dir, 'manifest.webmanifest'), 'utf8')); ok(m.name && m.icons?.length, 'manifest JSON valide'); } catch { ok(false, 'manifest JSON valide'); }
 try { execFileSync(process.execPath, ['--check', join(dir, 'sw.js')]); ok(true, 'sw.js : syntaxe valide'); } catch (e) { ok(false, 'sw.js : ' + e.stderr); }
 const body = html.replace(/<script>[\s\S]*?<\/script>/g, '');
@@ -53,6 +53,25 @@ ok(sw.includes("'regate.js'") && sw.includes("'vr.js'"), 'sw.js met en cache la 
   const up = G.best(12, true), dn = G.best(12, false);
   ok(up.twa > 38 && up.twa < 50 && dn.twa > 135 && dn.twa < 170 && dn.sail === 'spi', `polaire : près ${up.twa}°, portant ${dn.twa}° au spi`);
   ok(G.dec('*!') === null, 'régate : fantôme invalide refusé');
+}
+// v0.7 : culture marine, Où est le vent, escape game, mode à bord
+for (const f of ['culture-data.js', 'culture.js', 'ouvent.js', 'escape.js', 'bord.js']) { try { execFileSync(process.execPath, ['--check', join(dir, f)]); ok(true, `${f} : syntaxe valide`); } catch (e) { ok(false, `${f} : ${e.stderr}`); } ok(sw.includes(`'${f}'`), `sw.js met en cache ${f}`); ok(html.includes(`<script src="${f}"></script>`), `index.html charge ${f}`); }
+ok(/const V='choque-borde-v0\.7'/.test(sw), 'cache du service worker en v0.7');
+{
+  const w = {}; new Function('window', readFileSync(join(dir, 'culture-data.js'), 'utf8'))(w); const C = w.CULTURE;
+  const ex = C.DICO.map(d => d[0]);
+  ok(C.DICO.length >= 40 && C.DICO.every(d => d.length === 4 && d.every(x => typeof x === 'string' && x.length > 3)), `dico : ${C.DICO.length} expressions complètes`);
+  ok(new Set(ex).size === ex.length, 'dico : pas d\'expression en double');
+  const ids = new Set(C.LEG.map(l => l.id));
+  ok(C.LEG.length >= 8 && C.LEG.every(l => l.src.length && l.src.every(s => /^https:\/\//.test(s[1]))), `légendes : ${C.LEG.length} fiches sourcées en https`);
+  ok(C.LEGQ.length >= 12 && C.LEGQ.every(q => q[1].length === 4 && q[2] >= 0 && q[2] < 4 && new Set(q[1]).size === 4 && ids.has(q[4]) && q[3]), `légendes : ${C.LEGQ.length} questions bien formées`);
+  ok(C.PAV.map(p => p[0]).join('') === 'ABCDEFGHIJKLMNOPQRSTUVWXYZ' && C.PAV.every(p => p[1] && p[2]), 'pavillons : 26 lettres de A à Z avec nom et sens');
+  const cu = readFileSync(join(dir, 'culture.js'), 'utf8');
+  ok([...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].every(l => new RegExp(`\\n ${l}: `).test(cu)), 'pavillons : un dessin pour chaque lettre');
+  ok(C.PAVSRC.every(s => /^https:\/\//.test(s[1])), 'pavillons : sources en https');
+  const es = readFileSync(join(dir, 'escape.js'), 'utf8');
+  ok((es.match(/\n \{ t: '/g) || []).length === "ESCALE".length, 'escape game : une énigme par lettre du mot final');
+  ok(/num: 38/.test(es) && 35 - (-3) === 38, 'escape game : cap compas = cap vrai − déclinaison (035° et 3° W → 038°)');
 }
 // Fonctions Netlify : syntaxe et validation des entrées (sans clé API, aucun appel réseau)
 const fdir = new URL('../netlify/functions/', import.meta.url).pathname;
