@@ -34,6 +34,10 @@ Le script est générique : aucune modification n'est nécessaire quand une sect
 | Thèmes | Clair et sombre automatiques |
 | Icône | Voiles blanches sur fond bleu, coque rouge |
 
+## Accueil — v0.8
+
+Ben a choisi la maquette 1 « Tableau de bord » (https://claude.ai/artifact/ASz6xx7t1GbXTxKTpaDd7Y) le 15/12/2026. Section `#accueil` en tête : titre, niveau, défi du jour (déplacé du quiz), tuiles Permis (progression), Jeux, Régate du jour, puis 6 thèmes qui ouvrent la liste de leurs modules. La nav passe de 25 liens à Accueil + 6 thèmes. Les thèmes sont définis dans `AC_TH` (index.html) : une nouvelle section doit y être ajoutée (le test e2e échoue sinon).
+
 ## Contrôle qualité iPhone — v0.8
 
 Audit automatique à 390 px (Playwright, `isMobile`, `hasTouch`) : aucune police sous 13 px, aucun débordement horizontal, champs en 16 px (pas de zoom iOS).

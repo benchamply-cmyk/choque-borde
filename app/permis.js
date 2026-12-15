@@ -244,4 +244,6 @@ window.PermisCalc = { gen: k => CT[k][1](), types: Object.keys(CT), cur: () => c
 $('pfR').innerHTML = P.RES.map(([g, L]) => `<div class="card"><h3>${g}</h3><ul class="pf-r">${L.map(([t, u, d]) => `<li><a href="${u}" target="_blank" rel="noopener">${t}</a><br><span class="small mut">${d}</span></li>`).join('')}</ul></div>`).join('');
 
 fiches(); newSer(); stats(); exDraw(); cNew(); setTab('fiches');
+// Progression pour l'accueil : questions maîtrisées (2 bonnes réponses d'affilée ou plus) / total
+window.PermisProg = () => [Q.filter(q => (S.lt[q.id] || 0) >= 2).length, Q.length];
 })();

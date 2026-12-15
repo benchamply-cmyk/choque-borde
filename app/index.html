@@ -164,15 +164,51 @@ html.bd-on,html.bd-on body{overflow:hidden}
 .bd-ol{font-size:17px;opacity:.85}.bd-ol li.ok{text-decoration:line-through;opacity:.6}.bd-ol li.on{font-weight:800}
 #bkL{display:flex;flex-wrap:wrap;gap:8px}
 #bd p{max-width:none}
+
+/* Accueil tableau de bord (v0.8) */
+.ac-g{display:grid;gap:14px;margin-top:14px}@media(min-width:820px){.ac-g{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:start}}
+.ac-t{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.ac-tile{border-radius:14px;padding:12px 14px;min-height:96px;color:#fff;text-decoration:none;display:flex;flex-direction:column;justify-content:space-between;gap:4px}
+.ac-tile b{font:700 22px/1.05 "Barlow Condensed",sans-serif}.ac-tile small{font-size:14px;opacity:.92}.ac-tile.w{grid-column:1/-1;min-height:84px}
+.ac-tile:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.ac-m{display:block;height:6px;border-radius:3px;background:rgba(255,255,255,.3)}.ac-m i{display:block;height:100%;width:0;background:#fff;border-radius:3px}
+.ac-h{font-size:24px;margin:22px 0 10px}
+.ac-th{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:8px}
+.ac-th button{display:flex;flex-direction:column;align-items:flex-start;text-align:start;gap:2px;min-height:78px;padding:10px 12px;border-radius:12px}
+.ac-th button svg{width:26px;height:26px;margin-bottom:2px}.ac-th button small{color:var(--mut);font-weight:500;font-size:14px}
+.ac-th button[aria-expanded=true]{border-color:var(--sea);box-shadow:inset 0 0 0 2px var(--sea)}
+#acP{margin-top:10px}#acP a.done::after{content:" ✓";color:var(--tri)}#acP .row a{display:inline-flex;align-items:center;min-height:44px;padding:6px 14px;border:1px solid var(--line);border-radius:99px;text-decoration:none;font-weight:600;background:var(--bg)}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 
 <nav class="scroll" id="nav" aria-label="Modules">
-<a href="#allures">Allures</a><a href="#bases">Bases</a><a href="#securite">Sécurité</a><a href="#reglages">Réglages</a><a href="#vent">Vent apparent</a><a href="#cap">Cap</a><a href="#manoeuvres">Manœuvres</a><a href="#voilure">Voilure</a><a href="#mouillage">Mouillage</a><a href="#port">Port</a><a href="#noeuds">Nœuds</a><a href="#jeux">Jeux</a><a href="#scenarios">Situations</a><a href="#quiz">Quiz</a><a href="#permis">Permis</a><a href="#regate">Régate</a><a href="#vr">Virtual Regatta</a><a href="#ouvent">Où est le vent ?</a><a href="#escape">Escape game</a><a href="#culture">Culture marine</a><a href="#abord">À bord</a><a href="#photo">Photo</a><a href="#assistant">Chef de bord</a><a href="#fiche">Fiche</a><a href="#livret">Livret</a>
+<a href="#accueil">Accueil</a><a href="#accueil" data-th="ap">Apprendre</a><a href="#accueil" data-th="se">Sécurité</a><a href="#accueil" data-th="en">S’entraîner</a><a href="#accueil" data-th="jo">Jouer</a><a href="#accueil" data-th="ab">À bord</a><a href="#accueil" data-th="cu">Culture et livret</a>
 <div class="seg" role="group" aria-label="Type de bateau"><button data-t="mono" aria-pressed="true">Monocoque</button><button data-t="cata" aria-pressed="false">Catamaran</button></div>
 </nav>
+
+<!-- ACCUEIL (tableau de bord, v0.8) -->
+<section class="band" id="accueil">
+<div class="in">
+<div class="row" style="justify-content:space-between;align-items:baseline"><h1 style="margin:0">Choque&amp;Borde</h1><a href="#livret" class="tag n" id="lvlPill" style="text-decoration:none"></a></div>
+<p class="mut" style="margin-top:6px">Apprendre la voile en tant qu'équipier, sur monocoque ou catamaran (bouton en haut à droite).</p>
+<div class="ac-g">
+<div class="card" id="dfC" >
+<div class="row" style="justify-content:space-between"><h3 style="margin:0">Défi du jour</h3><span class="tag t" id="dfS"></span></div>
+<p id="dfQ" style="margin-top:8px;font-weight:600"></p><div class="q" id="dfO"></div><p id="dfE" class="small" style="margin-top:8px"></p>
+</div>
+<div class="ac-t">
+<a class="ac-tile w" href="#permis" style="background:#0b5f8f"><b>Permis côtier et hauturier</b><small id="acPm">Fiches, entraînement et examen blanc</small><span class="ac-m"><i id="acPmB"></i></span></a>
+<a class="ac-tile" href="#jeux" style="background:#5b3fa0"><b>Jeux</b><small>Mini-jeux, Où est le vent, escape game</small></a>
+<a class="ac-tile" href="#regate" style="background:#d7263d"><b>Régate du jour</b><small id="acRg">Bats le Bot du club</small></a>
+</div>
+</div>
+<h2 class="ac-h">Tous les modules</h2>
+<div class="ac-th" id="acTh"></div>
+<div class="card" id="acP" hidden></div>
+</div>
+</section>
 
 <!-- ALLURES (hero) -->
 <section class="band top" id="allures">
@@ -181,9 +217,8 @@ html.bd-on,html.bd-on body{overflow:hidden}
 <svg id="rose" viewBox="-160 -160 320 320" role="img" aria-label="Voilier vu du dessus, vent venant du haut"></svg>
 </div>
 <div>
-<h1>Choque&amp;Borde</h1>
-<p style="margin-top:-6px"><a href="#livret" class="tag n" id="lvlPill" style="text-decoration:none"></a></p>
-<p>Apprendre la voile en tant qu'équipier, sur monocoque ou catamaran (bouton en haut à droite). Le vent vient du haut : faites tourner le bateau, l'allure, l'amure et la position des voiles suivent.</p>
+<h2>Allures</h2>
+<p>Le vent vient du haut : faites tourner le bateau, l'allure, l'amure et la position des voiles suivent.</p>
 <div class="panel">
 <div class="row" style="justify-content:space-between"><div><div class="big" id="aName">Près</div><div id="aDeg" class="small">45° du vent</div></div><span class="tag" id="aAm">Bâbord amure</span></div>
 <label for="th">Angle du bateau par rapport au vent</label>
@@ -521,10 +556,6 @@ html.bd-on,html.bd-on body{overflow:hidden}
 <div class="in">
 <h2>Testez-vous</h2>
 <p>Séries de 10 questions. Celles que vous ratez reviennent plus souvent ; une question est maîtrisée après 3 bonnes réponses d'affilée.</p>
-<div class="card" id="dfC" style="max-width:720px;margin-bottom:16px">
-<div class="row" style="justify-content:space-between"><h3 style="margin:0">Défi du jour</h3><span class="tag t" id="dfS"></span></div>
-<p id="dfQ" style="margin-top:8px;font-weight:600"></p><div class="q" id="dfO"></div><p id="dfE" class="small" style="margin-top:8px"></p>
-</div>
 <div class="card q" style="max-width:720px">
 <div class="row" style="justify-content:space-between"><span class="small mut" id="qN"></span><span class="small" id="qS"></span></div>
 <h3 id="qQ"></h3>
@@ -799,7 +830,7 @@ html.bd-on,html.bd-on body{overflow:hidden}
 <div id="toast" role="status" aria-live="polite" hidden></div>
 <footer class="band top"><div class="in"><p>Choque&amp;Borde · version 0.7 · prototype. Contenu pédagogique, ne remplace pas une formation encadrée, les consignes du chef de bord ni le règlement (RIPAM, Division 240).</p>
 <p id="offl" class="small"></p>
-<details><summary>Historique des versions</summary><p class="small">v0.8 (15/12/2026) : vitesse du temps réglable dans le simulateur de régate (×1 à ×20, ×10 par défaut, temps et défis toujours comparables), suivi de la conso IA (budget du jour et du mois, mes quotas), retouches iPhone (zones tactiles de 44 px, encoches et barre d’accueil).<br>v0.7 (15/12/2026) : jeu « Où est le vent ? », escape game « Nuit de brume », culture marine (dico des marins, légendes et records, pavillons du code international avec ton prénom en pavillons), mode à bord (chrono de départ, compas, check-lists vocales), 6 badges.</p><p class="small">v0.6 (15/12/2026) : simulateur de régate (vent qui tourne, risées, polaires, foc et spi, fantôme, course du jour, défis entre amis par lien), module « Apprendre avec Virtual Regatta » (8 fiches, polaire interactive, 5 types d’exercices, 22 questions), 3 nouveaux badges.<br>v0.5 (15/12/2026) : module Permis côtier et hauturier (11 fiches, 151 questions corrigées, examen blanc de 40 questions, 8 types de calculs hauturiers, ressources officielles), 2 nouveaux badges.<br>v0.4 (14/12/2026) : analyse photo des éléments du bateau, assistant « chef de bord » (IA, en ligne), défi du jour avec série de jours, 2 nouveaux badges.<br>v0.3 (13/12/2026) : nouveau nom Choque&amp;Borde, module Sécurité et homme à la mer, quiz adaptatif (révision espacée), niveaux et badges, 4 mini-jeux, 10 mises en situation, fiche à bord.<br>v0.2 (13/12/2026) : public équipier, bascule monocoque / catamaran, rôle de l'équipier, comparatif mono/cata, modules Mouillage et Port, quiz à 24 questions, app installable hors ligne.<br>v0.1 (11/12/2026) : allures, vocabulaire, réglages et penons, vent apparent, cap, manœuvres, voilure, 7 nœuds, quiz 12 questions.</p></details>
+<details><summary>Historique des versions</summary><p class="small">v0.8 (15/12/2026) : nouvel accueil en tableau de bord (défi du jour, accès direct au Permis, aux jeux et à la régate du jour, modules rangés en 6 thèmes), vitesse du temps réglable dans le simulateur de régate (×1 à ×20, ×10 par défaut, temps et défis toujours comparables), suivi de la conso IA (budget du jour et du mois, mes quotas), retouches iPhone (zones tactiles de 44 px, encoches et barre d’accueil).<br>v0.7 (15/12/2026) : jeu « Où est le vent ? », escape game « Nuit de brume », culture marine (dico des marins, légendes et records, pavillons du code international avec ton prénom en pavillons), mode à bord (chrono de départ, compas, check-lists vocales), 6 badges.</p><p class="small">v0.6 (15/12/2026) : simulateur de régate (vent qui tourne, risées, polaires, foc et spi, fantôme, course du jour, défis entre amis par lien), module « Apprendre avec Virtual Regatta » (8 fiches, polaire interactive, 5 types d’exercices, 22 questions), 3 nouveaux badges.<br>v0.5 (15/12/2026) : module Permis côtier et hauturier (11 fiches, 151 questions corrigées, examen blanc de 40 questions, 8 types de calculs hauturiers, ressources officielles), 2 nouveaux badges.<br>v0.4 (14/12/2026) : analyse photo des éléments du bateau, assistant « chef de bord » (IA, en ligne), défi du jour avec série de jours, 2 nouveaux badges.<br>v0.3 (13/12/2026) : nouveau nom Choque&amp;Borde, module Sécurité et homme à la mer, quiz adaptatif (révision espacée), niveaux et badges, 4 mini-jeux, 10 mises en situation, fiche à bord.<br>v0.2 (13/12/2026) : public équipier, bascule monocoque / catamaran, rôle de l'équipier, comparatif mono/cata, modules Mouillage et Port, quiz à 24 questions, app installable hors ligne.<br>v0.1 (11/12/2026) : allures, vocabulaire, réglages et penons, vent apparent, cap, manœuvres, voilure, 7 nœuds, quiz 12 questions.</p></details>
 </div></footer>
 
 <script>
@@ -1310,6 +1341,28 @@ $('qO').onclick=e=>{const i=e.target.dataset.i;if(i==null||answered)return;answe
  $('qS').textContent=`Score : ${score} · ${mastered()}/${QZ.length} maîtrisées`;$('qE').textContent=q[3]};
 $('qNext').onclick=()=>{if(!answered)return;qi++;qz()};$('qReset').onclick=()=>{newSer();qz()};newSer();qz();
 
+/* ---------- Accueil : tableau de bord (v0.8) ---------- */
+const AC_IC={ap:'<path d="M12 3v14M12 3c4 4 6 9 6 14H12M4 20h16"/>',se:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/>',en:'<path d="M5 12l4 4 10-10"/>',
+ jo:'<rect x="3" y="7" width="18" height="10" rx="4"/><path d="M8 10v4M6 12h4M16 11h.01M18 13h.01"/>',ab:'<circle cx="12" cy="12" r="8"/><path d="M12 6l2 6-2 6-2-6z"/>',cu:'<path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/>'};
+// Thèmes de l'accueil : [clé, nom, couleur, sections]. Une section absente de la page est ignorée.
+const AC_TH=[["ap","Apprendre","#0b5f8f",["allures","bases","reglages","vent","cap","manoeuvres","voilure","mouillage","port","noeuds"]],
+ ["se","Sécurité","#d7263d",["securite","fiche"]],["en","S’entraîner","#13955a",["quiz","scenarios","permis"]],
+ ["jo","Jouer","#5b3fa0",["jeux","ouvent","escape","regate","vr","armateur","tempete"]],["ab","À bord","#b36b00",["abord","photo","assistant"]],
+ ["cu","Culture et livret","#5b6f7d",["culture","livret"]]].map(t=>[t[0],t[1],t[2],t[3].filter(id=>document.getElementById(id))]);
+const acName=id=>(document.querySelector(`#${id} h2`)?.textContent||id).trim();
+$("acTh").innerHTML=AC_TH.map(t=>`<button data-th="${t[0]}" aria-expanded="false" aria-controls="acP"><svg viewBox="0 0 24 24" fill="none" stroke="${t[2]}" stroke-width="2" aria-hidden="true">${AC_IC[t[0]]}</svg>${t[1]}<small>${t[3].length} module${t[3].length>1?"s":""}</small></button>`).join("");
+function acOpen(k,toggle){const t=AC_TH.find(x=>x[0]===k),P=$("acP"),open=!(toggle&&!P.hidden&&P.dataset.th===k);
+ $("acTh").querySelectorAll("button").forEach(b=>b.setAttribute("aria-expanded",String(open&&b.dataset.th===k)));
+ P.hidden=!open||!t;if(!open||!t)return;P.dataset.th=k;P.innerHTML=`<h3>${t[1]}</h3><div class="row">${t[3].map(id=>`<a href="#${id}"${seenAll[id]?' class="done"':''}>${esc(acName(id))}</a>`).join("")}</div>`}
+$("acTh").onclick=e=>{const b=e.target.closest("button");if(b)acOpen(b.dataset.th,true)};
+$("nav").addEventListener("click",e=>{const a=e.target.closest("a[data-th]");if(a)acOpen(a.dataset.th,false)});
+function acDraw(){
+ const pp=window.PermisProg&&window.PermisProg();if(pp&&pp[1]){const pc=Math.round(pp[0]/pp[1]*100);$("acPm").textContent=pc?`Reprendre l’entraînement · ${pc} % maîtrisé`:"Fiches, entraînement et examen blanc";$("acPmB").style.width=pc+"%"}
+ let rg={};try{rg=JSON.parse(localStorage.getItem("voile-regate"))||{}}catch{}
+ const d=new Date(),k=+`${d.getFullYear()}${String(d.getMonth()+1).padStart(2,"0")}${String(d.getDate()).padStart(2,"0")}`,b=rg.best&&rg.best[k];
+ $("acRg").textContent=b?`Ton temps du jour : ${Math.floor(b.t/60)} min ${String(Math.floor(b.t%60)).padStart(2,"0")} s`:"Bats le Bot du club"}
+addEventListener("load",acDraw);
+new IntersectionObserver(en=>{if(en.some(x=>x.isIntersecting))acDraw()}).observe($("accueil"));
 /* ---------- Défi du jour ---------- */
 const dayKey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 const df=store.get("defi",{last:"",streak:0,best:0,day:"",ok:null,pick:null});
@@ -1388,7 +1441,7 @@ if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(
 
 /* ---------- Progression ---------- */
 const links=[...$('nav').querySelectorAll('a')];
-const mark=()=>links.forEach(a=>a.classList.toggle('done',!!seenAll[a.hash.slice(1)]));mark();livret();
+const mark=()=>{links.forEach(a=>{const t=a.dataset.th&&AC_TH.find(x=>x[0]===a.dataset.th);a.classList.toggle('done',t?t[3].every(id=>seenAll[id]):a.hash!=='#accueil'&&!!seenAll[a.hash.slice(1)])});$('acP').querySelectorAll('a').forEach(a=>a.classList.toggle('done',!!seenAll[a.hash.slice(1)]))};mark();livret();
 const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting&&!seenAll[e.target.id]){seenAll[e.target.id]=1;store.set('vus',seenAll);mark();if(MODS.includes(e.target.id))gain(0)}})},{threshold:.35});
 document.querySelectorAll('section[id]').forEach(s=>io.observe(s));
 window.CB={gain,check:checkB};

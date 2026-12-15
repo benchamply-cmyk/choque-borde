@@ -49,6 +49,25 @@ try {
     const nb = await p.locator('.bd.on').count(); ok(nb >= 2, `badges débloqués (${nb}) : ` + await p.evaluate(() => localStorage.getItem('voile-prog')));
     await p.close();
   }
+  // Accueil tableau de bord (v0.8)
+  {
+    const p = await b.newPage({ viewport: { width: 390, height: 844 } });
+    p.on('pageerror', e => errs.push(`accueil: ${e.message}`));
+    await p.goto(url); await p.waitForTimeout(500);
+    ok(await p.evaluate(() => document.querySelector('section[id]').id === 'accueil' && !!document.querySelector('#accueil #dfC') && !!document.querySelector('#accueil h1')), 'accueil : première section, titre et défi du jour');
+    ok(await p.locator('#accueil a.ac-tile').count() === 3, 'accueil : tuiles Permis, Jeux, Régate');
+    ok(await p.locator('#acTh button').count() === 6, 'accueil : 6 thèmes');
+    await p.click('#acTh [data-th=jo]');
+    const jo = await p.locator('#acP a').evaluateAll(a => a.map(x => x.hash));
+    ok(['#jeux', '#regate', '#escape'].every(h => jo.includes(h)), 'accueil : le thème Jouer liste les jeux');
+    await p.click('#acTh [data-th=jo]'); ok(await p.locator('#acP').isHidden(), 'accueil : thème refermé au second appui');
+    await p.click('#nav a[data-th=ap]'); ok((await p.locator('#acP a').count()) >= 10 && await p.getAttribute('#acTh [data-th=ap]', 'aria-expanded') === 'true', 'accueil : la nav ouvre le thème Apprendre');
+    const all = await p.evaluate(() => [...document.querySelectorAll('section[id]')].map(s => s.id).filter(id => id !== 'accueil'));
+    const listed = await p.evaluate(() => { const r = []; for (const b of document.querySelectorAll('#acTh button')) { b.click(); r.push(...[...document.querySelectorAll('#acP a')].map(a => a.hash.slice(1))); } return r; });
+    const miss = all.filter(id => !listed.includes(id)); ok(miss.length === 0, 'accueil : chaque section est rangée dans un thème' + (miss.length ? ' : ' + miss.join(', ') : ''));
+    ok(await p.evaluate(() => document.documentElement.scrollWidth) <= 390, 'accueil : pas de débordement');
+    await p.close();
+  }
   // Défi du jour, analyse photo et assistant (appels IA simulés)
   {
     const p = await b.newPage({ viewport: { width: 390, height: 844 } });
