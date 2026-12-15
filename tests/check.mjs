@@ -16,7 +16,7 @@ scripts.forEach((s, i) => {
   try { execFileSync(process.execPath, ['--check', f]); ok(true, `script inline ${i + 1} : syntaxe valide`); }
   catch (e) { ok(false, `script inline ${i + 1} : ${e.stderr}`); }
 });
-for (const f of ['sw.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'permis-data.js', 'permis.js']) ok(existsSync(join(dir, f)), `${f} présent`);
+for (const f of ['sw.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'permis-data.js', 'permis.js', 'regate.js', 'vr.js']) ok(existsSync(join(dir, f)), `${f} présent`);
 try { const m = JSON.parse(readFileSync(join(dir, 'manifest.webmanifest'), 'utf8')); ok(m.name && m.icons?.length, 'manifest JSON valide'); } catch { ok(false, 'manifest JSON valide'); }
 try { execFileSync(process.execPath, ['--check', join(dir, 'sw.js')]); ok(true, 'sw.js : syntaxe valide'); } catch (e) { ok(false, 'sw.js : ' + e.stderr); }
 const body = html.replace(/<script>[\s\S]*?<\/script>/g, '');
@@ -37,6 +37,22 @@ ok(sw.includes("'permis-data.js'") && sw.includes("'permis.js'"), 'sw.js met en 
   ok(dq.length === 0, 'permis : pas de question en double' + (dq.length ? ' : ' + dq.join(' | ') : ''));
   ok(P.QS.filter(q => P.FICHES.find(f => f.id === q[0]).niv === 'c').length >= 40, 'permis : assez de questions côtières pour un examen blanc de 40');
   ok(P.RES.flatMap(g => g[1]).every(r => /^https:\/\//.test(r[1])), 'permis : liens de ressources en https');
+}
+// Régate et module Virtual Regatta : syntaxe, cache, simulation déterministe, codage du fantôme
+for (const f of ['regate.js', 'vr.js']) { try { execFileSync(process.execPath, ['--check', join(dir, f)]); ok(true, `${f} : syntaxe valide`); } catch (e) { ok(false, `${f} : ${e.stderr}`); } }
+ok(sw.includes("'regate.js'") && sw.includes("'vr.js'"), 'sw.js met en cache la régate et le module Virtual Regatta');
+{
+  const w = {}; new Function('window', 'document', 'location', 'history', readFileSync(join(dir, 'regate.js'), 'utf8'))(w, { getElementById: () => null }, {}, {});
+  const G = w.Regate, seeds = [20261215, 123456, 42, 987654, 20270101];
+  const runs = seeds.map(s => G.botRun(s));
+  ok(runs.every(b => !b.dnf && b.t > 300 && b.t < 900), 'régate : le bot termine chaque course (' + runs.map(b => Math.round(b.t)).join(', ') + ' s)');
+  ok(G.botRun(42).t === runs[2].t, 'régate : même graine, même course');
+  const err = runs.map(b => { const d = G.dec(G.enc(b.trk)); return Math.max(...d.map((p, i) => Math.hypot(p[0] - b.trk[i][0], p[1] - b.trk[i][1]))); });
+  ok(Math.max(...err) < 0.5, 'régate : fantôme codé sans dérive');
+  ok(runs.every(b => G.enc(b.trk).length < 2000), 'régate : lien de défi de taille raisonnable');
+  const up = G.best(12, true), dn = G.best(12, false);
+  ok(up.twa > 38 && up.twa < 50 && dn.twa > 135 && dn.twa < 170 && dn.sail === 'spi', `polaire : près ${up.twa}°, portant ${dn.twa}° au spi`);
+  ok(G.dec('*!') === null, 'régate : fantôme invalide refusé');
 }
 // Fonctions Netlify : syntaxe et validation des entrées (sans clé API, aucun appel réseau)
 const fdir = new URL('../netlify/functions/', import.meta.url).pathname;
