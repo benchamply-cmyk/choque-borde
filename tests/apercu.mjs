@@ -27,6 +27,8 @@ try {
   ok(larges.length === 0, 'aperçu : aucune section ne déborde' + (larges.length ? ' : ' + larges.join(', ') : ''));
   // Modules chargés par scripts externes dans l'app (ex. Permis) : bien rendus dans l'aperçu
   ok(await p.locator('#pfThs button, #pfThs > *').count() > 0, 'aperçu : module Permis rendu');
+  ok(await p.evaluate(() => document.getElementById('rgC').width > 0 && !!window.Regate), 'aperçu : simulateur de régate rendu');
+  ok(await p.locator('#vrThs button').count() >= 8, 'aperçu : module Virtual Regatta rendu');
 } finally { await b.close(); }
 ok(errs.length === 0, 'aperçu : aucune erreur JavaScript' + (errs.length ? ' : ' + errs.join(' | ') : ''));
 process.exit(fail ? 1 : 0);
