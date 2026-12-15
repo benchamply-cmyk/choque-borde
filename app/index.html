@@ -126,13 +126,43 @@ input.vh:focus-visible+img,.vh:focus-visible{outline:none}label.btn:has(+.vh:foc
 #vrSvg svg{max-width:320px;margin:0 auto}
 .vr-p .q button.opt,#vrExF button.opt{display:block;width:100%;text-align:left;margin:6px 0}
 #vrExF button.right{background:var(--tri);color:#fff}#vrExF button.wrong{background:var(--bab);color:#fff}
+/* v0.7 : Où est le vent, escape game, culture marine, mode à bord */
+#ovSvg svg{max-width:360px;margin:0 auto;cursor:crosshair;touch-action:manipulation}
+#ovD{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;max-width:360px;margin:10px auto 0}#ovD button{font-size:24px;padding:4px}
+.es-night{background:#030a12;border-radius:12px;padding:22px;text-align:center;margin:10px 0}
+.es-lt{display:inline-block;width:30px;height:30px;border-radius:50%;background:#1b2530}.es-lt.on{background:#fff;box-shadow:0 0 34px 14px rgba(255,255,255,.55)}
+.es-got{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0;align-items:center}.es-got svg{width:44px}
+.es-x{width:44px;height:30px;border:1px dashed var(--line);border-radius:4px;display:grid;place-items:center;color:var(--mut)}
+#cuPg{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px}
+#cuPg button{display:grid;justify-items:center;gap:2px;padding:6px 4px}#cuPg button[aria-pressed=true]{outline:3px solid var(--sea);outline-offset:1px}
+#cuLt{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}#cuLt button[aria-pressed=true]{background:var(--sea);color:#fff;border-color:transparent}
+#cuDl{list-style:none;padding:0;margin:8px 0 0;max-height:340px;overflow-y:auto}#cuDl li{margin:2px 0}
+#cuNv{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:10px 0;min-height:60px}#cuNv figure{margin:0;display:grid;justify-items:center;gap:2px}#cuNv figcaption{font-weight:700}.cu-sp{width:20px}
+#cuPq svg{margin:0 auto}#esT:empty{display:none}
+html.bd-on,html.bd-on body{overflow:hidden}
+#bd{position:fixed;inset:0;z-index:40;overflow-y:auto;padding:10px max(4vw,12px) 28px;background:var(--bd-bg);color:var(--bd-ink);font:600 20px/1.35 Barlow,system-ui,sans-serif}
+#bd[data-th=jour]{--bd-bg:#fff;--bd-ink:#000;--bd-acc:#c4001a}#bd[data-th=nuit]{--bd-bg:#000;--bd-ink:#ff3b30;--bd-acc:#ff3b30;color-scheme:dark}
+#bd button{background:var(--bd-bg);color:var(--bd-ink);border:3px solid var(--bd-ink);font:700 20px Barlow,sans-serif;min-height:56px;border-radius:12px;padding:6px 14px}
+#bd button[aria-selected=true],#bd button[aria-pressed=true]{background:var(--bd-ink);color:var(--bd-bg)}
+#bd button:disabled{opacity:.35}#bd button:focus-visible{outline:4px solid var(--bd-acc);outline-offset:2px}
+.bd-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}.bd-top .bd-g{display:flex;gap:6px;flex-wrap:wrap}.bd-top #bdX{margin-inline-start:auto}
+.bd-row{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}.bd-row>button{flex:1 1 140px}
+#chT{font:700 clamp(96px,30vw,230px)/1 "Barlow Condensed",sans-serif;text-align:center;font-variant-numeric:tabular-nums;margin:8px 0}#chT.urg{color:var(--bd-acc)}
+#chN,.bd-mid{font-size:24px;text-align:center}
+#cpH{font:700 clamp(90px,26vw,200px)/1 "Barlow Condensed",sans-serif;text-align:center;font-variant-numeric:tabular-nums}#cpC{font-size:40px;text-align:center;font-weight:700}
+#cpSv svg{max-width:300px;margin:10px auto}#cpD{text-align:center;font-size:24px}
+.bd-big{font:700 clamp(30px,8vw,56px)/1.1 "Barlow Condensed",sans-serif;text-align:center;margin:14px 0}
+#bd .bd-ok{font-size:34px;min-height:96px}
+.bd-ol{font-size:17px;opacity:.85}.bd-ol li.ok{text-decoration:line-through;opacity:.6}.bd-ol li.on{font-weight:800}
+#bkL{display:flex;flex-wrap:wrap;gap:8px}
+#bd p{max-width:none}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 
 <nav class="scroll" id="nav" aria-label="Modules">
-<a href="#allures">Allures</a><a href="#bases">Bases</a><a href="#securite">Sécurité</a><a href="#reglages">Réglages</a><a href="#vent">Vent apparent</a><a href="#cap">Cap</a><a href="#manoeuvres">Manœuvres</a><a href="#voilure">Voilure</a><a href="#mouillage">Mouillage</a><a href="#port">Port</a><a href="#noeuds">Nœuds</a><a href="#jeux">Jeux</a><a href="#scenarios">Situations</a><a href="#quiz">Quiz</a><a href="#permis">Permis</a><a href="#regate">Régate</a><a href="#vr">Virtual Regatta</a><a href="#photo">Photo</a><a href="#assistant">Chef de bord</a><a href="#fiche">Fiche</a><a href="#livret">Livret</a>
+<a href="#allures">Allures</a><a href="#bases">Bases</a><a href="#securite">Sécurité</a><a href="#reglages">Réglages</a><a href="#vent">Vent apparent</a><a href="#cap">Cap</a><a href="#manoeuvres">Manœuvres</a><a href="#voilure">Voilure</a><a href="#mouillage">Mouillage</a><a href="#port">Port</a><a href="#noeuds">Nœuds</a><a href="#jeux">Jeux</a><a href="#scenarios">Situations</a><a href="#quiz">Quiz</a><a href="#permis">Permis</a><a href="#regate">Régate</a><a href="#vr">Virtual Regatta</a><a href="#ouvent">Où est le vent ?</a><a href="#escape">Escape game</a><a href="#culture">Culture marine</a><a href="#abord">À bord</a><a href="#photo">Photo</a><a href="#assistant">Chef de bord</a><a href="#fiche">Fiche</a><a href="#livret">Livret</a>
 <div class="seg" role="group" aria-label="Type de bateau"><button data-t="mono" aria-pressed="true">Monocoque</button><button data-t="cata" aria-pressed="false">Catamaran</button></div>
 </nav>
 
@@ -600,6 +630,62 @@ input.vh:focus-visible+img,.vh:focus-visible{outline:none}label.btn:has(+.vh:foc
 </div>
 </section>
 
+<!-- OÙ EST LE VENT -->
+<section class="band alt" id="ouvent">
+<div class="in">
+<h2>Où est le vent ?</h2>
+<p>Un voilier vu du dessus, voiles réglées. Trouve d’où vient le vent, puis l’allure. Indice : les voiles sont toujours du côté opposé au vent.</p>
+<div class="two">
+<div class="card"><div id="ovSvg"></div><div id="ovD" role="group" aria-label="Direction d'où vient le vent"></div></div>
+<div class="card q"><div class="row" style="justify-content:space-between"><span class="small mut" id="ovC"></span><button id="ovR">Nouvelle série</button></div>
+<h3 id="ovQ" style="font-size:20px"></h3><div id="ovA"></div><p id="ovE" style="margin-top:8px"></p><div class="row"><button class="p" id="ovN" hidden>Bateau suivant</button></div></div>
+</div>
+</div>
+</section>
+
+<!-- ESCAPE GAME -->
+<section class="band" id="escape">
+<div class="in">
+<h2>Escape game : nuit de brume</h2>
+<div class="card" style="max-width:820px"><div class="row" style="justify-content:space-between"><b>Rentrer au port</b><span class="tag n" id="esT" aria-live="off"></span></div><div id="esBox" class="q"></div></div>
+</div>
+</section>
+
+<!-- CULTURE MARINE -->
+<section class="band alt" id="culture">
+<div class="in">
+<h2>Culture marine</h2>
+<p>Les expressions que la mer a laissées dans la langue, les marins qui ont fait l’histoire, et le code des pavillons.</p>
+<div class="tabs" role="tablist" id="cuTabs"><button role="tab" data-p="dico" aria-selected="true">Dico des marins</button><button role="tab" data-p="leg">Légendes et records</button><button role="tab" data-p="pav">Pavillons</button></div>
+<div class="cu-p" id="cuP-dico"><div class="two"><div class="card" id="cuDj"></div><div class="card"><p class="small" id="cuDs" role="status"></p><label for="cuDf">Chercher une expression</label><input type="text" id="cuDf" placeholder="Ex. : cap, ancre, galère"><ul id="cuDl"></ul></div></div></div>
+<div class="cu-p" id="cuP-leg" hidden><div id="cuLt"></div><div class="two"><div class="card pf-f" id="cuLf"></div><div>
+<div class="card"><h3>Les records</h3><div id="cuRec"></div><p class="small mut">Vérifiés le 15 décembre 2026.</p></div>
+<div class="card q" style="margin-top:12px"><div class="row" style="justify-content:space-between"><span class="small mut" id="cuQC"></span><button id="cuQR">Nouvelle série</button></div><h3 id="cuQ" style="font-size:20px"></h3><div id="cuQO"></div><p id="cuQE" style="margin-top:8px"></p><div class="row"><button class="p" id="cuQN" hidden>Question suivante</button></div></div>
+</div></div></div>
+<div class="cu-p" id="cuP-pav" hidden><div class="two"><div>
+<div class="card"><h3>Les 26 pavillons</h3><p class="small">Chaque lettre a un pavillon et un sens quand il est hissé seul. Touche un pavillon.</p><div id="cuPg"></div><div id="cuPd" style="margin-top:12px"></div><p class="small mut" style="margin-top:10px">Sources : <a href="https://fr.wikipedia.org/wiki/Code_international_des_signaux_maritimes" target="_blank" rel="noopener">code international des signaux</a> · <a href="https://sailing.org/inside-world-sailing/rules-regulations/racingrules/" target="_blank" rel="noopener">règles de course (World Sailing)</a></p></div>
+</div><div>
+<div class="card"><h3>Ton prénom en pavillons</h3><label for="cuNi">Prénom</label><input type="text" id="cuNi" maxlength="24" autocomplete="off" placeholder="Ex. : Ben"><div id="cuNv"></div>
+<div class="row" id="cuNact" hidden><button class="p" id="cuNsh">Partager l’image</button><button id="cuNcp">Copier le lien</button></div><p class="small" id="cuNs" role="status"></p></div>
+<div class="card q" style="margin-top:12px"><div class="row" style="justify-content:space-between"><span class="small mut" id="cuPC"></span><button id="cuPR">Nouvelle série</button></div><div id="cuPq"></div><div id="cuPO"></div><p id="cuPE" style="margin-top:8px"></p><div class="row"><button class="p" id="cuPN" hidden>Question suivante</button></div></div>
+</div></div></div>
+</div>
+</section>
+
+<!-- À BORD -->
+<section class="band" id="abord">
+<div class="in">
+<h2>Mode à bord</h2>
+<p>Pour le vrai bateau : un écran plein, très contrasté, lisible au soleil ou de nuit (lumière rouge), qui reste allumé.</p>
+<div class="grid">
+<div class="card"><h3>Chrono de départ</h3><p class="small">Procédure 5-4-1-0 ou 3-2-1-0, bips, vibrations et annonces vocales, bouton de synchro sur le signal du comité.</p></div>
+<div class="card"><h3>Compas</h3><p class="small">Cap du téléphone en très gros, cap mémorisé et écart pour repérer les bascules. Indicatif : le compas du bord fait foi.</p></div>
+<div class="card"><h3>Check-lists vocales</h3><p class="small">Appareillage, prise de ris, nuit, arrivée au port : chaque point lu à voix haute, validé au doigt ou à la voix.</p></div>
+</div>
+<div class="row" style="margin-top:14px"><button class="p" id="abGo">Passer en mode à bord</button></div>
+</div>
+</section>
+
 <!-- PHOTO -->
 <section class="band alt" id="photo">
 <div class="in">
@@ -686,7 +772,7 @@ input.vh:focus-visible+img,.vh:focus-visible{outline:none}label.btn:has(+.vh:foc
 <div class="small mut">Niveau</div><div class="big" id="lvN"></div>
 <div class="xp"><span id="lvBar"></span></div>
 <p class="small" id="lvT"></p>
-<p class="small mut">Points : 10 par module consulté, 5 par bonne réponse au quiz, 10 par défi du jour réussi, 10 par bon choix en situation, 15 à 30 par mini-jeu réussi, 5 par analyse photo, 2 par question au chef de bord, 3 par bonne réponse d'entraînement au permis, 5 par calcul hauturier juste, 20 par examen blanc réussi, 10 à 20 par régate terminée (+10 si le Bot du club est battu), 5 par fiche ou exercice Virtual Regatta, 3 par bonne réponse au quiz Virtual Regatta.</p>
+<p class="small mut">Points : 10 par module consulté, 5 par bonne réponse au quiz, 10 par défi du jour réussi, 10 par bon choix en situation, 15 à 30 par mini-jeu réussi, 5 par analyse photo, 2 par question au chef de bord, 3 par bonne réponse d'entraînement au permis, 5 par calcul hauturier juste, 20 par examen blanc réussi, 10 à 20 par régate terminée (+10 si le Bot du club est battu), 5 par fiche ou exercice Virtual Regatta, 3 par bonne réponse au quiz Virtual Regatta, 1 par bonne réponse à « Où est le vent ? », 25 à 35 par escape game réussi, 2 par expression retenue, 3 par fiche ou bonne réponse Légendes, 2 par pavillon reconnu, 5 par check-list terminée.</p>
 <div class="row"><button id="lvReset">Remettre ma progression à zéro</button></div>
 </div>
 <div><h3>Badges</h3><div class="badges" id="bdg"></div></div>
@@ -695,9 +781,9 @@ input.vh:focus-visible+img,.vh:focus-visible{outline:none}label.btn:has(+.vh:foc
 </section>
 
 <div id="toast" role="status" aria-live="polite" hidden></div>
-<footer class="band top"><div class="in"><p>Choque&amp;Borde · version 0.6 · prototype. Contenu pédagogique, ne remplace pas une formation encadrée, les consignes du chef de bord ni le règlement (RIPAM, Division 240).</p>
+<footer class="band top"><div class="in"><p>Choque&amp;Borde · version 0.7 · prototype. Contenu pédagogique, ne remplace pas une formation encadrée, les consignes du chef de bord ni le règlement (RIPAM, Division 240).</p>
 <p id="offl" class="small"></p>
-<details><summary>Historique des versions</summary><p class="small">v0.6 (15/12/2026) : simulateur de régate (vent qui tourne, risées, polaires, foc et spi, fantôme, course du jour, défis entre amis par lien), module « Apprendre avec Virtual Regatta » (8 fiches, polaire interactive, 5 types d’exercices, 22 questions), 3 nouveaux badges.<br>v0.5 (15/12/2026) : module Permis côtier et hauturier (11 fiches, 151 questions corrigées, examen blanc de 40 questions, 8 types de calculs hauturiers, ressources officielles), 2 nouveaux badges.<br>v0.4 (14/12/2026) : analyse photo des éléments du bateau, assistant « chef de bord » (IA, en ligne), défi du jour avec série de jours, 2 nouveaux badges.<br>v0.3 (13/12/2026) : nouveau nom Choque&amp;Borde, module Sécurité et homme à la mer, quiz adaptatif (révision espacée), niveaux et badges, 4 mini-jeux, 10 mises en situation, fiche à bord.<br>v0.2 (13/12/2026) : public équipier, bascule monocoque / catamaran, rôle de l'équipier, comparatif mono/cata, modules Mouillage et Port, quiz à 24 questions, app installable hors ligne.<br>v0.1 (11/12/2026) : allures, vocabulaire, réglages et penons, vent apparent, cap, manœuvres, voilure, 7 nœuds, quiz 12 questions.</p></details>
+<details><summary>Historique des versions</summary><p class="small">v0.7 (15/12/2026) : jeu « Où est le vent ? », escape game « Nuit de brume », culture marine (dico des marins, légendes et records, pavillons du code international avec ton prénom en pavillons), mode à bord (chrono de départ, compas, check-lists vocales), 6 badges.</p><p class="small">v0.6 (15/12/2026) : simulateur de régate (vent qui tourne, risées, polaires, foc et spi, fantôme, course du jour, défis entre amis par lien), module « Apprendre avec Virtual Regatta » (8 fiches, polaire interactive, 5 types d’exercices, 22 questions), 3 nouveaux badges.<br>v0.5 (15/12/2026) : module Permis côtier et hauturier (11 fiches, 151 questions corrigées, examen blanc de 40 questions, 8 types de calculs hauturiers, ressources officielles), 2 nouveaux badges.<br>v0.4 (14/12/2026) : analyse photo des éléments du bateau, assistant « chef de bord » (IA, en ligne), défi du jour avec série de jours, 2 nouveaux badges.<br>v0.3 (13/12/2026) : nouveau nom Choque&amp;Borde, module Sécurité et homme à la mer, quiz adaptatif (révision espacée), niveaux et badges, 4 mini-jeux, 10 mises en situation, fiche à bord.<br>v0.2 (13/12/2026) : public équipier, bascule monocoque / catamaran, rôle de l'équipier, comparatif mono/cata, modules Mouillage et Port, quiz à 24 questions, app installable hors ligne.<br>v0.1 (11/12/2026) : allures, vocabulaire, réglages et penons, vent apparent, cap, manœuvres, voilure, 7 nœuds, quiz 12 questions.</p></details>
 </div></footer>
 
 <script>
@@ -1028,6 +1114,12 @@ const BADGES=[
  ["regatier","Régatier","Terminer une régate dans le simulateur"],
  ["stratege","Stratège","Battre le Bot du club"],
  ["routeur","Routeur","10 exercices Virtual Regatta justes du premier coup"],
+ ["girouette","Girouette","18/20 ou plus à « Où est le vent ? »"],
+ ["evade","Sorti de la brume","Réussir l'escape game"],
+ ["langue","Langue salée","Retenir 20 expressions du dico des marins"],
+ ["memoire","Mémoire du large","8/10 ou plus au quiz Légendes"],
+ ["pavois","Grand pavois","10/10 au quiz Pavillons"],
+ ["pare","Paré à appareiller","Terminer une check-list du mode à bord"],
  ["confirme","Équipier confirmé","Atteindre le dernier niveau"]];
 let toastT;
 function toast(t){const el=$("toast");el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,3500)}
@@ -1046,6 +1138,9 @@ function checkB(){const s=prog.st;
  if((store.get("defi",{}).best||0)>=7)award("assidu");if((s.questions||0)>=5)award("curieux");
  const pm=store.get("permis",{});if((pm.ex||[]).some(e=>e.n-e.ok<=5))award("cotier");if(((pm.ca||{}).ok||0)>=10)award("navigateur");
  const rg=store.get("regate",{});if(Object.keys(rg.best||{}).length)award("regatier");if(rg.bot)award("stratege");if((((store.get("vr",{})).ex||{}).ok||0)>=10)award("routeur");
+ if((store.get("ouvent",{}).best||0)>=18)award("girouette");if((store.get("escape",{}).done||0)>0)award("evade");
+ const cu=store.get("culture",{});if(Object.keys(cu.dico||{}).length>=20)award("langue");if((cu.legBest||0)>=8)award("memoire");if((cu.pvBest||0)>=10)award("pavois");
+ if(Object.keys(store.get("bord",{}).lists||{}).length)award("pare");
  if(lvOf(xpTot())===LV.length-1)award("confirme");livret()}
 function livret(){const x=xpTot(),i=lvOf(x),nx=LV[i+1];
  $("lvN").textContent=LV[i][1];$("lvlPill").textContent=`${LV[i][1]} · ${x} pts`;
@@ -1271,9 +1366,26 @@ document.querySelectorAll('section[id]').forEach(s=>io.observe(s));
 window.CB={gain,check:checkB};
 }
 </script>
+<div id="bd" role="dialog" aria-modal="true" aria-label="Mode à bord" hidden data-th="jour">
+<div class="bd-top"><div class="bd-g" role="tablist" id="bdTabs"><button role="tab" data-p="chrono" aria-selected="true">Chrono</button><button role="tab" data-p="cap">Compas</button><button role="tab" data-p="ck">Check-lists</button></div>
+<div class="bd-g"><button id="bdTh">Mode nuit</button><button class="bdVoix">Voix : oui</button></div><button id="bdX" aria-label="Quitter le mode à bord">✕</button></div>
+<div class="bd-p" id="bdP-chrono"><div class="bd-row" id="chD" role="group" aria-label="Durée de la procédure"><button data-d="5">5 min</button><button data-d="3">3 min</button></div>
+<div id="chT" role="timer" aria-live="off">5:00</div><p id="chN" aria-live="polite"></p>
+<div class="bd-row"><button id="chGo" style="font-size:30px;min-height:90px">Démarrer</button><button id="chSy" style="font-size:30px;min-height:90px">Synchro</button></div>
+<p class="small" style="text-align:center;font-weight:500">Démarre au signal d’avertissement. « Synchro » cale le chrono sur la minute la plus proche quand un signal du comité tombe.</p></div>
+<div class="bd-p" id="bdP-cap" hidden><div id="cpH">---°</div><div id="cpC">&nbsp;</div><div id="cpSv"></div><p id="cpD"></p>
+<div class="bd-row"><button id="cpGo">Activer le compas</button><button id="cpM">Mémoriser le cap</button><button id="cpZ">Effacer</button></div>
+<p id="cpS" class="small" style="text-align:center;font-weight:500">Indicatif seulement : un téléphone est perturbé par le métal et l’électronique du bord.</p></div>
+<div class="bd-p" id="bdP-ck" hidden><div id="bkL"></div><div id="bkBox"></div><div class="bd-row"><button id="bkV" aria-pressed="false">Commande vocale</button></div><p id="bkVs" class="small" role="status" style="font-weight:500"></p></div>
+</div>
 <script src="permis-data.js"></script>
 <script src="permis.js"></script>
 <script src="regate.js"></script>
 <script src="vr.js"></script>
+<script src="culture-data.js"></script>
+<script src="culture.js"></script>
+<script src="ouvent.js"></script>
+<script src="escape.js"></script>
+<script src="bord.js"></script>
 </body>
 </html>

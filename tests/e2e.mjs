@@ -177,6 +177,82 @@ try {
     ok(await p.evaluate(() => document.documentElement.scrollWidth) <= 390, 'VR : pas de débordement');
     await p.close();
   }
+  // v0.7 : Où est le vent, escape game, culture marine, mode à bord
+  {
+    const p = await b.newPage({ viewport: { width: 390, height: 844 } });
+    p.on('pageerror', e => errs.push(`v0.7: ${e.message}`));
+    await p.goto(url); await p.waitForTimeout(500);
+    const dirs = [0, 45, 90, 135, 180, 225, 270, 315];
+    for (let i = 0; i < 10; i++) {
+      const q = await p.evaluate(() => ({ w: OuVent.q.w, i: OuVent.AL.findIndex(x => x[1] === OuVent.q.name) }));
+      const a = dirs.reduce((m, d) => Math.min(Math.abs(d - q.w), 360 - Math.abs(d - q.w)) < Math.min(Math.abs(m - q.w), 360 - Math.abs(m - q.w)) ? d : m, 0);
+      await p.click(`#ovD button[data-a="${a}"]`);
+      await p.click(`#ovA button[data-i="${q.i}"]`); await p.click('#ovN');
+    }
+    ok(/Score : 20 \/ 20/.test(await p.textContent('#ovQ')), 'Où est le vent : série 20/20');
+    // tap sur le cercle : reconnu
+    await p.click('#ovR'); const box = await p.locator('#ovSvg svg').boundingBox();
+    const w = await p.evaluate(() => OuVent.q.w), R = Math.PI / 180;
+    await p.mouse.click(box.x + box.width / 2 + Math.sin(w * R) * box.width * .43, box.y + box.height / 2 - Math.cos(w * R) * box.height * .43);
+    ok(/Bien vu/.test(await p.textContent('#ovQ')), 'Où est le vent : toucher le cercle fonctionne');
+    // Escape game complet
+    await p.click('#esGo');
+    for (let k = 0; k < 6; k++) {
+      const s = await p.evaluate(k => { const st = Escape.STEPS[k]; return { num: st.num ?? null, a: st.light ? Escape.S.light : st.a }; }, k);
+      if (k === 0) { await p.click('#esO button[data-i="1"]'); ok(/\+30 s/.test(await p.textContent('#esE')), 'escape : erreur pénalisée'); }
+      if (k === 1) { await p.click('#esHi'); ok(/Indice/.test(await p.textContent('#esE')), 'escape : indice'); }
+      if (s.num != null) { await p.fill('#esN', String(s.num)); await p.click('#esOk'); } else await p.click(`#esO button[data-i="${s.a}"]`);
+      ok(/Bien joué/.test(await p.textContent('#esE')), `escape : énigme ${k + 1} résolue`);
+      await p.click('#esNx');
+    }
+    ok(await p.locator('.es-got svg').count() === 6, 'escape : 6 pavillons récupérés');
+    await p.fill('#esW', 'escale'); await p.click('#esOk');
+    ok(/Au port/.test(await p.textContent('#esBox')), 'escape : partie gagnée');
+    // Culture : dico
+    await p.click('#cuDk'); ok(/Retenue/.test(await p.textContent('#cuDk')), 'dico : expression retenue');
+    await p.fill('#cuDf', 'galère'); ok(await p.locator('#cuDl button').count() >= 2, 'dico : recherche');
+    await p.locator('#cuDl button').first().click(); ok(/galère/i.test(await p.textContent('#cuDj')), 'dico : ouverture depuis la liste');
+    // Légendes
+    await p.click('#cuTabs [data-p=leg]');
+    const nl = await p.locator('#cuLt button').count(); for (let i = 0; i < nl; i++) await p.locator('#cuLt button').nth(i).click();
+    ok(nl >= 8 && await p.locator('#cuLf a[href^="https://"]').count() >= 1, `légendes : ${nl} fiches avec sources`);
+    ok(await p.locator('#cuRec tbody tr').count() >= 4, 'légendes : tableau des records');
+    for (let i = 0; i < 10; i++) { const a = await p.evaluate(() => CULT.lq.a); await p.click(`#cuQO button[data-i="${a}"]`); await p.click('#cuQN'); }
+    ok(/Score : 10 \/ 10/.test(await p.textContent('#cuQ')), 'légendes : quiz 10/10');
+    // Pavillons
+    await p.click('#cuTabs [data-p=pav]');
+    ok(await p.locator('#cuPg button').count() === 26, 'pavillons : 26 pavillons affichés');
+    await p.click('#cuPg button[data-l="O"]'); ok(/homme à la mer/i.test(await p.textContent('#cuPd')), 'pavillons : O = homme à la mer');
+    for (let i = 0; i < 10; i++) { const a = await p.evaluate(() => CULT.pq.a); await p.click(`#cuPO button[data-i="${a}"]`); await p.click('#cuPN'); }
+    ok(/Score : 10 \/ 10/.test(await p.textContent('#cuPq')), 'pavillons : quiz 10/10');
+    await p.fill('#cuNi', 'Zoé <b>'); ok(await p.locator('#cuNv figure').count() === 4 && (await p.textContent('#cuNv')).includes('ZOEB'), 'prénom en pavillons : accents et caractères spéciaux nettoyés');
+    const png = await p.evaluate(async () => (await CULT.nomPng()).size); ok(png > 2000, 'prénom en pavillons : image PNG générée');
+    await p.goto(url.replace('index.html', 'index.html?pv=Mona#culture')); await p.waitForTimeout(600);
+    ok(await p.inputValue('#cuNi') === 'MONA' && !/pv=/.test(p.url()), 'prénom en pavillons : lien reçu affiché, adresse nettoyée');
+    // Mode à bord
+    await p.click('#abGo'); ok(await p.locator('#bd').isVisible(), 'à bord : plein écran ouvert');
+    await p.click('#chD button[data-d="3"]'); ok((await p.textContent('#chT')).trim() === '3:00', 'à bord : procédure 3 min');
+    await p.click('#chGo'); await p.evaluate(() => { Bord.C.end = Date.now() + 65000; }); await p.waitForTimeout(400);
+    ok(/^1:0[45]$/.test((await p.textContent('#chT')).trim()) && /préparatoire|Dernière/.test(await p.textContent('#chN')), 'à bord : décompte et prochain signal');
+    await p.click('#chSy'); ok((await p.textContent('#chT')).trim() === '1:00', 'à bord : synchro à la minute');
+    await p.evaluate(() => { Bord.C.end = Date.now() - 3000; }); await p.waitForTimeout(300);
+    ok(/^\+0:0[34]$/.test((await p.textContent('#chT')).trim()), 'à bord : temps depuis le départ');
+    await p.click('#chGo');
+    await p.click('#bdTabs [data-p=cap]'); await p.evaluate(() => { for (let i = 0; i < 30; i++) Bord.setHeading(355); });
+    ok(/35[45]°/.test(await p.textContent('#cpH')) && (await p.textContent('#cpC')).trim() === 'N', 'à bord : cap affiché');
+    await p.click('#cpM'); await p.evaluate(() => { for (let i = 0; i < 40; i++) Bord.setHeading(5); });
+    ok(/\+1[01]°/.test(await p.textContent('#cpD')), 'à bord : écart au cap mémorisé (passage par le nord)');
+    await p.click('#bdTabs [data-p=ck]'); await p.click('#bkL button[data-l="ris"]');
+    const n = await p.evaluate(() => Bord.LISTS.find(l => l.id === 'ris').it.length); for (let i = 0; i < n; i++) await p.click('#bkOk');
+    ok(/terminé/.test(await p.textContent('#bkBox')), 'à bord : check-list terminée');
+    await p.click('#bdTh'); ok(await p.getAttribute('#bd', 'data-th') === 'nuit', 'à bord : mode nuit');
+    ok(await p.evaluate(() => document.documentElement.scrollWidth) <= 390, 'à bord : pas de débordement');
+    await p.keyboard.press('Escape'); ok(!(await p.locator('#bd').isVisible()), 'à bord : fermeture');
+    const bdg = await p.evaluate(() => JSON.parse(localStorage.getItem('voile-prog')).b);
+    ok(['girouette', 'evade', 'memoire', 'pavois', 'pare'].every(k => bdg[k]), 'badges v0.7 obtenus');
+    ok(await p.evaluate(() => document.documentElement.scrollWidth) <= 390, 'v0.7 : pas de débordement');
+    await p.close();
+  }
   const ctx = await b.newContext(); const p = await ctx.newPage();
   await p.goto(url); await p.waitForTimeout(1500); await p.reload(); await p.waitForTimeout(800);
   ok(await p.evaluate(() => navigator.serviceWorker.getRegistration().then(r => !!r?.active)), 'service worker actif');
