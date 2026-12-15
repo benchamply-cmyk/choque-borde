@@ -16,13 +16,28 @@ scripts.forEach((s, i) => {
   try { execFileSync(process.execPath, ['--check', f]); ok(true, `script inline ${i + 1} : syntaxe valide`); }
   catch (e) { ok(false, `script inline ${i + 1} : ${e.stderr}`); }
 });
-for (const f of ['sw.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png']) ok(existsSync(join(dir, f)), `${f} présent`);
+for (const f of ['sw.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'permis-data.js', 'permis.js']) ok(existsSync(join(dir, f)), `${f} présent`);
 try { const m = JSON.parse(readFileSync(join(dir, 'manifest.webmanifest'), 'utf8')); ok(m.name && m.icons?.length, 'manifest JSON valide'); } catch { ok(false, 'manifest JSON valide'); }
 try { execFileSync(process.execPath, ['--check', join(dir, 'sw.js')]); ok(true, 'sw.js : syntaxe valide'); } catch (e) { ok(false, 'sw.js : ' + e.stderr); }
 const body = html.replace(/<script>[\s\S]*?<\/script>/g, '');
 const ids = [...body.matchAll(/\sid="([^"]+)"/g)].map(m => m[1]);
 const dup = ids.filter((x, i) => ids.indexOf(x) !== i);
 ok(dup.length === 0, 'aucun id en double' + (dup.length ? ' : ' + dup.join(', ') : ''));
+// Module Permis : syntaxe, mise en cache, données cohérentes
+for (const f of ['permis-data.js', 'permis.js']) { try { execFileSync(process.execPath, ['--check', join(dir, f)]); ok(true, `${f} : syntaxe valide`); } catch (e) { ok(false, `${f} : ${e.stderr}`); } }
+const sw = readFileSync(join(dir, 'sw.js'), 'utf8');
+ok(sw.includes("'permis-data.js'") && sw.includes("'permis.js'"), 'sw.js met en cache le module Permis');
+{
+  const g = { window: {} }; new Function('window', readFileSync(join(dir, 'permis-data.js'), 'utf8'))(g.window);
+  const P = g.window.PERMIS, ths = new Set(P.FICHES.map(f => f.id));
+  ok(P.QS.length >= 150, `permis : ${P.QS.length} questions`);
+  const bad = P.QS.filter(q => !ths.has(q[0]) || !Array.isArray(q[2]) || q[2].length < 2 || !(q[3] >= 0 && q[3] < q[2].length) || !q[4] || new Set(q[2]).size !== q[2].length);
+  ok(bad.length === 0, 'permis : questions bien formées' + (bad.length ? ' : ' + bad.map(q => q[1]).join(' | ') : ''));
+  const txt = P.QS.map(q => q[1]); const dq = txt.filter((t, i) => txt.indexOf(t) !== i && !/^Vous voyez ces feux|^Cette marque/.test(t));
+  ok(dq.length === 0, 'permis : pas de question en double' + (dq.length ? ' : ' + dq.join(' | ') : ''));
+  ok(P.QS.filter(q => P.FICHES.find(f => f.id === q[0]).niv === 'c').length >= 40, 'permis : assez de questions côtières pour un examen blanc de 40');
+  ok(P.RES.flatMap(g => g[1]).every(r => /^https:\/\//.test(r[1])), 'permis : liens de ressources en https');
+}
 // Fonctions Netlify : syntaxe et validation des entrées (sans clé API, aucun appel réseau)
 const fdir = new URL('../netlify/functions/', import.meta.url).pathname;
 const savedKey = process.env.ANTHROPIC_API_KEY; delete process.env.ANTHROPIC_API_KEY;
