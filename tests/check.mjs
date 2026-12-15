@@ -16,7 +16,7 @@ scripts.forEach((s, i) => {
   try { execFileSync(process.execPath, ['--check', f]); ok(true, `script inline ${i + 1} : syntaxe valide`); }
   catch (e) { ok(false, `script inline ${i + 1} : ${e.stderr}`); }
 });
-for (const f of ['sw.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'permis-data.js', 'permis.js', 'regate.js', 'vr.js', 'culture-data.js', 'culture.js', 'ouvent.js', 'escape.js', 'bord.js']) ok(existsSync(join(dir, f)), `${f} présent`);
+for (const f of ['sw.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'permis-data.js', 'permis.js', 'regate.js', 'vr.js', 'culture-data.js', 'culture.js', 'ouvent.js', 'escape.js', 'bord.js', 'armateur.js', 'tempete.js']) ok(existsSync(join(dir, f)), `${f} présent`);
 try { const m = JSON.parse(readFileSync(join(dir, 'manifest.webmanifest'), 'utf8')); ok(m.name && m.icons?.length, 'manifest JSON valide'); } catch { ok(false, 'manifest JSON valide'); }
 try { execFileSync(process.execPath, ['--check', join(dir, 'sw.js')]); ok(true, 'sw.js : syntaxe valide'); } catch (e) { ok(false, 'sw.js : ' + e.stderr); }
 const body = html.replace(/<script>[\s\S]*?<\/script>/g, '');
@@ -56,7 +56,28 @@ ok(sw.includes("'regate.js'") && sw.includes("'vr.js'"), 'sw.js met en cache la 
 }
 // v0.7 : culture marine, Où est le vent, escape game, mode à bord
 for (const f of ['culture-data.js', 'culture.js', 'ouvent.js', 'escape.js', 'bord.js']) { try { execFileSync(process.execPath, ['--check', join(dir, f)]); ok(true, `${f} : syntaxe valide`); } catch (e) { ok(false, `${f} : ${e.stderr}`); } ok(sw.includes(`'${f}'`), `sw.js met en cache ${f}`); ok(html.includes(`<script src="${f}"></script>`), `index.html charge ${f}`); }
-ok(/const V='choque-borde-v0\.8'/.test(sw), 'cache du service worker en v0.8');
+ok(/const V='choque-borde-v0\.9'/.test(sw), 'cache du service worker en v0.9');
+// v0.9 : jeux Armateur et Tempête
+for (const f of ['armateur.js', 'tempete.js']) { try { execFileSync(process.execPath, ['--check', join(dir, f)]); ok(true, `${f} : syntaxe valide`); } catch (e) { ok(false, `${f} : ${e.stderr}`); } ok(sw.includes(`'${f}'`), `sw.js met en cache ${f}`); ok(html.includes(`<script src="${f}"></script>`), `index.html charge ${f}`); }
+{
+  const w = {}; new Function('window', 'document', readFileSync(join(dir, 'regate.js'), 'utf8') + '\n' + readFileSync(join(dir, 'armateur.js'), 'utf8'))(w, { getElementById: () => null });
+  const A = w.Armateur, res = [];
+  ok(!!w.Polaire, 'armateur : réutilise les polaires du simulateur');
+  for (const [a, b] of A.ROUTES) for (const [x, y] of [[a, b], [b, a]]) { const lv = Math.max(A.ILES[x].lv, A.ILES[y].lv); const r = A.rivalRun(A.parcours(x, y), lv); res.push([`${x}>${y}`, r.fail ? 999 : r.t / A.SIMX]); }
+  const bad = res.filter(r => r[1] < 25 || r[1] > 130);
+  ok(bad.length === 0, `armateur : chaque traversée bouclée par le pilote en 25 à 130 s réelles (${Math.round(Math.min(...res.map(r => r[1])))} à ${Math.round(Math.max(...res.map(r => r[1])))} s)` + (bad.length ? ' : ' + bad.map(r => r.join(' ')).join(', ') : ''));
+  const C1 = A.parcours(0, 1), C2 = A.parcours(0, 1);
+  ok(JSON.stringify(C1.gates) === JSON.stringify(C2.gates) && C1.W.tws === C2.W.tws, 'armateur : même route, même plan d’eau (fantôme comparable)');
+  ok(A.ROUTES.every(([a, b]) => { const C = A.parcours(a, b); return C.obs.filter(o => o.roc).every(o => C.gates.every(g => Math.hypot(g.x - o.x, g.y - o.y) > o.R + 35)); }), 'armateur : aucune bouée posée sur un caillou');
+  const st = A.navire(A.parcours(0, 1), 0, null, 0, false); ok(Math.abs(((st.h - st.tw.d) % 360 + 540) % 360 - 180) >= 30, 'armateur : jamais de départ bout au vent');
+  const reach = new Set([0]); let more = true; while (more) { more = false; for (const [a, b] of A.ROUTES) for (const [x, y] of [[a, b], [b, a]]) if (reach.has(x) && !reach.has(y)) { reach.add(y); more = true; } }
+  ok(reach.size === A.ILES.length && A.ILES.some(i => i.lv === 3), 'armateur : toutes les îles accessibles, Cap Lointain réservé au grand voilier');
+}
+{
+  const t = readFileSync(join(dir, 'tempete.js'), 'utf8');
+  ok((t.match(/\{ id: '/g) || []).length === 3, 'tempête : 3 scénarios');
+  ok(/MAYDAY est réservé au danger grave et imminent/.test(t) && /PAN PAN/.test(t) && /canal 16/.test(t), 'tempête : PAN PAN / MAYDAY / canal 16 corrects');
+}
 {
   const w = {}; new Function('window', readFileSync(join(dir, 'culture-data.js'), 'utf8'))(w); const C = w.CULTURE;
   const ex = C.DICO.map(d => d[0]);

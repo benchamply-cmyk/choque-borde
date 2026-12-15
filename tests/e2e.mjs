@@ -286,6 +286,51 @@ try {
     ok(await p.evaluate(() => document.documentElement.scrollWidth) <= 390, 'v0.7 : pas de débordement');
     await p.close();
   }
+  // v0.9 : jeux Armateur et Tempête (iPhone)
+  {
+    const p = await b.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true });
+    p.on('pageerror', e => errs.push(`v0.9: ${e.message}`));
+    await p.goto(url + '#armateur'); await p.waitForTimeout(700);
+    ok(await p.locator('#arOf .ar-o').count() >= 3, 'armateur : offres au port');
+    ok(await p.evaluate(() => document.getElementById('arM').width > 0), 'armateur : carte dessinée');
+    const or0 = await p.evaluate(() => Armateur.S.or);
+    await p.evaluate(() => { Armateur.debug.auto = true; Armateur.debug.fast = 40; });
+    await p.click('#arOf button[data-o="0"]'); ok(await p.locator('#arRace').isVisible(), 'armateur : traversée lancée');
+    await p.click('#arZi'); await p.click('#arZi'); ok(await p.evaluate(() => Armateur.S.zoom > 1.4), 'armateur : zoom avant');
+    await p.click('#arZo'); ok(await p.evaluate(() => Armateur.S.zoom < 1.4), 'armateur : zoom arrière');
+    await p.locator('#arEnd').waitFor({ state: 'visible', timeout: 20000 });
+    ok(/livrée|Victoire|premier/.test(await p.textContent('#arR')), 'armateur : arrivée à destination');
+    ok(await p.evaluate(o => Armateur.S.or > o && Armateur.S.at !== 0 && Armateur.S.liv === 1, or0), 'armateur : or gagné, nouvelle île, livraison comptée');
+    ok(await p.evaluate(() => Object.keys(Armateur.S.best).length === 1 && Armateur.S.best[Object.keys(Armateur.S.best)[0]].g.length > 10), 'armateur : fantôme enregistré');
+    await p.click('#arBack'); await p.evaluate(() => { Armateur.debug.auto = false; Armateur.debug.fast = 1; });
+    await p.click('#arOf button[data-o="0"]'); await p.waitForTimeout(300);
+    const h0 = await p.evaluate(() => Armateur.debug.B.h); const box = await p.locator('#arC').boundingBox();
+    await p.mouse.move(box.x + 20, box.y + box.height / 2); await p.mouse.down(); await p.waitForTimeout(400); await p.mouse.up();
+    ok(await p.evaluate(h => Math.abs(Armateur.debug.B.h - h) > 5, h0), 'armateur : virage au doigt (tiers gauche du plan d’eau)');
+    await p.click('#arStop'); ok(/Demi-tour/.test(await p.textContent('#arR')), 'armateur : demi-tour');
+    await p.click('#arBack');
+    await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('voile-armateur')); s.or = 9999; s.liv = 10; s.vu.push(6); localStorage.setItem('voile-armateur', JSON.stringify(s)); });
+    await p.reload(); await p.evaluate(() => location.hash = 'armateur'); await p.waitForTimeout(500);
+    await p.evaluate(() => document.querySelector('#arYd').closest('details').open = true);
+    for (const i of [1, 2, 3]) await p.click(`#arYd button[data-b="${i}"]`);
+    await p.click('#arYd button[data-u="voiles"]');
+    ok(await p.evaluate(() => Armateur.S.bat === 3 && Armateur.S.up.voiles === 1), 'armateur : chantier (bateaux et voiles achetés)');
+    ok(await p.locator('#arOf button:disabled').count() === 0, 'armateur : grand voilier, toutes les routes ouvertes');
+    // Tempête : partie complète avec les bons réflexes, puis une hésitation
+    await p.evaluate(() => location.hash = 'tempete'); await p.waitForTimeout(300);
+    await p.click('#tpBox button[data-sc="0"]');
+    let fin = '';
+    for (let k = 0; k < 20 && !fin; k++) { const i = await p.evaluate(() => Tempete.G.opts.findIndex(o => o[3] === 2)); await p.click(`#tpBox button[data-i="${i}"]`);
+      ok(k > 0 || /Bon choix/.test(await p.textContent('#tpBox')), 'tempête : bonne réponse corrigée'); const t = await p.textContent('#tpN'); await p.click('#tpN'); if (/bilan/.test(t)) fin = await p.textContent('#tpBox'); }
+    ok(/abri|passée/.test(fin) && +fin.match(/(\d+)\s*\/ 100/)[1] >= 85, 'tempête : survie avec un score de 85 ou plus');
+    await p.evaluate(() => { Tempete.debug.fast = 60; }); await p.click('#tpAg'); await p.waitForTimeout(800);
+    ok(/Trop tard/.test(await p.textContent('#tpBox')), 'tempête : hésitation pénalisée à la fin du chrono');
+    ok(await p.evaluate(() => document.getElementById('tpC').width > 0), 'tempête : scène dessinée');
+    const bdg = await p.evaluate(() => JSON.parse(localStorage.getItem('voile-prog')).b);
+    ok(['caboteur', 'armateur', 'archipel', 'survivant', 'caphornier'].every(k => bdg[k]), 'badges v0.9 obtenus');
+    ok(await p.evaluate(() => document.documentElement.scrollWidth) <= 390, 'v0.9 : pas de débordement');
+    await p.close();
+  }
   const ctx = await b.newContext(); const p = await ctx.newPage();
   await p.goto(url); await p.waitForTimeout(1500); await p.reload(); await p.waitForTimeout(800);
   ok(await p.evaluate(() => navigator.serviceWorker.getRegistration().then(r => !!r?.active)), 'service worker actif');

@@ -29,6 +29,8 @@ try {
   ok(await p.locator('#pfThs button, #pfThs > *').count() > 0, 'aperçu : module Permis rendu');
   ok(await p.evaluate(() => document.getElementById('rgC').width > 0 && !!window.Regate), 'aperçu : simulateur de régate rendu');
   ok(await p.locator('#vrThs button').count() >= 8, 'aperçu : module Virtual Regatta rendu');
+  ok(await p.evaluate(() => document.getElementById('arM').width > 0 && !!window.Armateur && document.querySelectorAll('#arOf .ar-o').length >= 3), 'aperçu : jeu Armateur rendu');
+  ok(await p.evaluate(() => document.getElementById('tpC').width > 0 && document.querySelectorAll('#tpBox button[data-sc]').length === 3), 'aperçu : jeu Tempête rendu');
 } finally { await b.close(); }
 ok(errs.length === 0, 'aperçu : aucune erreur JavaScript' + (errs.length ? ' : ' + errs.join(' | ') : ''));
 process.exit(fail ? 1 : 0);

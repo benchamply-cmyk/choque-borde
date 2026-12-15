@@ -1,6 +1,6 @@
 {
   "name": "choque-borde",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "private": true,
   "description": "Choque&Borde : formation équipier voile (monocoque et catamaran), PWA hors ligne.",
   "scripts": {

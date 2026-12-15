@@ -130,6 +130,18 @@ input.vh:focus-visible+img,.vh:focus-visible{outline:none}label.btn:has(+.vh:foc
 .rg-ctl{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px}.rg-ctl button{min-height:52px;user-select:none;-webkit-user-select:none;touch-action:none}
 .rg-ctl .big2{font-size:22px}
 .rg-t tr.me td{font-weight:700;color:var(--tri)}
+.ar-st{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0 0 10px;font-size:15px}
+.ar-map,.ar-wrap,.tp-wrap{position:relative;border-radius:12px;overflow:hidden;background:#0d3a57}
+#arM,#arC,#tpC{display:block;width:100%;touch-action:none;outline:none;-webkit-user-select:none;user-select:none}
+.ar-zm{position:absolute;right:8px;top:74px;display:grid;gap:6px;z-index:1}.ar-zm button{width:44px;min-height:44px;padding:0;font-size:22px;background:rgba(4,20,32,.55);color:#fff;border-color:rgba(255,255,255,.3)}
+.ar-o{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:6px 0}
+.ar-o>div{min-width:0}.ar-o button{flex:none;max-width:48%}.alt .ar-o{background:var(--card)}
+.tp-g{position:absolute;left:8px;right:8px;top:8px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;pointer-events:none}
+.tp-g div{background:rgba(4,16,26,.6);color:#fff;border-radius:8px;padding:4px 6px;font-size:12px;line-height:1.2}.tp-g b{display:block;white-space:nowrap;font:700 16px "Barlow Condensed",sans-serif}
+.tp-g i{display:block;height:4px;border-radius:2px;background:rgba(255,255,255,.25);margin-top:3px}.tp-g i span{display:block;height:100%;border-radius:2px;background:#5fd38d}.tp-g i span.w{background:#ffb02e}.tp-g i span.d{background:#ff4d5e}
+#tpBox{margin-top:10px}#tpBox .opt{display:block;width:100%;text-align:left;margin:6px 0;min-height:52px}
+.tp-t{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:6px 0 10px}.tp-t span{display:block;height:100%;background:var(--acc);transform-origin:left}
+#tpBox .opt.right{background:var(--tri);color:#fff}#tpBox .opt.wrong{background:var(--bab);color:#fff}
 #vrThs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}#vrThs button[aria-pressed=true]{background:var(--sea);color:#fff;border-color:transparent}
 #vrSvg svg{max-width:320px;margin:0 auto}
 .vr-p .q button.opt,#vrExF button.opt{display:block;width:100%;text-align:left;margin:6px 0}
@@ -672,6 +684,49 @@ html.bd-on,html.bd-on body{overflow:hidden}
 </div>
 </section>
 
+<!-- ARMATEUR (jeu d'aventure + arcade) -->
+<section class="band alt" id="armateur">
+<div class="in">
+<h2>Armateur</h2>
+<p>Tu démarres avec un dériveur et quelques pièces d’or. Livre des cargaisons et gagne des régates d’île en île pour améliorer tes voiles, ta coque et ton équipage, jusqu’au grand voilier. Chaque traversée se joue au doigt, vue de dessus, temps accéléré ×10 : enchaîne les bouées, prends les risées, évite les cailloux.</p>
+<div id="arHub">
+<div class="ar-st" id="arSt"></div>
+<div class="two">
+<div><div class="ar-map"><canvas id="arM" aria-label="Carte de l’archipel : touche une île voisine pour voir les offres"></canvas></div><p class="small" id="arMs" role="status"></p></div>
+<div>
+<h3>Au port</h3><div id="arOf"></div>
+<details class="card" style="margin-top:12px"><summary><b>Chantier naval</b></summary><div id="arYd"></div></details>
+<details class="card" style="margin-top:12px"><summary><b>Comment jouer</b></summary><ul class="small">
+<li>Touche la gauche ou la droite du plan d’eau (ou ◀ ▶) pour tourner, le milieu (ou « Virer ») pour virer de bord ou empanner.</li>
+<li>La vitesse suit la polaire du bateau : rien à moins de 30° du vent, meilleur cap au près vers 45°, maximum au travers et au largue. Le spi s’envoie seul au portant une fois les voiles améliorées.</li>
+<li>Les risées (eau plus sombre) apportent du vent. Chaque virement coûte de la vitesse : un bon équipage en perd moins.</li>
+<li>Zoom : boutons + et −, ou pince à deux doigts.</li>
+<li>Un choc sur un caillou abîme la coque : trop de chocs et c’est l’avarie.</li>
+</ul><button id="arReset">Recommencer la partie</button></details>
+</div>
+</div>
+</div>
+<div id="arRace" hidden>
+<div class="ar-wrap"><div class="ar-zm"><button id="arZi" aria-label="Zoomer">+</button><button id="arZo" aria-label="Dézoomer">−</button></div><canvas id="arC" tabindex="0" aria-label="Plan d’eau vu de dessus : ton bateau, les bouées à passer dans l’ordre, les cailloux et les risées"></canvas></div>
+<div class="rg-ctl ar-ctl"><button id="arL" class="big2" aria-label="Bâbord (tourner à gauche)">◀</button><button id="arT" class="p">Virer</button><button id="arRt" class="big2" aria-label="Tribord (tourner à droite)">▶</button></div>
+<p id="arS" class="small" role="status" style="margin-top:8px"></p>
+<div class="rg-hud" id="arH"></div>
+<div class="row" style="margin-top:8px"><button id="arP">Pause</button><button id="arStop">Faire demi-tour</button></div>
+</div>
+<div class="card" id="arEnd" hidden><div id="arR"></div><div class="row"><button class="p" id="arBack">Retour au port</button></div></div>
+</div>
+</section>
+
+<!-- TEMPETE (jeu de survie) -->
+<section class="band" id="tempete">
+<div class="in">
+<h2>Tempête</h2>
+<p>Le baromètre chute, le vent forcit. Réduis la toile à temps, choisis ta route et ménage ton équipage : chaque décision se prend en quelques secondes. Objectif : ramener le bateau et tout le monde à bon port.</p>
+<div class="tp-wrap"><canvas id="tpC" aria-label="Le bateau dans la tempête : ciel, vagues, pluie ; la voilure suit tes décisions"></canvas><div class="tp-g" id="tpG"></div></div>
+<div class="card" id="tpBox" aria-live="polite"></div>
+</div>
+</section>
+
 <!-- OÙ EST LE VENT -->
 <section class="band alt" id="ouvent">
 <div class="in">
@@ -819,7 +874,7 @@ html.bd-on,html.bd-on body{overflow:hidden}
 <div class="small mut">Niveau</div><div class="big" id="lvN"></div>
 <div class="xp"><span id="lvBar"></span></div>
 <p class="small" id="lvT"></p>
-<p class="small mut">Points : 10 par module consulté, 5 par bonne réponse au quiz, 10 par défi du jour réussi, 10 par bon choix en situation, 15 à 30 par mini-jeu réussi, 5 par analyse photo, 2 par question au chef de bord, 3 par bonne réponse d'entraînement au permis, 5 par calcul hauturier juste, 20 par examen blanc réussi, 10 à 20 par régate terminée (+10 si le Bot du club est battu), 5 par fiche ou exercice Virtual Regatta, 3 par bonne réponse au quiz Virtual Regatta, 1 par bonne réponse à « Où est le vent ? », 25 à 35 par escape game réussi, 2 par expression retenue, 3 par fiche ou bonne réponse Légendes, 2 par pavillon reconnu, 5 par check-list terminée.</p>
+<p class="small mut">Points : 10 par module consulté, 5 par bonne réponse au quiz, 10 par défi du jour réussi, 10 par bon choix en situation, 15 à 30 par mini-jeu réussi, 5 par analyse photo, 2 par question au chef de bord, 3 par bonne réponse d'entraînement au permis, 5 par calcul hauturier juste, 20 par examen blanc réussi, 10 à 20 par régate terminée (+10 si le Bot du club est battu), 5 par fiche ou exercice Virtual Regatta, 3 par bonne réponse au quiz Virtual Regatta, 1 par bonne réponse à « Où est le vent ? », 25 à 35 par escape game réussi, 2 par expression retenue, 3 par fiche ou bonne réponse Légendes, 2 par pavillon reconnu, 5 par check-list terminée, 5 à 10 par livraison ou régate gagnée dans Armateur (20 par bateau acheté, 5 par amélioration), jusqu’à 20 par tempête traversée.</p>
 <div class="row"><button id="lvReset">Remettre ma progression à zéro</button></div>
 </div>
 <div><h3>Badges</h3><div class="badges" id="bdg"></div></div>
@@ -828,9 +883,9 @@ html.bd-on,html.bd-on body{overflow:hidden}
 </section>
 
 <div id="toast" role="status" aria-live="polite" hidden></div>
-<footer class="band top"><div class="in"><p>Choque&amp;Borde · version 0.7 · prototype. Contenu pédagogique, ne remplace pas une formation encadrée, les consignes du chef de bord ni le règlement (RIPAM, Division 240).</p>
+<footer class="band top"><div class="in"><p>Choque&amp;Borde · version 0.9 · prototype. Contenu pédagogique, ne remplace pas une formation encadrée, les consignes du chef de bord ni le règlement (RIPAM, Division 240).</p>
 <p id="offl" class="small"></p>
-<details><summary>Historique des versions</summary><p class="small">v0.8 (15/12/2026) : nouvel accueil en tableau de bord (défi du jour, accès direct au Permis, aux jeux et à la régate du jour, modules rangés en 6 thèmes), vitesse du temps réglable dans le simulateur de régate (×1 à ×20, ×10 par défaut, temps et défis toujours comparables), suivi de la conso IA (budget du jour et du mois, mes quotas), retouches iPhone (zones tactiles de 44 px, encoches et barre d’accueil).<br>v0.7 (15/12/2026) : jeu « Où est le vent ? », escape game « Nuit de brume », culture marine (dico des marins, légendes et records, pavillons du code international avec ton prénom en pavillons), mode à bord (chrono de départ, compas, check-lists vocales), 6 badges.</p><p class="small">v0.6 (15/12/2026) : simulateur de régate (vent qui tourne, risées, polaires, foc et spi, fantôme, course du jour, défis entre amis par lien), module « Apprendre avec Virtual Regatta » (8 fiches, polaire interactive, 5 types d’exercices, 22 questions), 3 nouveaux badges.<br>v0.5 (15/12/2026) : module Permis côtier et hauturier (11 fiches, 151 questions corrigées, examen blanc de 40 questions, 8 types de calculs hauturiers, ressources officielles), 2 nouveaux badges.<br>v0.4 (14/12/2026) : analyse photo des éléments du bateau, assistant « chef de bord » (IA, en ligne), défi du jour avec série de jours, 2 nouveaux badges.<br>v0.3 (13/12/2026) : nouveau nom Choque&amp;Borde, module Sécurité et homme à la mer, quiz adaptatif (révision espacée), niveaux et badges, 4 mini-jeux, 10 mises en situation, fiche à bord.<br>v0.2 (13/12/2026) : public équipier, bascule monocoque / catamaran, rôle de l'équipier, comparatif mono/cata, modules Mouillage et Port, quiz à 24 questions, app installable hors ligne.<br>v0.1 (11/12/2026) : allures, vocabulaire, réglages et penons, vent apparent, cap, manœuvres, voilure, 7 nœuds, quiz 12 questions.</p></details>
+<details><summary>Historique des versions</summary><p class="small">v0.9 (15/12/2026) : jeu « Armateur » (archipel de 7 îles, livraisons et régates en arcade vue de dessus, temps ×10, polaires, risées et cailloux, chantier naval du dériveur au grand voilier, zoom), jeu de survie « Tempête » (3 scénarios, décisions en 12 secondes sur la voilure, la route, l’équipage et la sécurité), 5 badges.<br>v0.8 (15/12/2026) : nouvel accueil en tableau de bord (défi du jour, accès direct au Permis, aux jeux et à la régate du jour, modules rangés en 6 thèmes), vitesse du temps réglable dans le simulateur de régate (×1 à ×20, ×10 par défaut, temps et défis toujours comparables), suivi de la conso IA (budget du jour et du mois, mes quotas), retouches iPhone (zones tactiles de 44 px, encoches et barre d’accueil).<br>v0.7 (15/12/2026) : jeu « Où est le vent ? », escape game « Nuit de brume », culture marine (dico des marins, légendes et records, pavillons du code international avec ton prénom en pavillons), mode à bord (chrono de départ, compas, check-lists vocales), 6 badges.</p><p class="small">v0.6 (15/12/2026) : simulateur de régate (vent qui tourne, risées, polaires, foc et spi, fantôme, course du jour, défis entre amis par lien), module « Apprendre avec Virtual Regatta » (8 fiches, polaire interactive, 5 types d’exercices, 22 questions), 3 nouveaux badges.<br>v0.5 (15/12/2026) : module Permis côtier et hauturier (11 fiches, 151 questions corrigées, examen blanc de 40 questions, 8 types de calculs hauturiers, ressources officielles), 2 nouveaux badges.<br>v0.4 (14/12/2026) : analyse photo des éléments du bateau, assistant « chef de bord » (IA, en ligne), défi du jour avec série de jours, 2 nouveaux badges.<br>v0.3 (13/12/2026) : nouveau nom Choque&amp;Borde, module Sécurité et homme à la mer, quiz adaptatif (révision espacée), niveaux et badges, 4 mini-jeux, 10 mises en situation, fiche à bord.<br>v0.2 (13/12/2026) : public équipier, bascule monocoque / catamaran, rôle de l'équipier, comparatif mono/cata, modules Mouillage et Port, quiz à 24 questions, app installable hors ligne.<br>v0.1 (11/12/2026) : allures, vocabulaire, réglages et penons, vent apparent, cap, manœuvres, voilure, 7 nœuds, quiz 12 questions.</p></details>
 </div></footer>
 
 <script>
@@ -1167,6 +1222,11 @@ const BADGES=[
  ["memoire","Mémoire du large","8/10 ou plus au quiz Légendes"],
  ["pavois","Grand pavois","10/10 au quiz Pavillons"],
  ["pare","Paré à appareiller","Terminer une check-list du mode à bord"],
+ ["caboteur","Caboteur","Livrer 10 cargaisons dans Armateur"],
+ ["armateur","Armateur","Acheter le grand voilier dans Armateur"],
+ ["archipel","Bout de l'archipel","Atteindre Cap Lointain dans Armateur"],
+ ["survivant","Survivant","Sortir d'une tempête avec le bateau et l'équipage"],
+ ["caphornier","Cap-hornier","Score de survie de 85 ou plus dans Tempête"],
  ["confirme","Équipier confirmé","Atteindre le dernier niveau"]];
 let toastT;
 function toast(t){const el=$("toast");el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,3500)}
@@ -1188,6 +1248,8 @@ function checkB(){const s=prog.st;
  if((store.get("ouvent",{}).best||0)>=18)award("girouette");if((store.get("escape",{}).done||0)>0)award("evade");
  const cu=store.get("culture",{});if(Object.keys(cu.dico||{}).length>=20)award("langue");if((cu.legBest||0)>=8)award("memoire");if((cu.pvBest||0)>=10)award("pavois");
  if(Object.keys(store.get("bord",{}).lists||{}).length)award("pare");
+ const ar=store.get("armateur",{});if((ar.liv||0)>=10)award("caboteur");if((ar.ach||[]).includes(3))award("armateur");if((ar.vu||[]).includes(6))award("archipel");
+ const tp=store.get("tempete",{});if((tp.fini||0)>0)award("survivant");if(Object.values(tp.best||{}).some(v=>v>=85))award("caphornier");
  if(lvOf(xpTot())===LV.length-1)award("confirme");livret()}
 function livret(){const x=xpTot(),i=lvOf(x),nx=LV[i+1];
  $("lvN").textContent=LV[i][1];$("lvlPill").textContent=`${LV[i][1]} · ${x} pts`;
@@ -1463,6 +1525,8 @@ window.CB={gain,check:checkB};
 <script src="permis.js"></script>
 <script src="regate.js"></script>
 <script src="vr.js"></script>
+<script src="armateur.js"></script>
+<script src="tempete.js"></script>
 <script src="culture-data.js"></script>
 <script src="culture.js"></script>
 <script src="ouvent.js"></script>
