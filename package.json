@@ -6,6 +6,7 @@
   "scripts": {
     "test": "node tests/check.mjs",
     "test:e2e": "node tests/e2e.mjs",
+    "test:apercu": "node tests/apercu.mjs",
     "serve": "npx --yes http-server app -p 8765 -c-1"
   },
   "devDependencies": {
