@@ -103,13 +103,23 @@ input.vh:focus-visible+img,.vh:focus-visible{outline:none}label.btn:has(+.vh:foc
 .alt .msg.cb{background:var(--card)}#chSug button{font-size:14px;min-height:40px}
 .calc{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:8px}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600}.stack td:empty{display:none}}
+.pf-ths{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:8px;margin-bottom:14px}
+.pf-ths button{text-align:start;display:grid;gap:4px;justify-items:start;font-weight:600}
+.pf-ths button[aria-pressed=true]{background:var(--sea);color:#fff;border-color:transparent}
+.pf-f h3{margin-top:18px}.pf-f .pf-ft{margin-top:0;font-size:28px}.pf-f table{margin:6px 0 12px}.pf-f ul,.pf-f ol{padding-inline-start:1.3em}.pf-f li{margin:3px 0}
+.pf-mk{display:flex;flex-wrap:wrap;gap:12px;margin:8px 0;align-items:end}.pf-mk svg{width:88px}
+.pf-i:empty{display:none}.pf-i svg{width:130px;margin:4px 0 10px}
+#pxO button[aria-pressed=true]{background:var(--sea);color:#fff}
+.pf-lk{min-height:40px;font-size:14px;margin:4px 4px 0 0}
+.pf-r{padding-inline-start:1.1em;margin:0}.pf-r li{margin-bottom:10px}
+#pcF input[aria-invalid=true]{border-color:var(--bab)}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 
 <nav class="scroll" id="nav" aria-label="Modules">
-<a href="#allures">Allures</a><a href="#bases">Bases</a><a href="#securite">Sécurité</a><a href="#reglages">Réglages</a><a href="#vent">Vent apparent</a><a href="#cap">Cap</a><a href="#manoeuvres">Manœuvres</a><a href="#voilure">Voilure</a><a href="#mouillage">Mouillage</a><a href="#port">Port</a><a href="#noeuds">Nœuds</a><a href="#jeux">Jeux</a><a href="#scenarios">Situations</a><a href="#quiz">Quiz</a><a href="#photo">Photo</a><a href="#assistant">Chef de bord</a><a href="#fiche">Fiche</a><a href="#livret">Livret</a>
+<a href="#allures">Allures</a><a href="#bases">Bases</a><a href="#securite">Sécurité</a><a href="#reglages">Réglages</a><a href="#vent">Vent apparent</a><a href="#cap">Cap</a><a href="#manoeuvres">Manœuvres</a><a href="#voilure">Voilure</a><a href="#mouillage">Mouillage</a><a href="#port">Port</a><a href="#noeuds">Nœuds</a><a href="#jeux">Jeux</a><a href="#scenarios">Situations</a><a href="#quiz">Quiz</a><a href="#permis">Permis</a><a href="#photo">Photo</a><a href="#assistant">Chef de bord</a><a href="#fiche">Fiche</a><a href="#livret">Livret</a>
 <div class="seg" role="group" aria-label="Type de bateau"><button data-t="mono" aria-pressed="true">Monocoque</button><button data-t="cata" aria-pressed="false">Catamaran</button></div>
 </nav>
 
@@ -474,8 +484,38 @@ input.vh:focus-visible+img,.vh:focus-visible{outline:none}label.btn:has(+.vh:foc
 </div>
 </section>
 
+<!-- PERMIS -->
+<section class="band" id="permis">
+<div class="in">
+<h2>Permis côtier et hauturier</h2>
+<p>Fiches de révision, entraînement par thème avec correction expliquée, examen blanc et calculs de navigation, pour compléter vos livres de code. Les questions ratées reviennent en priorité.</p>
+<div class="tabs" role="tablist" id="pfTabs"><button role="tab" data-p="fiches">Fiches</button><button role="tab" data-p="train">Entraînement</button><button role="tab" data-p="exam">Examen blanc</button><button role="tab" data-p="calc">Calculs hauturiers</button><button role="tab" data-p="res">Ressources</button></div>
+<div class="pf-p" id="pfP-fiches"><div class="pf-ths" id="pfThs"></div><div class="card pf-f" id="pfF"></div></div>
+<div class="pf-p" id="pfP-train" hidden>
+<div class="row"><label for="pfSel" class="vh">Thème</label><select id="pfSel" style="max-width:420px"></select><button class="p" id="pfGo">Nouvelle série</button></div>
+<div class="card q" style="max-width:760px;margin-top:12px">
+<div class="row" style="justify-content:space-between"><span class="small mut" id="pfN"></span><span class="small" id="pfS"></span></div>
+<div class="pf-i" id="pfI"></div><h3 id="pfQ"></h3><div id="pfO"></div><p id="pfE" style="margin-top:8px"></p>
+<div class="row"><button class="p" id="pfNext" hidden>Question suivante</button></div>
+</div>
+<details class="card" id="pfStat" style="max-width:760px;margin-top:12px"></details>
+</div>
+<div class="pf-p" id="pfP-exam" hidden><div class="card q" id="pxBox" style="max-width:760px"></div><div id="pxH" style="max-width:760px;margin-top:12px"></div></div>
+<div class="pf-p" id="pfP-calc" hidden>
+<p>Exercices tirés au hasard, comme dans la partie carte et marée de l’épreuve hauturière. Angles en degrés, Est positif ; virgule ou point acceptés.</p>
+<div class="row"><label for="pcT" class="vh">Type d’exercice</label><select id="pcT" style="max-width:360px"></select><button class="p" id="pcNew">Nouvel exercice</button></div>
+<div class="card" style="max-width:760px;margin-top:12px"><div id="pcQ"></div><div class="calc" id="pcF"></div><div class="row" style="margin-top:10px"><button class="p" id="pcOk">Vérifier</button></div><div id="pcE"></div></div>
+<p class="small mut" id="pcS"></p>
+</div>
+<div class="pf-p" id="pfP-res" hidden>
+<p class="note"><b>Avec vos livres :</b> lisez une fiche, approfondissez le chapitre correspondant de votre code côtier ou hauturier, puis faites une série sur le thème. Les fiches sont des synthèses ; en cas d’écart, le texte officiel en vigueur prime.</p>
+<div class="grid" id="pfR"></div>
+</div>
+</div>
+</section>
+
 <!-- PHOTO -->
-<section class="band" id="photo">
+<section class="band alt" id="photo">
 <div class="in">
 <h2>Analyse photo</h2>
 <p>Photographie une partie du bateau (pied de mât, winch, plage avant, cockpit…) : l'app nomme les éléments, explique leur rôle et ce que tu dois vérifier. À confirmer avec le chef de bord.</p>
@@ -493,7 +533,7 @@ input.vh:focus-visible+img,.vh:focus-visible{outline:none}label.btn:has(+.vh:foc
 </section>
 
 <!-- ASSISTANT -->
-<section class="band alt" id="assistant">
+<section class="band" id="assistant">
 <div class="in">
 <h2>Demande au chef de bord</h2>
 <p>Pose ta question sur la voile, les manœuvres ou la sécurité. Les réponses sont générées par une IA : en cas de doute, c'est le vrai chef de bord qui décide.</p>
@@ -507,7 +547,7 @@ input.vh:focus-visible+img,.vh:focus-visible{outline:none}label.btn:has(+.vh:foc
 </section>
 
 <!-- FICHE -->
-<section class="band" id="fiche">
+<section class="band alt" id="fiche">
 <div class="in">
 <h2>Fiche à bord</h2>
 <p>L'essentiel en un coup d'œil, disponible hors ligne.</p>
@@ -552,7 +592,7 @@ input.vh:focus-visible+img,.vh:focus-visible{outline:none}label.btn:has(+.vh:foc
 </section>
 
 <!-- LIVRET -->
-<section class="band alt" id="livret">
+<section class="band" id="livret">
 <div class="in">
 <h2>Mon livret d'équipier</h2>
 <div class="two">
@@ -560,7 +600,7 @@ input.vh:focus-visible+img,.vh:focus-visible{outline:none}label.btn:has(+.vh:foc
 <div class="small mut">Niveau</div><div class="big" id="lvN"></div>
 <div class="xp"><span id="lvBar"></span></div>
 <p class="small" id="lvT"></p>
-<p class="small mut">Points : 10 par module consulté, 5 par bonne réponse au quiz, 10 par défi du jour réussi, 10 par bon choix en situation, 15 à 30 par mini-jeu réussi, 5 par analyse photo, 2 par question au chef de bord.</p>
+<p class="small mut">Points : 10 par module consulté, 5 par bonne réponse au quiz, 10 par défi du jour réussi, 10 par bon choix en situation, 15 à 30 par mini-jeu réussi, 5 par analyse photo, 2 par question au chef de bord, 3 par bonne réponse d'entraînement au permis, 5 par calcul hauturier juste, 20 par examen blanc réussi.</p>
 <div class="row"><button id="lvReset">Remettre ma progression à zéro</button></div>
 </div>
 <div><h3>Badges</h3><div class="badges" id="bdg"></div></div>
@@ -569,9 +609,9 @@ input.vh:focus-visible+img,.vh:focus-visible{outline:none}label.btn:has(+.vh:foc
 </section>
 
 <div id="toast" role="status" aria-live="polite" hidden></div>
-<footer class="band top"><div class="in"><p>Choque&amp;Borde · version 0.4 · prototype. Contenu pédagogique, ne remplace pas une formation encadrée, les consignes du chef de bord ni le règlement (RIPAM, Division 240).</p>
+<footer class="band top"><div class="in"><p>Choque&amp;Borde · version 0.5 · prototype. Contenu pédagogique, ne remplace pas une formation encadrée, les consignes du chef de bord ni le règlement (RIPAM, Division 240).</p>
 <p id="offl" class="small"></p>
-<details><summary>Historique des versions</summary><p class="small">v0.4 (14/12/2026) : analyse photo des éléments du bateau, assistant « chef de bord » (IA, en ligne), défi du jour avec série de jours, 2 nouveaux badges.<br>v0.3 (13/12/2026) : nouveau nom Choque&amp;Borde, module Sécurité et homme à la mer, quiz adaptatif (révision espacée), niveaux et badges, 4 mini-jeux, 10 mises en situation, fiche à bord.<br>v0.2 (13/12/2026) : public équipier, bascule monocoque / catamaran, rôle de l'équipier, comparatif mono/cata, modules Mouillage et Port, quiz à 24 questions, app installable hors ligne.<br>v0.1 (11/12/2026) : allures, vocabulaire, réglages et penons, vent apparent, cap, manœuvres, voilure, 7 nœuds, quiz 12 questions.</p></details>
+<details><summary>Historique des versions</summary><p class="small">v0.5 (15/12/2026) : module Permis côtier et hauturier (11 fiches, 151 questions corrigées, examen blanc de 40 questions, 8 types de calculs hauturiers, ressources officielles), 2 nouveaux badges.<br>v0.4 (14/12/2026) : analyse photo des éléments du bateau, assistant « chef de bord » (IA, en ligne), défi du jour avec série de jours, 2 nouveaux badges.<br>v0.3 (13/12/2026) : nouveau nom Choque&amp;Borde, module Sécurité et homme à la mer, quiz adaptatif (révision espacée), niveaux et badges, 4 mini-jeux, 10 mises en situation, fiche à bord.<br>v0.2 (13/12/2026) : public équipier, bascule monocoque / catamaran, rôle de l'équipier, comparatif mono/cata, modules Mouillage et Port, quiz à 24 questions, app installable hors ligne.<br>v0.1 (11/12/2026) : allures, vocabulaire, réglages et penons, vent apparent, cap, manœuvres, voilure, 7 nœuds, quiz 12 questions.</p></details>
 </div></footer>
 
 <script>
@@ -897,6 +937,8 @@ const BADGES=[
  ["sage","Bon réflexe","7 bons choix ou plus dans les situations"],
  ["assidu","Assidu","Relever le défi du jour 7 jours de suite"],
  ["curieux","Curieux","Poser 5 questions au chef de bord"],
+ ["cotier","Côtier blanc","Réussir un examen blanc côtier (5 erreurs au plus)"],
+ ["navigateur","Navigateur","10 calculs hauturiers justes du premier coup"],
  ["confirme","Équipier confirmé","Atteindre le dernier niveau"]];
 let toastT;
 function toast(t){const el=$("toast");el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,3500)}
@@ -913,6 +955,7 @@ function checkB(){const s=prog.st;
  if(Object.values(done).filter(Boolean).length>=7)award("noeuds");
  if((s.scGood||0)>=7)award("sage");
  if((store.get("defi",{}).best||0)>=7)award("assidu");if((s.questions||0)>=5)award("curieux");
+ const pm=store.get("permis",{});if((pm.ex||[]).some(e=>e.n-e.ok<=5))award("cotier");if(((pm.ca||{}).ok||0)>=10)award("navigateur");
  if(lvOf(xpTot())===LV.length-1)award("confirme");livret()}
 function livret(){const x=xpTot(),i=lvOf(x),nx=LV[i+1];
  $("lvN").textContent=LV[i][1];$("lvlPill").textContent=`${LV[i][1]} · ${x} pts`;
@@ -1135,7 +1178,10 @@ const links=[...$('nav').querySelectorAll('a')];
 const mark=()=>links.forEach(a=>a.classList.toggle('done',!!seenAll[a.hash.slice(1)]));mark();livret();
 const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting&&!seenAll[e.target.id]){seenAll[e.target.id]=1;store.set('vus',seenAll);mark();if(MODS.includes(e.target.id))gain(0)}})},{threshold:.35});
 document.querySelectorAll('section[id]').forEach(s=>io.observe(s));
+window.CB={gain,check:checkB};
 }
 </script>
+<script src="permis-data.js"></script>
+<script src="permis.js"></script>
 </body>
 </html>
