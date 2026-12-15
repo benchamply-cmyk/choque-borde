@@ -2,7 +2,9 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Choque&amp;Borde</title>
 <meta name="claude:search" content="Choque&amp;Borde, application pédagogique pour équipier de voilier en formation, monocoque ou catamaran. On fait tourner le bateau face au vent pour voir les allures, on règle les voiles aux penons, on suit pas à pas manœuvres, mouillage et amarrage au port, on calcule la longueur de chaîne et le cap, puis on joue à des mini-jeux, des mises en situation et un quiz qui s'adapte, avec niveaux et badges. Module sécurité et homme à la mer, fiche à bord, défi du jour, analyse photo des éléments du bateau et assistant chef de bord. Style marin, bleu océan, rouge bâbord et vert tribord. Aussi appelé cours de voile, formation équipier, manuel du matelot.">
 <meta name="theme-color" content="#0b5f8f">
@@ -25,11 +27,11 @@ h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margi
 h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(28px,4vw,40px)}h3{font-size:22px}
 p{margin:0 0 .8em;max-width:68ch}
 a{color:inherit}
-.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px,calc(env(safe-area-inset-left) + 12px)) max(5vw,16px,calc(env(safe-area-inset-right) + 12px))}
 .in{max-width:1240px;margin:0 auto}
 .top{background:var(--sea);color:#fff}
 .top p{color:#dcecf6}
-nav.scroll{position:sticky;top:0;z-index:5;display:flex;gap:4px;overflow-x:auto;background:var(--sea);padding:8px max(5vw,16px);border-bottom:1px solid rgba(255,255,255,.15)}
+nav.scroll{position:sticky;top:0;z-index:5;display:flex;gap:4px;overflow-x:auto;background:var(--sea);padding:calc(8px + env(safe-area-inset-top)) max(5vw,16px,calc(env(safe-area-inset-right) + 12px)) 8px max(5vw,16px,calc(env(safe-area-inset-left) + 12px));border-bottom:1px solid rgba(255,255,255,.15)}
 nav.scroll a{flex:none;color:#fff;text-decoration:none;padding:10px 12px;border-radius:8px;font-weight:600;font-size:15px}
 nav.scroll a:hover,nav.scroll a:focus-visible{background:rgba(255,255,255,.16);outline:none}
 nav.scroll a.done::after{content:" ✓";color:#9ff0c4}
@@ -56,6 +58,10 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .alt .card{background:var(--bg)}
 .card h3{margin-bottom:.3em}
 .mut{color:var(--mut)}
+/* iPhone : zones tactiles d'au moins 44 px (v0.8) */
+button.small{min-height:44px}summary{padding:12px 0;cursor:pointer}
+label.row:has(>input[type=checkbox]){min-height:44px}
+#lvlPill{position:relative}#lvlPill::after{content:"";position:absolute;inset:-10px -4px}
 .small{font-size:14px}
 .tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
 .tabs button[aria-selected=true]{background:var(--sea);color:#fff;border-color:transparent}
@@ -67,6 +73,7 @@ ol.steps li.on::before{background:var(--sea);color:#fff}
 ol.steps li.ok{opacity:.85}
 .cmd{display:inline-block;background:var(--acc);color:#fff;border-radius:10px 10px 10px 2px;padding:2px 10px;font-weight:600;margin-bottom:4px}
 .bar{height:22px;border-radius:6px;background:var(--sea);margin:4px 0}
+.ia-g{display:grid;gap:10px;margin:10px 0}.ia-l{display:flex;justify-content:space-between;gap:8px;font-size:15px}.ia-m{height:12px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:4px}.ia-m i{display:block;height:100%;background:var(--tri);border-radius:6px}.ia-m i.w{background:#e09200}.ia-m i.x{background:var(--bab)}
 .bars div{display:grid;grid-template-columns:110px minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:14px}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%}
@@ -81,7 +88,7 @@ th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-a
 .q button.wrong{background:var(--bab);color:#fff}
 footer{font-size:14px}
 .seg{display:flex;gap:2px;margin-inline-start:auto;flex:none;background:rgba(255,255,255,.14);border-radius:10px;padding:2px}
-.seg button{background:transparent;color:#fff;border:0;min-height:40px;padding:6px 12px;font-size:15px}
+.seg button{background:transparent;color:#fff;border:0;min-height:44px;padding:6px 12px;font-size:15px}
 .seg button[aria-pressed=true]{background:#fff;color:#0b5f8f}
 [data-boat=cata] .om,[data-boat=mono] .oc,:root:not([data-boat]) .oc{display:none}
 .note{border-inline-start:4px solid var(--sea);padding:6px 12px;background:var(--card);border-radius:0 8px 8px 0;margin:10px 0}
@@ -89,18 +96,18 @@ footer{font-size:14px}
 .note b{color:var(--sea)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .note b{color:#7cc4ee}}
 :root[data-theme=dark] .note b{color:#7cc4ee}
-.mk circle{fill:var(--acc);stroke:#fff;stroke-width:2;cursor:pointer}.mk text{fill:#fff;font-weight:700;pointer-events:none}.mk:focus-visible circle{stroke:var(--ink);stroke-width:4}.mk{outline:none}
+.mk circle.hit{fill:transparent;stroke:none}.mk circle{fill:var(--acc);stroke:#fff;stroke-width:2;cursor:pointer}.mk text{fill:#fff;font-weight:700;pointer-events:none}.mk:focus-visible circle{stroke:var(--ink);stroke-width:4}.mk{outline:none}
 .xp{height:14px;border-radius:7px;background:var(--line);overflow:hidden;margin:8px 0}.xp span{display:block;height:100%;background:var(--tri);width:0}
 .badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:10px}
 .bd{border:1px dashed var(--line);border-radius:10px;padding:10px;opacity:.5;display:grid;gap:2px}.bd.on{opacity:1;border:1px solid var(--tri);background:var(--card)}.alt .bd.on{background:var(--bg)}.bd b{font-family:"Barlow Condensed",sans-serif;font-size:19px}
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-weight:600;z-index:20;max-width:90vw;text-align:center}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-weight:600;z-index:20;max-width:90vw;text-align:center}
 .fiche th{width:8.5em}.fiche td,.fiche th{padding:5px 6px}
 .btn{display:inline-flex;align-items:center;font:600 16px Barlow,sans-serif;min-height:44px;padding:8px 16px;border-radius:10px;cursor:pointer}.btn.p{background:var(--sea);color:#fff}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 input.vh:focus-visible+img,.vh:focus-visible{outline:none}label.btn:has(+.vh:focus-visible){outline:3px solid var(--acc);outline-offset:2px}
 #chL{display:flex;flex-direction:column;gap:8px;max-height:420px;overflow-y:auto;padding:4px}
 .msg{max-width:85%;padding:8px 12px;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere}.msg.me{align-self:flex-end;background:var(--sea);color:#fff;border-bottom-right-radius:2px}.msg.cb{align-self:flex-start;background:var(--sea2);border-bottom-left-radius:2px}
-.alt .msg.cb{background:var(--card)}#chSug button{font-size:14px;min-height:40px}
+.alt .msg.cb{background:var(--card)}#chSug button{font-size:14px;min-height:44px}
 .calc{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:8px}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600}.stack td:empty{display:none}}
 .pf-ths{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:8px;margin-bottom:14px}
@@ -110,11 +117,12 @@ input.vh:focus-visible+img,.vh:focus-visible{outline:none}label.btn:has(+.vh:foc
 .pf-mk{display:flex;flex-wrap:wrap;gap:12px;margin:8px 0;align-items:end}.pf-mk svg{width:88px}
 .pf-i:empty{display:none}.pf-i svg{width:130px;margin:4px 0 10px}
 #pxO button[aria-pressed=true]{background:var(--sea);color:#fff}
-.pf-lk{min-height:40px;font-size:14px;margin:4px 4px 0 0}
+.pf-lk{min-height:44px;font-size:14px;margin:4px 4px 0 0}
 .pf-r{padding-inline-start:1.1em;margin:0}.pf-r li{margin-bottom:10px}
 #pcF input[aria-invalid=true]{border-color:var(--bab)}
 .rg-wrap{position:relative;border-radius:12px;overflow:hidden;background:#2f86b8}
 #rgC{display:block;width:100%;touch-action:none;outline:none}
+.rg-vl{display:block;font-weight:600;margin:10px 0 4px}.rg-v{display:flex;gap:6px}.rg-v button{flex:1;min-height:44px}.rg-v button[aria-pressed=true]{background:var(--sea);color:#fff;border-color:var(--sea)}
 .rg-hud{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,130px),1fr));gap:6px;margin-top:8px}
 .rg-c{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:4px 8px;display:grid}.rg-c span{font-size:12px;color:var(--mut)}.rg-c b{font-family:"Barlow Condensed",sans-serif;font-size:20px;line-height:1.1}
 .rg-c.warn{border-color:var(--bab)}.rg-c.warn b{color:var(--acc)}
@@ -140,7 +148,7 @@ input.vh:focus-visible+img,.vh:focus-visible{outline:none}label.btn:has(+.vh:foc
 #cuNv{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:10px 0;min-height:60px}#cuNv figure{margin:0;display:grid;justify-items:center;gap:2px}#cuNv figcaption{font-weight:700}.cu-sp{width:20px}
 #cuPq svg{margin:0 auto}#esT:empty{display:none}
 html.bd-on,html.bd-on body{overflow:hidden}
-#bd{position:fixed;inset:0;z-index:40;overflow-y:auto;padding:10px max(4vw,12px) 28px;background:var(--bd-bg);color:var(--bd-ink);font:600 20px/1.35 Barlow,system-ui,sans-serif}
+#bd{position:fixed;inset:0;z-index:40;overflow-y:auto;padding:calc(10px + env(safe-area-inset-top)) max(4vw,12px,env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) max(4vw,12px,env(safe-area-inset-left));background:var(--bd-bg);color:var(--bd-ink);font:600 20px/1.35 Barlow,system-ui,sans-serif}
 #bd[data-th=jour]{--bd-bg:#fff;--bd-ink:#000;--bd-acc:#c4001a}#bd[data-th=nuit]{--bd-bg:#000;--bd-ink:#ff3b30;--bd-acc:#ff3b30;color-scheme:dark}
 #bd button{background:var(--bd-bg);color:var(--bd-ink);border:3px solid var(--bd-ink);font:700 20px Barlow,sans-serif;min-height:56px;border-radius:12px;padding:6px 14px}
 #bd button[aria-selected=true],#bd button[aria-pressed=true]{background:var(--bd-ink);color:var(--bd-bg)}
@@ -568,7 +576,7 @@ html.bd-on,html.bd-on body{overflow:hidden}
 <div class="rg-wrap"><canvas id="rgC" tabindex="0" aria-label="Plan d’eau du simulateur : bateau rouge, bouées orange, vent indiqué en haut à gauche"></canvas></div>
 <div class="rg-ctl" id="rgCtl" hidden>
 <button id="rgL" class="big2" aria-label="Bâbord (tourner à gauche)">◀</button><button id="rgT" class="p">Virer / empanner</button><button id="rgRt" class="big2" aria-label="Tribord (tourner à droite)">▶</button>
-<button id="rgSail">Envoyer le spi</button><button id="rgReg">Régulateur : cap</button><button id="rgP">Pause</button>
+<button id="rgSail">Envoyer le spi</button><button id="rgReg">Régulateur : cap</button><button id="rgP">Pause</button><button id="rgVc" aria-label="Changer la vitesse du temps">Temps ×10</button>
 </div>
 <p id="rgS" class="small" role="status" style="margin-top:8px"></p>
 <div class="rg-hud" id="rgH"></div>
@@ -579,6 +587,9 @@ html.bd-on,html.bd-on body{overflow:hidden}
 <div class="row"><button id="rgDay">Course du jour</button><button id="rgNew">Course libre</button></div>
 <label for="rgNom">Ton nom de skipper</label><input type="text" id="rgNom" maxlength="24" placeholder="Pour les défis entre amis">
 <label for="rgG">Fantôme</label><select id="rgG"></select>
+<span class="rg-vl" id="rgVl">Vitesse du temps</span>
+<div class="rg-v" id="rgV" role="group" aria-labelledby="rgVl"><button data-v="1" aria-pressed="false">×1</button><button data-v="5" aria-pressed="false">×5</button><button data-v="10" aria-pressed="true">×10</button><button data-v="20" aria-pressed="false">×20</button></div>
+<p class="small mut" style="margin-top:4px">×1 = temps réel (environ 9 min la course), ×10 ≈ 1 min. Le chrono compte le temps de course : les temps et les défis restent comparables quelle que soit la vitesse.</p>
 <label class="row" style="font-weight:500"><input type="checkbox" id="rgAid" checked style="width:22px;height:22px"> Aides : flèches de vent et laylines</label>
 <p class="small mut" id="rgB"></p>
 <div class="row"><button class="p" id="rgGo">Lancer la régate</button></div>
@@ -715,6 +726,11 @@ html.bd-on,html.bd-on body{overflow:hidden}
 <form id="chF" class="row" autocomplete="off"><input type="text" id="chI" maxlength="500" placeholder="Ex. : pourquoi choque-t-on le hale-bas avant un ris ?" aria-label="Ta question" style="flex:1 1 240px"><button class="p" id="chB">Envoyer</button></form>
 <div class="row" style="margin-top:10px"><button id="chClr">Nouvelle conversation</button><span class="small mut" id="chS" role="status"></span></div>
 </div>
+<div class="card" id="ia" style="max-width:820px;margin-top:14px">
+<div class="row" style="justify-content:space-between"><h3 style="margin:0">Conso IA</h3><button id="iaR">Actualiser</button></div>
+<div id="iaB" aria-live="polite"><p class="small mut">Touche « Actualiser » pour voir où en est le budget.</p></div>
+<p class="small mut">Dépense estimée d'après l'usage réel renvoyé par l'IA. Plafonds : budget commun de l'app par jour et par mois, et quotas par personne et par jour.</p>
+</div>
 </div>
 </section>
 
@@ -783,7 +799,7 @@ html.bd-on,html.bd-on body{overflow:hidden}
 <div id="toast" role="status" aria-live="polite" hidden></div>
 <footer class="band top"><div class="in"><p>Choque&amp;Borde · version 0.7 · prototype. Contenu pédagogique, ne remplace pas une formation encadrée, les consignes du chef de bord ni le règlement (RIPAM, Division 240).</p>
 <p id="offl" class="small"></p>
-<details><summary>Historique des versions</summary><p class="small">v0.7 (15/12/2026) : jeu « Où est le vent ? », escape game « Nuit de brume », culture marine (dico des marins, légendes et records, pavillons du code international avec ton prénom en pavillons), mode à bord (chrono de départ, compas, check-lists vocales), 6 badges.</p><p class="small">v0.6 (15/12/2026) : simulateur de régate (vent qui tourne, risées, polaires, foc et spi, fantôme, course du jour, défis entre amis par lien), module « Apprendre avec Virtual Regatta » (8 fiches, polaire interactive, 5 types d’exercices, 22 questions), 3 nouveaux badges.<br>v0.5 (15/12/2026) : module Permis côtier et hauturier (11 fiches, 151 questions corrigées, examen blanc de 40 questions, 8 types de calculs hauturiers, ressources officielles), 2 nouveaux badges.<br>v0.4 (14/12/2026) : analyse photo des éléments du bateau, assistant « chef de bord » (IA, en ligne), défi du jour avec série de jours, 2 nouveaux badges.<br>v0.3 (13/12/2026) : nouveau nom Choque&amp;Borde, module Sécurité et homme à la mer, quiz adaptatif (révision espacée), niveaux et badges, 4 mini-jeux, 10 mises en situation, fiche à bord.<br>v0.2 (13/12/2026) : public équipier, bascule monocoque / catamaran, rôle de l'équipier, comparatif mono/cata, modules Mouillage et Port, quiz à 24 questions, app installable hors ligne.<br>v0.1 (11/12/2026) : allures, vocabulaire, réglages et penons, vent apparent, cap, manœuvres, voilure, 7 nœuds, quiz 12 questions.</p></details>
+<details><summary>Historique des versions</summary><p class="small">v0.8 (15/12/2026) : vitesse du temps réglable dans le simulateur de régate (×1 à ×20, ×10 par défaut, temps et défis toujours comparables), suivi de la conso IA (budget du jour et du mois, mes quotas), retouches iPhone (zones tactiles de 44 px, encoches et barre d’accueil).<br>v0.7 (15/12/2026) : jeu « Où est le vent ? », escape game « Nuit de brume », culture marine (dico des marins, légendes et records, pavillons du code international avec ton prénom en pavillons), mode à bord (chrono de départ, compas, check-lists vocales), 6 badges.</p><p class="small">v0.6 (15/12/2026) : simulateur de régate (vent qui tourne, risées, polaires, foc et spi, fantôme, course du jour, défis entre amis par lien), module « Apprendre avec Virtual Regatta » (8 fiches, polaire interactive, 5 types d’exercices, 22 questions), 3 nouveaux badges.<br>v0.5 (15/12/2026) : module Permis côtier et hauturier (11 fiches, 151 questions corrigées, examen blanc de 40 questions, 8 types de calculs hauturiers, ressources officielles), 2 nouveaux badges.<br>v0.4 (14/12/2026) : analyse photo des éléments du bateau, assistant « chef de bord » (IA, en ligne), défi du jour avec série de jours, 2 nouveaux badges.<br>v0.3 (13/12/2026) : nouveau nom Choque&amp;Borde, module Sécurité et homme à la mer, quiz adaptatif (révision espacée), niveaux et badges, 4 mini-jeux, 10 mises en situation, fiche à bord.<br>v0.2 (13/12/2026) : public équipier, bascule monocoque / catamaran, rôle de l'équipier, comparatif mono/cata, modules Mouillage et Port, quiz à 24 questions, app installable hors ligne.<br>v0.1 (11/12/2026) : allures, vocabulaire, réglages et penons, vent apparent, cap, manœuvres, voilure, 7 nœuds, quiz 12 questions.</p></details>
 </div></footer>
 
 <script>
@@ -1183,7 +1199,7 @@ const short=t=>t.split(/[.:;]/)[0];
 let game="piece",G={};
 const GAMES={
  piece(){G={order:shuffle(PARTS.map((p,i)=>i)),k:0,ok:0};const base=$("profil").innerHTML.replace(/<g font-size[\s\S]*?<\/g>/,"");
-  $("gBox").innerHTML=`<h3 id="gQ"></h3><svg id="gSv" viewBox="0 0 420 310" role="img" aria-label="Voilier de profil avec des repères numérotés">${base}${PARTS.map((p,i)=>`<g class="mk" data-i="${i}" tabindex="0" role="button" aria-label="Repère ${i+1}"><circle cx="${p[1]}" cy="${p[2]}" r="12"/><text x="${p[1]}" y="${p[2]+5}" text-anchor="middle" font-size="13">${i+1}</text></g>`).join("")}</svg><p id="gR" style="font-weight:600"></p><div class="row"><button id="gAgain">Nouvelle partie</button></div>`;
+  $("gBox").innerHTML=`<h3 id="gQ"></h3><svg id="gSv" viewBox="0 0 420 310" role="img" aria-label="Voilier de profil avec des repères numérotés">${base}${PARTS.map((p,i)=>`<g class="mk" data-i="${i}" tabindex="0" role="button" aria-label="Repère ${i+1}"><circle class="hit" cx="${p[1]}" cy="${p[2]}" r="17"/><circle cx="${p[1]}" cy="${p[2]}" r="12"/><text x="${p[1]}" y="${p[2]+5}" text-anchor="middle" font-size="13">${i+1}</text></g>`).join("")}</svg><p id="gR" style="font-weight:600"></p><div class="row"><button id="gAgain">Nouvelle partie</button></div>`;
   const ask=()=>{$("gQ").textContent=G.k<PARTS.length?`Repère ${G.k+1} / ${PARTS.length} : où est ${PARTS[G.order[G.k]][3]} ?`:`Score : ${G.ok} / ${PARTS.length}`};
   const pick=i=>{if(G.k>=PARTS.length)return;const t=G.order[G.k],good=+i===t;if(good)G.ok++;$("gR").textContent=good?`Exact : ${PARTS[t][0]}.`:`Non, c'était le repère ${t+1} (${PARTS[t][0]}).`;$("gR").style.color=good?"var(--tri)":"var(--bab)";G.k++;ask();
    if(G.k===PARTS.length){gain(G.ok*2,"Nomme la pièce");if(G.ok>=9)award("pieces")}};
@@ -1327,7 +1343,7 @@ function phShow(d){$("phR").innerHTML=`<div class="card"><p style="font-weight:6
  ${d.question?`<p class="small"><b>Pour vérifier :</b> ${esc(d.question)}</p>`:""}
  <p class="small mut">Analyse automatique : peut se tromper, à confirmer avec le chef de bord.</p></div>`}
 async function phSend(img){$("phS").textContent="Analyse en cours… (10 à 30 secondes)";$("phR").innerHTML="";
- try{const d=await api("/api/analyse",{image:img,bateau:BT});store.set("phPend",null);phShow(d);$("phS").textContent="Analyse terminée."+(d.restant!=null?(d.restant?` Encore ${d.restant} analyse${d.restant>1?"s":""} aujourd'hui.`:" C'était ta dernière analyse du jour."):"");gain(5,"Analyse photo")}
+ try{const d=await api("/api/analyse",{image:img,bateau:BT});store.set("phPend",null);phShow(d);$("phS").textContent="Analyse terminée."+(d.restant!=null?(d.restant?` Encore ${d.restant} analyse${d.restant>1?"s":""} aujourd'hui.`:" C'était ta dernière analyse du jour."):"");gain(5,"Analyse photo");if($("iaB").querySelector(".ia-g"))iaLoad()}
  catch(e){$("phS").textContent=e.message;if(!navigator.onLine){store.set("phPend",img);$("phS").textContent="Hors ligne : la photo partira automatiquement au retour de la connexion."}}}
 $("phF").onchange=async e=>{const f=e.target.files[0];if(!f)return;$("phS").textContent="Préparation de la photo…";
  try{const img=await shrink(f);$("phI").src=img;$("phI").hidden=false;await phSend(img)}catch{$("phS").textContent="Impossible de lire cette image."}e.target.value=""};
@@ -1341,9 +1357,21 @@ function chDraw(){$("chL").innerHTML=chat.length?chat.map(m=>`<div class="msg ${
  $("chB").disabled=chBusy;$("chL").scrollTop=$("chL").scrollHeight}
 async function chAsk(q){q=q.trim();if(!q||chBusy)return;chat.push({role:"user",content:q});chBusy=true;$("chS").textContent="Le chef de bord réfléchit…";chDraw();
  try{const d=await api("/api/assistant",{messages:chat.slice(-12),bateau:BT});chat.push({role:"assistant",content:d.reponse});$("chS").textContent=d.restant!=null?(d.restant?`Encore ${d.restant} question${d.restant>1?"s":""} aujourd'hui.`:"C'était ta dernière question du jour."):"";
-  prog.st.questions=(prog.st.questions||0)+1;save();if(prog.st.questions<=20)gain(2);checkB()}
+  prog.st.questions=(prog.st.questions||0)+1;save();if($("iaB").querySelector(".ia-g"))iaLoad();if(prog.st.questions<=20)gain(2);checkB()}
  catch(e){chat.pop();$("chS").textContent=e.message;$("chI").value=q}
  chBusy=false;while(chat.length>20)chat.splice(0,2);store.set("chat",chat);chDraw()}
+/* ---------- Suivi de la conso IA (lecture seule) ---------- */
+async function iaLoad(){const B=$("iaB");B.innerHTML='<p class="small mut">Lecture des compteurs…</p>';
+ let r,d;try{r=await fetch("/api/conso",{cache:"no-store"})}catch{B.innerHTML=`<p class="small">${navigator.onLine?"Le service ne répond pas. Réessayez.":"Hors ligne : le suivi revient avec la connexion."}</p>`;return}
+ if(r.status===404||r.status===405){B.innerHTML='<p class="small">Suivi disponible uniquement sur la version en ligne (choque-borde.netlify.app).</p>';return}
+ try{d=await r.json()}catch{B.innerHTML='<p class="small">Réponse illisible du service.</p>';return}
+ if(!r.ok){B.innerHTML=`<p class="small">${esc(d.error||"Erreur "+r.status)}</p>`;return}
+ const usd=x=>(+x).toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2})+" $";
+ const L=(t,u,m,f)=>{const p=m>0?Math.min(100,u/m*100):0;return `<div><div class="ia-l"><span>${t}</span><b>${f(u)} / ${f(m)}</b></div><div class="ia-m" role="img" aria-label="${t} : ${Math.round(p)} %"><i class="${p>=100?"x":p>=75?"w":""}" style="width:${p}%"></i></div></div>`};
+ const n=x=>String(x);
+ B.innerHTML=`<div class="ia-g">${L("Budget du jour (toute l'app)",d.jour.usd,d.jour.plafond,usd)}${L("Budget du mois (toute l'app)",d.mois.usd,d.mois.plafond,usd)}${L("Mes questions aujourd'hui",d.moi.questions.utilisees,d.moi.questions.max,n)}${L("Mes analyses photo aujourd'hui",d.moi.photos.utilisees,d.moi.photos.max,n)}</div>
+ <p class="small mut">${d.mois.appels} appel${d.mois.appels>1?"s":""} ce mois-ci · modèle ${esc(String(d.modele||"").replace(/^claude-/,"").replace(/-(\d+)-(\d+)$/," $1.$2").replace(/^./,c=>c.toUpperCase()))} · ${new Date().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})}</p>`}
+$("iaR").onclick=iaLoad;
 $("chF").onsubmit=e=>{e.preventDefault();const q=$("chI").value;$("chI").value="";chAsk(q)};
 $("chSug").onclick=e=>{const s=e.target.dataset.s;if(s)chAsk(s)};
 $("chClr").onclick=()=>{chat.length=0;store.set("chat",chat);$("chS").textContent="";chDraw()};
