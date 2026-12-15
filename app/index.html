@@ -113,13 +113,26 @@ input.vh:focus-visible+img,.vh:focus-visible{outline:none}label.btn:has(+.vh:foc
 .pf-lk{min-height:40px;font-size:14px;margin:4px 4px 0 0}
 .pf-r{padding-inline-start:1.1em;margin:0}.pf-r li{margin-bottom:10px}
 #pcF input[aria-invalid=true]{border-color:var(--bab)}
+.rg-wrap{position:relative;border-radius:12px;overflow:hidden;background:#2f86b8}
+#rgC{display:block;width:100%;touch-action:none;outline:none}
+.rg-hud{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,130px),1fr));gap:6px;margin-top:8px}
+.rg-c{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:4px 8px;display:grid}.rg-c span{font-size:12px;color:var(--mut)}.rg-c b{font-family:"Barlow Condensed",sans-serif;font-size:20px;line-height:1.1}
+.rg-c.warn{border-color:var(--bab)}.rg-c.warn b{color:var(--acc)}
+.rg-ctl[hidden],[hidden]{display:none!important}
+.rg-ctl{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px}.rg-ctl button{min-height:52px;user-select:none;-webkit-user-select:none;touch-action:none}
+.rg-ctl .big2{font-size:22px}
+.rg-t tr.me td{font-weight:700;color:var(--tri)}
+#vrThs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}#vrThs button[aria-pressed=true]{background:var(--sea);color:#fff;border-color:transparent}
+#vrSvg svg{max-width:320px;margin:0 auto}
+.vr-p .q button.opt,#vrExF button.opt{display:block;width:100%;text-align:left;margin:6px 0}
+#vrExF button.right{background:var(--tri);color:#fff}#vrExF button.wrong{background:var(--bab);color:#fff}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 
 <nav class="scroll" id="nav" aria-label="Modules">
-<a href="#allures">Allures</a><a href="#bases">Bases</a><a href="#securite">Sécurité</a><a href="#reglages">Réglages</a><a href="#vent">Vent apparent</a><a href="#cap">Cap</a><a href="#manoeuvres">Manœuvres</a><a href="#voilure">Voilure</a><a href="#mouillage">Mouillage</a><a href="#port">Port</a><a href="#noeuds">Nœuds</a><a href="#jeux">Jeux</a><a href="#scenarios">Situations</a><a href="#quiz">Quiz</a><a href="#permis">Permis</a><a href="#photo">Photo</a><a href="#assistant">Chef de bord</a><a href="#fiche">Fiche</a><a href="#livret">Livret</a>
+<a href="#allures">Allures</a><a href="#bases">Bases</a><a href="#securite">Sécurité</a><a href="#reglages">Réglages</a><a href="#vent">Vent apparent</a><a href="#cap">Cap</a><a href="#manoeuvres">Manœuvres</a><a href="#voilure">Voilure</a><a href="#mouillage">Mouillage</a><a href="#port">Port</a><a href="#noeuds">Nœuds</a><a href="#jeux">Jeux</a><a href="#scenarios">Situations</a><a href="#quiz">Quiz</a><a href="#permis">Permis</a><a href="#regate">Régate</a><a href="#vr">Virtual Regatta</a><a href="#photo">Photo</a><a href="#assistant">Chef de bord</a><a href="#fiche">Fiche</a><a href="#livret">Livret</a>
 <div class="seg" role="group" aria-label="Type de bateau"><button data-t="mono" aria-pressed="true">Monocoque</button><button data-t="cata" aria-pressed="false">Catamaran</button></div>
 </nav>
 
@@ -514,6 +527,79 @@ input.vh:focus-visible+img,.vh:focus-visible{outline:none}label.btn:has(+.vh:foc
 </div>
 </section>
 
+<!-- REGATE -->
+<section class="band alt" id="regate">
+<div class="in">
+<h2>Simulateur de régate</h2>
+<p>Un parcours bananes : remonte au vent jusqu’à la bouée 1, redescends à la bouée 2, puis franchis la ligne. Le vent tourne et les risées (zones plus sombres) apportent de la pression. Temps accéléré ×6.</p>
+<p class="note" id="rgDefi" hidden></p>
+<div class="two">
+<div>
+<div class="rg-wrap"><canvas id="rgC" tabindex="0" aria-label="Plan d’eau du simulateur : bateau rouge, bouées orange, vent indiqué en haut à gauche"></canvas></div>
+<div class="rg-ctl" id="rgCtl" hidden>
+<button id="rgL" class="big2" aria-label="Bâbord (tourner à gauche)">◀</button><button id="rgT" class="p">Virer / empanner</button><button id="rgRt" class="big2" aria-label="Tribord (tourner à droite)">▶</button>
+<button id="rgSail">Envoyer le spi</button><button id="rgReg">Régulateur : cap</button><button id="rgP">Pause</button>
+</div>
+<p id="rgS" class="small" role="status" style="margin-top:8px"></p>
+<div class="rg-hud" id="rgH"></div>
+</div>
+<div>
+<div class="card" id="rgPre">
+<h3 id="rgCo"></h3>
+<div class="row"><button id="rgDay">Course du jour</button><button id="rgNew">Course libre</button></div>
+<label for="rgNom">Ton nom de skipper</label><input type="text" id="rgNom" maxlength="24" placeholder="Pour les défis entre amis">
+<label for="rgG">Fantôme</label><select id="rgG"></select>
+<label class="row" style="font-weight:500"><input type="checkbox" id="rgAid" checked style="width:22px;height:22px"> Aides : flèches de vent et laylines</label>
+<p class="small mut" id="rgB"></p>
+<div class="row"><button class="p" id="rgGo">Lancer la régate</button></div>
+<div id="rgHist"></div>
+</div>
+<div class="card" id="rgEnd" hidden>
+<div id="rgR"></div>
+<div id="rgShare" hidden>
+<h3>Défier des amis</h3>
+<p class="small">Envoie ce lien : ils courent la même course avec ton fantôme, puis te renvoient leur lien. Les temps s’ajoutent au classement de chacun.</p>
+<label for="rgLink" class="vh">Lien du défi</label><input type="text" id="rgLink" readonly>
+<div class="row" style="margin-top:8px"><button class="p" id="rgShareB">Partager le défi</button><span class="small" id="rgCp" role="status"></span></div>
+</div>
+<div class="row" style="margin-top:10px"><button id="rgAgain">Nouvelle régate</button></div>
+</div>
+<details class="card" style="margin-top:12px"><summary><b>Commandes</b></summary><ul class="small"><li>◀ ▶ (ou flèches du clavier) : tourner. Maintenir pour tourner plus.</li><li>Virer / empanner (ou espace) : passe sur l’autre amure au même angle.</li><li>Régulateur : <b>cap</b> garde le cap compas ; <b>angle au vent</b> suit le vent quand il tourne (touche R).</li><li>Spi (touche S) : plus rapide au-delà d’environ 100° du vent ; un changement de voile ralentit quelques secondes.</li><li>Une bouée est validée en passant à moins de 30 m.</li></ul></details>
+<button id="rgStop" hidden style="margin-top:8px">Abandonner la course</button>
+</div>
+</div>
+</div>
+</section>
+
+<!-- VIRTUAL REGATTA -->
+<section class="band" id="vr">
+<div class="in">
+<h2>Apprendre avec Virtual Regatta</h2>
+<p>Le jeu en ligne Virtual Regatta fait courir les grandes courses au large sur la météo réelle. Ce module t’aide à y progresser, et ce que tu y apprends (polaires, VMG, météo, routage, bascules) sert aussi sur un vrai bateau.</p>
+<div class="tabs" role="tablist" id="vrTabs"><button role="tab" data-p="fiches" aria-selected="true">Fiches</button><button role="tab" data-p="pol">Polaire interactive</button><button role="tab" data-p="ex">Exercices</button><button role="tab" data-p="qz">Quiz</button><button role="tab" data-p="liens">Liens</button></div>
+<div class="vr-p" id="vrP-fiches"><div id="vrThs"></div><div class="card pf-f" id="vrF"></div></div>
+<div class="vr-p" id="vrP-pol" hidden><div class="two"><div class="card" id="vrSvg"></div><div class="card">
+<label for="vrTws">Force du vent réel : <span id="vrTwsV"></span></label><input type="range" id="vrTws" min="4" max="24" value="12">
+<label for="vrTwa">Angle au vent réel : <span id="vrTwaV"></span></label><input type="range" id="vrTwa" min="0" max="180" value="45">
+<label for="vrSail">Voile</label><select id="vrSail"><option value="foc">Foc</option><option value="spi">Spi</option></select>
+<div id="vrPR"></div></div></div></div>
+<div class="vr-p" id="vrP-ex" hidden>
+<div class="row"><label for="vrExT" class="vh">Type d’exercice</label><select id="vrExT" style="max-width:360px"></select><button class="p" id="vrExN">Nouvel exercice</button></div>
+<div class="card" style="max-width:760px;margin-top:12px"><div id="vrExQ"></div><div id="vrExF"></div><div id="vrExE"></div></div>
+<p class="small mut" id="vrExS"></p>
+</div>
+<div class="vr-p" id="vrP-qz" hidden><div class="card q" style="max-width:760px">
+<div class="row" style="justify-content:space-between"><span class="small mut" id="vrQC"></span><button id="vrQR">Nouvelle série</button></div>
+<h3 id="vrQ"></h3><div id="vrQO"></div><p id="vrQE" style="margin-top:8px"></p><div class="row"><button class="p" id="vrQN" hidden>Question suivante</button></div></div></div>
+<div class="vr-p" id="vrP-liens" hidden><div class="grid">
+<div class="card"><h3>Le jeu</h3><ul class="pf-r"><li><a href="https://www.virtualregatta.com/" target="_blank" rel="noopener">Site de Virtual Regatta</a></li><li><a href="https://www.virtualregatta.com/en/offshore-game/" target="_blank" rel="noopener">Le jeu au large (Offshore)</a></li><li><a href="https://www.virtualregatta.com/en/calendar/" target="_blank" rel="noopener">Calendrier des courses</a></li></ul></div>
+<div class="card"><h3>Météo pour s’entraîner</h3><ul class="pf-r"><li><a href="https://meteofrance.com/meteo-marine" target="_blank" rel="noopener">Météo-France : météo marine</a></li><li><a href="https://www.windy.com/" target="_blank" rel="noopener">Windy : cartes de vent et modèles</a></li></ul></div>
+<div class="card"><h3>Méthode</h3><p class="small">Une fiche, la polaire interactive, quelques exercices, puis une course dans le jeu ou dans le simulateur de l’app : observe tes angles et ta VMG.</p></div>
+</div>
+<p class="small mut" style="margin-top:12px">Choque&amp;Borde n’est ni affilié ni lié à Virtual Regatta. Le nom est une marque de son éditeur, cité uniquement pour désigner le jeu. L’app ne se connecte pas au jeu.</p></div>
+</div>
+</section>
+
 <!-- PHOTO -->
 <section class="band alt" id="photo">
 <div class="in">
@@ -600,7 +686,7 @@ input.vh:focus-visible+img,.vh:focus-visible{outline:none}label.btn:has(+.vh:foc
 <div class="small mut">Niveau</div><div class="big" id="lvN"></div>
 <div class="xp"><span id="lvBar"></span></div>
 <p class="small" id="lvT"></p>
-<p class="small mut">Points : 10 par module consulté, 5 par bonne réponse au quiz, 10 par défi du jour réussi, 10 par bon choix en situation, 15 à 30 par mini-jeu réussi, 5 par analyse photo, 2 par question au chef de bord, 3 par bonne réponse d'entraînement au permis, 5 par calcul hauturier juste, 20 par examen blanc réussi.</p>
+<p class="small mut">Points : 10 par module consulté, 5 par bonne réponse au quiz, 10 par défi du jour réussi, 10 par bon choix en situation, 15 à 30 par mini-jeu réussi, 5 par analyse photo, 2 par question au chef de bord, 3 par bonne réponse d'entraînement au permis, 5 par calcul hauturier juste, 20 par examen blanc réussi, 10 à 20 par régate terminée (+10 si le Bot du club est battu), 5 par fiche ou exercice Virtual Regatta, 3 par bonne réponse au quiz Virtual Regatta.</p>
 <div class="row"><button id="lvReset">Remettre ma progression à zéro</button></div>
 </div>
 <div><h3>Badges</h3><div class="badges" id="bdg"></div></div>
@@ -609,9 +695,9 @@ input.vh:focus-visible+img,.vh:focus-visible{outline:none}label.btn:has(+.vh:foc
 </section>
 
 <div id="toast" role="status" aria-live="polite" hidden></div>
-<footer class="band top"><div class="in"><p>Choque&amp;Borde · version 0.5 · prototype. Contenu pédagogique, ne remplace pas une formation encadrée, les consignes du chef de bord ni le règlement (RIPAM, Division 240).</p>
+<footer class="band top"><div class="in"><p>Choque&amp;Borde · version 0.6 · prototype. Contenu pédagogique, ne remplace pas une formation encadrée, les consignes du chef de bord ni le règlement (RIPAM, Division 240).</p>
 <p id="offl" class="small"></p>
-<details><summary>Historique des versions</summary><p class="small">v0.5 (15/12/2026) : module Permis côtier et hauturier (11 fiches, 151 questions corrigées, examen blanc de 40 questions, 8 types de calculs hauturiers, ressources officielles), 2 nouveaux badges.<br>v0.4 (14/12/2026) : analyse photo des éléments du bateau, assistant « chef de bord » (IA, en ligne), défi du jour avec série de jours, 2 nouveaux badges.<br>v0.3 (13/12/2026) : nouveau nom Choque&amp;Borde, module Sécurité et homme à la mer, quiz adaptatif (révision espacée), niveaux et badges, 4 mini-jeux, 10 mises en situation, fiche à bord.<br>v0.2 (13/12/2026) : public équipier, bascule monocoque / catamaran, rôle de l'équipier, comparatif mono/cata, modules Mouillage et Port, quiz à 24 questions, app installable hors ligne.<br>v0.1 (11/12/2026) : allures, vocabulaire, réglages et penons, vent apparent, cap, manœuvres, voilure, 7 nœuds, quiz 12 questions.</p></details>
+<details><summary>Historique des versions</summary><p class="small">v0.6 (15/12/2026) : simulateur de régate (vent qui tourne, risées, polaires, foc et spi, fantôme, course du jour, défis entre amis par lien), module « Apprendre avec Virtual Regatta » (8 fiches, polaire interactive, 5 types d’exercices, 22 questions), 3 nouveaux badges.<br>v0.5 (15/12/2026) : module Permis côtier et hauturier (11 fiches, 151 questions corrigées, examen blanc de 40 questions, 8 types de calculs hauturiers, ressources officielles), 2 nouveaux badges.<br>v0.4 (14/12/2026) : analyse photo des éléments du bateau, assistant « chef de bord » (IA, en ligne), défi du jour avec série de jours, 2 nouveaux badges.<br>v0.3 (13/12/2026) : nouveau nom Choque&amp;Borde, module Sécurité et homme à la mer, quiz adaptatif (révision espacée), niveaux et badges, 4 mini-jeux, 10 mises en situation, fiche à bord.<br>v0.2 (13/12/2026) : public équipier, bascule monocoque / catamaran, rôle de l'équipier, comparatif mono/cata, modules Mouillage et Port, quiz à 24 questions, app installable hors ligne.<br>v0.1 (11/12/2026) : allures, vocabulaire, réglages et penons, vent apparent, cap, manœuvres, voilure, 7 nœuds, quiz 12 questions.</p></details>
 </div></footer>
 
 <script>
@@ -939,6 +1025,9 @@ const BADGES=[
  ["curieux","Curieux","Poser 5 questions au chef de bord"],
  ["cotier","Côtier blanc","Réussir un examen blanc côtier (5 erreurs au plus)"],
  ["navigateur","Navigateur","10 calculs hauturiers justes du premier coup"],
+ ["regatier","Régatier","Terminer une régate dans le simulateur"],
+ ["stratege","Stratège","Battre le Bot du club"],
+ ["routeur","Routeur","10 exercices Virtual Regatta justes du premier coup"],
  ["confirme","Équipier confirmé","Atteindre le dernier niveau"]];
 let toastT;
 function toast(t){const el=$("toast");el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,3500)}
@@ -956,6 +1045,7 @@ function checkB(){const s=prog.st;
  if((s.scGood||0)>=7)award("sage");
  if((store.get("defi",{}).best||0)>=7)award("assidu");if((s.questions||0)>=5)award("curieux");
  const pm=store.get("permis",{});if((pm.ex||[]).some(e=>e.n-e.ok<=5))award("cotier");if(((pm.ca||{}).ok||0)>=10)award("navigateur");
+ const rg=store.get("regate",{});if(Object.keys(rg.best||{}).length)award("regatier");if(rg.bot)award("stratege");if((((store.get("vr",{})).ex||{}).ok||0)>=10)award("routeur");
  if(lvOf(xpTot())===LV.length-1)award("confirme");livret()}
 function livret(){const x=xpTot(),i=lvOf(x),nx=LV[i+1];
  $("lvN").textContent=LV[i][1];$("lvlPill").textContent=`${LV[i][1]} · ${x} pts`;
@@ -1183,5 +1273,7 @@ window.CB={gain,check:checkB};
 </script>
 <script src="permis-data.js"></script>
 <script src="permis.js"></script>
+<script src="regate.js"></script>
+<script src="vr.js"></script>
 </body>
 </html>

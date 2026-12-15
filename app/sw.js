@@ -1,6 +1,6 @@
-// Choque&Borde — service worker v0.5
-const V='choque-borde-v0.5';
-const CORE=['./','index.html','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png','permis-data.js','permis.js'];
+// Choque&Borde — service worker v0.6
+const V='choque-borde-v0.6';
+const CORE=['./','index.html','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png','permis-data.js','permis.js','regate.js','vr.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{

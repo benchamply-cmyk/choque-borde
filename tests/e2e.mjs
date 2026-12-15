@@ -124,6 +124,59 @@ try {
     ok(await p.locator('#pfR a[href^="https://"]').count() >= 10, 'permis : ressources affichées');
     await p.close();
   }
+  // Simulateur de régate : course complète (pilote automatique accéléré), défi par lien, fantôme
+  {
+    const p = await b.newPage({ viewport: { width: 390, height: 844 } });
+    p.on('pageerror', e => errs.push(`régate: ${e.message}`));
+    await p.goto(url); await p.waitForTimeout(500);
+    await p.fill('#rgNom', 'Ben'); await p.locator('#rgNom').dispatchEvent('change');
+    await p.click('#rgGo');
+    ok(await p.locator('#rgCtl').isVisible(), 'régate : commandes affichées pendant la course');
+    await p.click('#rgSail'); await p.click('#rgReg'); await p.click('#rgT');
+    await p.locator('#rgL').dispatchEvent('pointerdown'); await p.waitForTimeout(200); await p.locator('#rgL').dispatchEvent('pointerup');
+    await p.evaluate(() => { Regate.debug.auto = true; Regate.debug.fast = 300; });
+    await p.waitForSelector('#rgEnd:not([hidden])', { timeout: 30000 });
+    ok(/Arrivée en \d+ min/.test(await p.textContent('#rgR')), 'régate : arrivée et chrono');
+    ok(!(await p.locator('#rgCtl').isVisible()), 'régate : commandes masquées après l\'arrivée');
+    const link = await p.inputValue('#rgLink');
+    ok(/\?r=\d+&n=Ben&t=\d+&g=[\w-]+#regate$/.test(link), 'régate : lien de défi généré');
+    ok((await p.evaluate(() => JSON.parse(localStorage.getItem('voile-prog')).b)).regatier, 'régate : badge Régatier');
+    ok(await p.evaluate(() => document.documentElement.scrollWidth) <= 390, 'régate : pas de débordement');
+    const q = await b.newContext({ viewport: { width: 390, height: 844 } }); const p2 = await q.newPage();
+    p2.on('pageerror', e => errs.push(`défi: ${e.message}`));
+    await p2.goto(link.replace(/^https?:\/\/[^/]+/, `http://localhost:${port}`).replace('Ben', 'Ami%20%3Cb%3E')); await p2.waitForTimeout(700);
+    ok(/Défi reçu/.test(await p2.textContent('#rgDefi')) && (await p2.innerHTML('#rgDefi')).includes('Ami &lt;b&gt;'), 'défi : bandeau affiché et échappé');
+    ok(!/\?r=/.test(p2.url()), 'défi : adresse nettoyée');
+    ok(await p2.evaluate(() => JSON.parse(localStorage.getItem('voile-regate')).riv[Object.keys(JSON.parse(localStorage.getItem('voile-regate')).riv)[0]].length === 1), 'défi : temps de l\'ami enregistré');
+    await p2.click('#rgGo'); await p2.evaluate(() => { Regate.debug.fast = 50; }); await p2.waitForTimeout(400);
+    await p2.click('#rgP'); ok(/Reprendre/.test(await p2.textContent('#rgP')), 'défi : pause');
+    await p2.click('#rgStop'); ok(await p2.locator('#rgPre').isVisible(), 'défi : abandon, retour au départ');
+    ok((await p2.locator('#rgG option').allTextContents()).some(t => /Ami <b>/.test(t)), 'défi : ami proposé comme fantôme');
+    await q.close();
+    // Module Virtual Regatta
+    const nf = await p.locator('#vrThs button').count();
+    for (let i = 0; i < nf; i++) await p.locator('#vrThs button').nth(i).click();
+    ok(nf >= 8, `VR : ${nf} fiches consultées`);
+    await p.click('#vrTabs [data-p=pol]'); await p.fill('#vrTwa', '150'); await p.selectOption('#vrSail', 'spi');
+    ok(/sous le vent/.test(await p.textContent('#vrPR')), 'VR : polaire interactive au portant');
+    await p.click('#vrTabs [data-p=ex]');
+    const types = await p.evaluate(() => Object.keys(VR.EX));
+    for (let i = 0; i < 12; i++) {
+      await p.selectOption('#vrExT', types[i % types.length]); await p.click('#vrExN');
+      const c = await p.evaluate(() => ({ f: VR.cur.f && VR.cur.f.map(x => String(Math.round(x[1] * 10) / 10).replace('.', ',')), a: VR.cur.a }));
+      if (c.f) { for (let k = 0; k < c.f.length; k++) await p.fill(`#vrExF input[data-k="${k}"]`, c.f[k]); await p.click('#vrExOk'); }
+      else await p.click(`#vrExF button[data-i="${c.a}"]`);
+      ok(/Juste/.test(await p.textContent('#vrExE')), `VR : exercice « ${types[i % types.length]} » juste`);
+    }
+    await p.click('#vrTabs [data-p=qz]');
+    for (let i = 0; i < 10; i++) { await p.click('#vrQO button[data-i="0"]'); await p.click('#vrQN'); }
+    ok(/Score : 10 \/ 10/.test(await p.textContent('#vrQ')), 'VR : quiz 10/10');
+    ok((await p.evaluate(() => JSON.parse(localStorage.getItem('voile-prog')).b)).routeur, 'VR : badge Routeur');
+    await p.click('#vrTabs [data-p=liens]');
+    ok(await p.locator('#vrP-liens a[href^="https://"]').count() >= 5, 'VR : liens affichés');
+    ok(await p.evaluate(() => document.documentElement.scrollWidth) <= 390, 'VR : pas de débordement');
+    await p.close();
+  }
   const ctx = await b.newContext(); const p = await ctx.newPage();
   await p.goto(url); await p.waitForTimeout(1500); await p.reload(); await p.waitForTimeout(800);
   ok(await p.evaluate(() => navigator.serviceWorker.getRegistration().then(r => !!r?.active)), 'service worker actif');
