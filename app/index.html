@@ -1232,7 +1232,7 @@ function phShow(d){$("phR").innerHTML=`<div class="card"><p style="font-weight:6
  ${d.question?`<p class="small"><b>Pour vérifier :</b> ${esc(d.question)}</p>`:""}
  <p class="small mut">Analyse automatique : peut se tromper, à confirmer avec le chef de bord.</p></div>`}
 async function phSend(img){$("phS").textContent="Analyse en cours… (10 à 30 secondes)";$("phR").innerHTML="";
- try{const d=await api("/api/analyse",{image:img,bateau:BT});store.set("phPend",null);phShow(d);$("phS").textContent="Analyse terminée.";gain(5,"Analyse photo")}
+ try{const d=await api("/api/analyse",{image:img,bateau:BT});store.set("phPend",null);phShow(d);$("phS").textContent="Analyse terminée."+(d.restant!=null?(d.restant?` Encore ${d.restant} analyse${d.restant>1?"s":""} aujourd'hui.`:" C'était ta dernière analyse du jour."):"");gain(5,"Analyse photo")}
  catch(e){$("phS").textContent=e.message;if(!navigator.onLine){store.set("phPend",img);$("phS").textContent="Hors ligne : la photo partira automatiquement au retour de la connexion."}}}
 $("phF").onchange=async e=>{const f=e.target.files[0];if(!f)return;$("phS").textContent="Préparation de la photo…";
  try{const img=await shrink(f);$("phI").src=img;$("phI").hidden=false;await phSend(img)}catch{$("phS").textContent="Impossible de lire cette image."}e.target.value=""};
@@ -1245,7 +1245,7 @@ function chDraw(){$("chL").innerHTML=chat.length?chat.map(m=>`<div class="msg ${
  $("chSug").innerHTML=chat.length?"":SUG.map(s=>`<button class="small" data-s="${esc(s)}">${esc(s)}</button>`).join("");
  $("chB").disabled=chBusy;$("chL").scrollTop=$("chL").scrollHeight}
 async function chAsk(q){q=q.trim();if(!q||chBusy)return;chat.push({role:"user",content:q});chBusy=true;$("chS").textContent="Le chef de bord réfléchit…";chDraw();
- try{const d=await api("/api/assistant",{messages:chat.slice(-12),bateau:BT});chat.push({role:"assistant",content:d.reponse});$("chS").textContent="";
+ try{const d=await api("/api/assistant",{messages:chat.slice(-12),bateau:BT});chat.push({role:"assistant",content:d.reponse});$("chS").textContent=d.restant!=null?(d.restant?`Encore ${d.restant} question${d.restant>1?"s":""} aujourd'hui.`:"C'était ta dernière question du jour."):"";
   prog.st.questions=(prog.st.questions||0)+1;save();if(prog.st.questions<=20)gain(2);checkB()}
  catch(e){chat.pop();$("chS").textContent=e.message;$("chI").value=q}
  chBusy=false;while(chat.length>20)chat.splice(0,2);store.set("chat",chat);chDraw()}

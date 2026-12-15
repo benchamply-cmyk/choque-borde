@@ -1,6 +1,7 @@
 // POST /api/analyse : { image: "<base64 JPEG>", bateau: "mono" | "cata" }
 // Renvoie la liste des éléments du bateau visibles sur la photo, leur rôle et les points à vérifier.
-import { ask, fail, json, sameOrigin } from "../lib/claude.mjs";
+import { ask, fail, json, sameOrigin, MODEL } from "../lib/claude.mjs";
+import { check } from "../lib/quota.mjs";
 
 const MAX_B64 = 3_000_000; // ~2,2 Mo d'image : l'app réduit les photos à 1280 px avant l'envoi
 
@@ -37,7 +38,7 @@ Ajoute les points de sécurité utiles (doigts près d'un winch, cordage sous te
 Si la photo ne montre pas un bateau, dis-le dans "vue" et laisse "elements" vide.
 Réponds en français, phrases courtes, niveau équipier.`;
 
-export default async (req) => {
+export default async (req, context) => {
   if (req.method !== "POST") return json({ error: "Méthode non autorisée" }, 405);
   if (!sameOrigin(req)) return json({ error: "Origine refusée" }, 403);
   let body;
@@ -47,8 +48,10 @@ export default async (req) => {
   if (image.length > MAX_B64) return json({ error: "Photo trop lourde" }, 413);
   const bateau = body.bateau === "cata" ? "un catamaran" : "un monocoque";
   try {
-    const { text } = await ask({
-      max_tokens: 4000,
+    const q = await check("photo", req, context);
+    if (!q.ok) return json({ error: q.error, restant: 0 }, q.status);
+    const { text, response } = await ask({
+      max_tokens: 3000,
       output_config: { effort: "medium", format: { type: "json_schema", schema: SCHEMA } },
       system: SYSTEM,
       messages: [{
@@ -59,7 +62,9 @@ export default async (req) => {
         ],
       }],
     });
-    return json(JSON.parse(text));
+    const data = JSON.parse(text);
+    await q.commit(response.usage, MODEL);
+    return json({ ...data, restant: q.restant });
   } catch (error) {
     return fail(error);
   }
