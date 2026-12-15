@@ -5,8 +5,8 @@ import Anthropic from "@anthropic-ai/sdk";
 
 import { PRICES } from "./quota.mjs";
 
-// Modèle réglable par la variable d'environnement CLAUDE_MODEL (Opus 5.5 par défaut).
-export const MODEL = PRICES[process.env.CLAUDE_MODEL] ? process.env.CLAUDE_MODEL : "claude-opus-5-5";
+// Modèle réglable par la variable d'environnement CLAUDE_MODEL (Sonnet 5.5 par défaut, choix de Ben le 2026-12-15).
+export const MODEL = PRICES[process.env.CLAUDE_MODEL] ? process.env.CLAUDE_MODEL : "claude-sonnet-5-5";
 // Les replis serveur (en cas de refus) existent pour Opus et Sonnet, pas pour Haiku.
 const FALLBACK = MODEL !== "claude-haiku-5-5";
 let client;
