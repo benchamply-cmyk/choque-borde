@@ -56,7 +56,7 @@ ok(sw.includes("'regate.js'") && sw.includes("'vr.js'"), 'sw.js met en cache la 
 }
 // v0.7 : culture marine, Où est le vent, escape game, mode à bord
 for (const f of ['culture-data.js', 'culture.js', 'ouvent.js', 'escape.js', 'bord.js']) { try { execFileSync(process.execPath, ['--check', join(dir, f)]); ok(true, `${f} : syntaxe valide`); } catch (e) { ok(false, `${f} : ${e.stderr}`); } ok(sw.includes(`'${f}'`), `sw.js met en cache ${f}`); ok(html.includes(`<script src="${f}"></script>`), `index.html charge ${f}`); }
-ok(/const V='choque-borde-v0\.7'/.test(sw), 'cache du service worker en v0.7');
+ok(/const V='choque-borde-v0\.8'/.test(sw), 'cache du service worker en v0.8');
 {
   const w = {}; new Function('window', readFileSync(join(dir, 'culture-data.js'), 'utf8'))(w); const C = w.CULTURE;
   const ex = C.DICO.map(d => d[0]);
@@ -103,6 +103,16 @@ ok((await fa(new Request('https://x.test/api/analyse'))).status === 405, 'analys
   ok(!b2.ok && /budget IA du (jour|mois)/.test(b2.error), 'quota : budget global épuisé, tout le monde est bloqué');
   // Fonction complète : refus 429 avant tout appel à l'API
   ok((await fb(post('/api/assistant', { messages: [{ role: 'user', content: 'Bonjour' }] }, { 'x-nf-client-connection-ip': '1.2.3.4' }))).status === 429, 'assistant : quota atteint → 429 sans appel à l\'API');
+  // Tableau de suivi : lecture seule, compteurs de la personne, aucune IP renvoyée
+  const fc = (await import(join(fdir, 'conso.mjs'))).default;
+  const get = (ip, h = {}) => new Request('https://x.test/api/conso', { headers: { 'x-nf-client-connection-ip': ip, ...h } });
+  const rc = await fc(get('1.2.3.4')), c = await rc.json(), raw = JSON.stringify(c);
+  ok(rc.status === 200 && c.moi.questions.utilisees === 2 && c.moi.questions.max === 2 && c.moi.photos.utilisees === 0 && c.moi.photos.max === 2, 'conso : quotas de la personne relus');
+  ok(c.jour.usd > 0 && c.jour.plafond === 0.5 && c.mois.plafond === 4.5 && c.mois.appels === 3, 'conso : dépense du jour et du mois face aux plafonds');
+  ok(!/1\.2\.3\.4|ip\//.test(raw) && !/[0-9a-f]{32}/.test(raw), 'conso : aucune IP ni empreinte renvoyée');
+  ok((await (await fc(get('7.7.7.7'))).json()).moi.questions.utilisees === 0, 'conso : autre personne, compteurs à zéro');
+  ok((await fc(new Request('https://x.test/api/conso', { method: 'POST' }))).status === 405, 'conso : lecture seule (POST refusé)');
+  ok((await fc(get('1.2.3.4', { origin: 'https://autre.test' }))).status === 403, 'conso : refuse une autre origine');
   delete process.env.QUOTA_QUESTIONS; Q._setStore(null);
 }
 if (savedKey) process.env.ANTHROPIC_API_KEY = savedKey;

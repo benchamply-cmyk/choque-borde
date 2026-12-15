@@ -49,6 +49,25 @@ try {
     const nb = await p.locator('.bd.on').count(); ok(nb >= 2, `badges débloqués (${nb}) : ` + await p.evaluate(() => localStorage.getItem('voile-prog')));
     await p.close();
   }
+  // Accueil tableau de bord (v0.8)
+  {
+    const p = await b.newPage({ viewport: { width: 390, height: 844 } });
+    p.on('pageerror', e => errs.push(`accueil: ${e.message}`));
+    await p.goto(url); await p.waitForTimeout(500);
+    ok(await p.evaluate(() => document.querySelector('section[id]').id === 'accueil' && !!document.querySelector('#accueil #dfC') && !!document.querySelector('#accueil h1')), 'accueil : première section, titre et défi du jour');
+    ok(await p.locator('#accueil a.ac-tile').count() === 3, 'accueil : tuiles Permis, Jeux, Régate');
+    ok(await p.locator('#acTh button').count() === 6, 'accueil : 6 thèmes');
+    await p.click('#acTh [data-th=jo]');
+    const jo = await p.locator('#acP a').evaluateAll(a => a.map(x => x.hash));
+    ok(['#jeux', '#regate', '#escape'].every(h => jo.includes(h)), 'accueil : le thème Jouer liste les jeux');
+    await p.click('#acTh [data-th=jo]'); ok(await p.locator('#acP').isHidden(), 'accueil : thème refermé au second appui');
+    await p.click('#nav a[data-th=ap]'); ok((await p.locator('#acP a').count()) >= 10 && await p.getAttribute('#acTh [data-th=ap]', 'aria-expanded') === 'true', 'accueil : la nav ouvre le thème Apprendre');
+    const all = await p.evaluate(() => [...document.querySelectorAll('section[id]')].map(s => s.id).filter(id => id !== 'accueil'));
+    const listed = await p.evaluate(() => { const r = []; for (const b of document.querySelectorAll('#acTh button')) { b.click(); r.push(...[...document.querySelectorAll('#acP a')].map(a => a.hash.slice(1))); } return r; });
+    const miss = all.filter(id => !listed.includes(id)); ok(miss.length === 0, 'accueil : chaque section est rangée dans un thème' + (miss.length ? ' : ' + miss.join(', ') : ''));
+    ok(await p.evaluate(() => document.documentElement.scrollWidth) <= 390, 'accueil : pas de débordement');
+    await p.close();
+  }
   // Défi du jour, analyse photo et assistant (appels IA simulés)
   {
     const p = await b.newPage({ viewport: { width: 390, height: 844 } });
@@ -74,6 +93,15 @@ try {
     await p.fill('#chI', 'Test erreur'); await p.click('#chB');
     await p.waitForFunction(() => /clé API/.test(document.getElementById('chS').textContent));
     ok((await p.inputValue('#chI')) === 'Test erreur', 'assistant : erreur affichée, question conservée');
+    // Suivi de la conso IA
+    await p.route('**/api/conso', r => r.fulfill({ json: { jour: { usd: 0.42, appels: 9, plafond: 0.5 }, mois: { usd: 1.2, appels: 40, plafond: 4.5 }, moi: { questions: { utilisees: 3, max: 8 }, photos: { utilisees: 2, max: 2 } }, modele: 'claude-sonnet-5-5' } }));
+    await p.click('#iaR'); await p.waitForSelector('#iaB .ia-g');
+    const ia = await p.textContent('#iaB');
+    ok(/0,42 \$ \/ 0,50 \$/.test(ia) && /1,20 \$ \/ 4,50 \$/.test(ia) && /3 \/ 8/.test(ia) && /Sonnet 5\.5/.test(ia), 'conso IA : budgets et quotas affichés');
+    ok(await p.locator('#iaB .ia-m i.x').count() === 1 && await p.locator('#iaB .ia-m i.w').count() === 1, 'conso IA : jauges orange (≥ 75 %) et rouge (plafond atteint)');
+    await p.unroute('**/api/conso'); await p.route('**/api/conso', r => r.fulfill({ status: 404, body: '' }));
+    await p.click('#iaR'); await p.waitForFunction(() => /version en ligne/.test(document.getElementById('iaB').textContent));
+    ok(true, 'conso IA : message clair hors Netlify');
     await p.close();
   }
   // Module Permis : fiches, entraînement, examen blanc, calculs
@@ -130,7 +158,11 @@ try {
     p.on('pageerror', e => errs.push(`régate: ${e.message}`));
     await p.goto(url); await p.waitForTimeout(500);
     await p.fill('#rgNom', 'Ben'); await p.locator('#rgNom').dispatchEvent('change');
+    ok(await p.getAttribute('#rgV [data-v="10"]', 'aria-pressed') === 'true' && await p.evaluate(() => Regate.debug.vit) === 10, 'régate : temps ×10 par défaut');
+    await p.click('#rgV [data-v="5"]'); ok(await p.evaluate(() => JSON.parse(localStorage.getItem('voile-regate')).vit) === 5, 'régate : vitesse ×5 choisie et mémorisée');
     await p.click('#rgGo');
+    await p.click('#rgVc'); ok(/×10/.test(await p.textContent('#rgVc')) && await p.evaluate(() => Regate.debug.B.tr) === 10, 'régate : vitesse changée en course, barre adaptée');
+    await p.click('#rgVc'); ok(/×20/.test(await p.textContent('#rgVc')), 'régate : passage en ×20');
     ok(await p.locator('#rgCtl').isVisible(), 'régate : commandes affichées pendant la course');
     await p.click('#rgSail'); await p.click('#rgReg'); await p.click('#rgT');
     await p.locator('#rgL').dispatchEvent('pointerdown'); await p.waitForTimeout(200); await p.locator('#rgL').dispatchEvent('pointerup');
@@ -139,12 +171,13 @@ try {
     ok(/Arrivée en \d+ min/.test(await p.textContent('#rgR')), 'régate : arrivée et chrono');
     ok(!(await p.locator('#rgCtl').isVisible()), 'régate : commandes masquées après l\'arrivée');
     const link = await p.inputValue('#rgLink');
-    ok(/\?r=\d+&n=Ben&t=\d+&g=[\w-]+#regate$/.test(link), 'régate : lien de défi généré');
+    ok(/\?r=\d+&n=Ben&t=\d+&x=20&g=[\w-]+#regate$/.test(link), 'régate : lien de défi généré');
     ok((await p.evaluate(() => JSON.parse(localStorage.getItem('voile-prog')).b)).regatier, 'régate : badge Régatier');
     ok(await p.evaluate(() => document.documentElement.scrollWidth) <= 390, 'régate : pas de débordement');
     const q = await b.newContext({ viewport: { width: 390, height: 844 } }); const p2 = await q.newPage();
     p2.on('pageerror', e => errs.push(`défi: ${e.message}`));
     await p2.goto(link.replace(/^https?:\/\/[^/]+/, `http://localhost:${port}`).replace('Ben', 'Ami%20%3Cb%3E')); await p2.waitForTimeout(700);
+    ok(/joué en temps ×20/.test(await p2.textContent('#rgDefi')), 'défi : vitesse de l\'ami indiquée');
     ok(/Défi reçu/.test(await p2.textContent('#rgDefi')) && (await p2.innerHTML('#rgDefi')).includes('Ami &lt;b&gt;'), 'défi : bandeau affiché et échappé');
     ok(!/\?r=/.test(p2.url()), 'défi : adresse nettoyée');
     ok(await p2.evaluate(() => JSON.parse(localStorage.getItem('voile-regate')).riv[Object.keys(JSON.parse(localStorage.getItem('voile-regate')).riv)[0]].length === 1), 'défi : temps de l\'ami enregistré');

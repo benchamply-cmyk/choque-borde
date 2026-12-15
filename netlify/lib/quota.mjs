@@ -82,3 +82,19 @@ export async function check(kind, req, context) {
     },
   };
 }
+
+// Lecture seule pour le tableau de suivi de l'app : dépense du jour et du mois, et quotas de la personne qui demande.
+// Ne renvoie ni adresse IP ni empreinte : seulement des compteurs.
+export async function lire(req, context) {
+  const L = limits(), s = store(), d = day(), m = month();
+  const kIp = `ip/${d}/${hash(clientIp(req, context), d)}`;
+  let mine, j, mo;
+  try { [mine, j, mo] = await Promise.all([s.get(kIp, { type: "json" }), s.get(`jour/${d}`, { type: "json" }), s.get(`mois/${m}`, { type: "json" })]); }
+  catch (e) { console.error(e); throw Object.assign(new Error("Blobs indisponible"), { code: "no_store" }); }
+  const r2 = (x) => Math.round((x || 0) * 10000) / 10000;
+  return {
+    jour: { date: d, usd: r2(j?.usd), appels: j?.n || 0, plafond: L.jour },
+    mois: { mois: m, usd: r2(mo?.usd), appels: mo?.n || 0, plafond: L.mois },
+    moi: { questions: { utilisees: mine?.question || 0, max: L.question }, photos: { utilisees: mine?.photo || 0, max: L.photo } },
+  };
+}

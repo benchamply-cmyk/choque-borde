@@ -1,7 +1,10 @@
 // Choque&Borde — mini-simulateur de régate (jeu original) : plan d'eau 2D, vent qui tourne et risées,
 // polaires simples, virements et empannages, parcours bouées, chrono, fantôme et défi entre amis par lien.
 (() => {
-const R = Math.PI / 180, KN = 0.5144, DT = 0.1, ACCEL = 6, LIM = 1800;
+const R = Math.PI / 180, KN = 0.5144, DT = 0.1, LIM = 1800;
+// Vitesse du temps : facteur par rapport au temps réel. Le chrono compte le temps de course simulé,
+// donc les temps restent comparables quelle que soit la vitesse choisie (défis par lien compris).
+const VITS = [1, 5, 10, 20], VIT0 = 10, TURN_REEL = 100; // ° par seconde réelle à la barre
 const norm = a => ((a % 360) + 540) % 360 - 180; // angle dans [-180, 180[
 
 /* ---------- Polaires (bateau de 9 m imaginaire, vitesses en nœuds pour 12 nœuds de vent) ---------- */
@@ -42,7 +45,7 @@ function wind(W, t, x, y) {
 }
 
 /* ---------- Simulation à pas fixe ---------- */
-function boat(W) { return { W, t: 0, x: 0, y: 0, h: 45, v: 0, sail: 'foc', reg: 'cap', lock: 45, turn: 0, tack: null, swap: 0, leg: 0, done: false, dnf: false, tacks: 0, gybes: 0, dist: 0, trk: [[0, 0]], tw: wind(W, 0, 0, 0) }; }
+function boat(W) { return { W, t: 0, x: 0, y: 0, h: 45, v: 0, sail: 'foc', reg: 'cap', lock: 45, turn: 0, tr: 20, tack: null, swap: 0, leg: 0, done: false, dnf: false, tacks: 0, gybes: 0, dist: 0, trk: [[0, 0]], tw: wind(W, 0, 0, 0) }; }
 function step(b) {
   if (b.done) return;
   const w = wind(b.W, b.t, b.x, b.y); b.tw = w;
@@ -50,7 +53,7 @@ function step(b) {
   if (b.tack) { // virement ou empannage automatique : on tourne vers l'amure opposée par le bon côté
     const dir = b.tack.dir; b.h = (b.h + dir * 20 * DT + 360) % 360; twa = norm(b.h - w.d);
     if (Math.abs(norm(twa - b.tack.to)) < 20 * DT) { b.h = (w.d + b.tack.to + 360) % 360; b.lock = b.tack.to; b.tack = null; twa = norm(b.h - w.d); }
-  } else if (b.turn) { b.h = (b.h + b.turn * 20 * DT + 360) % 360; twa = norm(b.h - w.d); b.lock = twa; }
+  } else if (b.turn) { b.h = (b.h + b.turn * b.tr * DT + 360) % 360; twa = norm(b.h - w.d); b.lock = twa; }
   else if (b.reg === 'twa') { b.h = (w.d + b.lock + 360) % 360; twa = b.lock; }
   const prev = b.ptwa ?? twa;
   if (Math.sign(prev) !== Math.sign(twa) && prev !== 0 && twa !== 0) { // changement d'amure
@@ -102,7 +105,7 @@ const seedName = s => (String(s).length === 8 ? `Course du ${String(s).slice(6)}
 const $ = id => document.getElementById(id);
 if (!$('regate')) { window.Regate = { bsp, best, course, wind, boat, step, bot, botRun, enc, dec }; return; }
 const KEY = 'voile-regate';
-const blank = () => ({ nom: '', best: {}, hist: [], riv: {} });
+const blank = () => ({ nom: '', best: {}, hist: [], riv: {}, vit: VIT0 });
 const S = (() => { try { return Object.assign(blank(), JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) { return blank(); } })();
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 const CB = () => window.CB || { gain() {}, check() {} };
@@ -112,10 +115,10 @@ let seed = today(), B = null, ghost = null, ghostName = '', run = false, last = 
 
 // Défi reçu par lien : ?r=graine&n=nom&t=temps(dixièmes)&g=trace
 (() => { const q = new URLSearchParams(location.search), r = +q.get('r');
-  if (!r) return; const g = dec(q.get('g') || ''), n = (q.get('n') || 'Un ami').slice(0, 24), t = +q.get('t');
+  if (!r) return; const g = dec(q.get('g') || ''), n = (q.get('n') || 'Un ami').slice(0, 24), t = +q.get('t'); const x = VITS.includes(+q.get('x')) ? ` (joué en temps ×${+q.get('x')})` : '';
   seed = r;
   if (g && g.length > 5 && t > 0) { const L = S.riv[r] = (S.riv[r] || []).filter(x => x.n !== n); L.push({ n, t: t / 10, g: q.get('g') }); save(); ghost = g; ghostName = n;
-    $('rgDefi').innerHTML = `<b>Défi reçu :</b> ${esc(n)} a bouclé la ${esc(seedName(r).toLowerCase())} en ${fmt(t / 10)}. Son fantôme navigue avec toi.`; $('rgDefi').hidden = false; }
+    $('rgDefi').innerHTML = `<b>Défi reçu :</b> ${esc(n)} a bouclé la ${esc(seedName(r).toLowerCase())} en ${fmt(t / 10)}${x}. Son fantôme navigue avec toi. Le chrono compte le temps de course : choisis la vitesse que tu veux, les temps restent comparables.`; $('rgDefi').hidden = false; }
   history.replaceState(null, '', location.pathname + '#regate');
   setTimeout(() => $('regate').scrollIntoView(), 300);
 })();
@@ -163,6 +166,11 @@ function draw() {
   ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(8, 8, 104, 46); ctx.lineWidth = 2; arrow(36, 31, (B ? B.tw : wind(W, t, 0, 0)).d, 18, '#fff');
   ctx.fillStyle = '#fff'; ctx.font = '600 13px Barlow,sans-serif'; const ww = B ? B.tw : wind(W, 0, 0, 0); ctx.fillText(`${Math.round(ww.s)} nds`, 58, 27); ctx.fillText(`${String(Math.round((ww.d + 360) % 360)).padStart(3, '0')}°`, 58, 44);
 }
+if (!VITS.includes(S.vit)) S.vit = VIT0;
+const turnRate = () => Math.min(20, TURN_REEL / S.vit);
+function setVit(v) { S.vit = VITS.includes(v) ? v : VIT0; save(); if (B) B.tr = turnRate();
+  document.querySelectorAll('#rgV button').forEach(x => x.setAttribute('aria-pressed', String(+x.dataset.v === S.vit)));
+  const k = $('rgVc'); if (k) k.textContent = `Temps ×${S.vit}`; }
 function hud() { if (!B) { $('rgH').innerHTML = ''; return; }
   const twa = norm(B.h - B.tw.d), tg = bsp(twa, B.tw.s, B.sail), vmg = B.v * Math.cos(twa * R), pc = tg > 0.1 ? Math.round(B.v / tg * 100) : 0, ok = bestSail(twa, B.tw.s) === B.sail;
   const c = (l, v, x = '') => `<div class="rg-c ${x}"><span>${l}</span><b>${v}</b></div>`;
@@ -173,14 +181,14 @@ function hud() { if (!B) { $('rgH').innerHTML = ''; return; }
   $('rgSail').textContent = B.sail === 'spi' ? 'Affaler le spi' : 'Envoyer le spi'; }
 function loop(ts) {
   raf = 0; if (!run) return;
-  acc += Math.min(0.25, (ts - (last || ts)) / 1000) * ACCEL * fast; last = ts;
+  acc += Math.min(0.25, (ts - (last || ts)) / 1000) * S.vit * fast; last = ts;
   while (acc >= DT && !B.done) { if (auto) bot(B); step(B); acc -= DT; }
   draw(); hud();
   if (B.done) return finish();
   raf = requestAnimationFrame(loop);
 }
 function start() {
-  B = boat(course(seed)); B.onMark = l => { $('rgS').textContent = l === 1 ? 'Bouée au vent passée : cap sur la bouée sous le vent.' : 'Bouée sous le vent passée : remonte franchir la ligne d’arrivée.'; };
+  B = boat(course(seed)); B.tr = turnRate(); B.onMark = l => { $('rgS').textContent = l === 1 ? 'Bouée au vent passée : cap sur la bouée sous le vent.' : 'Bouée sous le vent passée : remonte franchir la ligne d’arrivée.'; };
   if (!ghost) { const g = $('rgG').value; if (g === 'bot') { ghost = botRun(seed).trk; ghostName = 'Bot du club'; }
     else if (g === 'moi' && S.best[seed]?.g) { ghost = dec(S.best[seed].g); ghostName = 'Mon record'; }
     else if (g.startsWith('r:')) { const r = (S.riv[seed] || [])[+g.slice(2)]; if (r) { ghost = dec(r.g); ghostName = r.n; } } }
@@ -196,12 +204,12 @@ function finish() {
   const vmg = (MARKS[0].y * 2 + 160) / B.t / KN, rv = (S.riv[seed] || []).map(r => ({ n: r.n, t: r.t })), me = { n: S.nom ? S.nom + ' (moi)' : 'Moi', t: S.best[seed].t, me: 1 }, bt = botRun(seed);
   const board = [me, ...rv, { n: 'Bot du club', t: Math.round(bt.t * 10) / 10 }].sort((a, b) => a.t - b.t);
   $('rgR').innerHTML = `<h3>Arrivée en ${fmt(t)}${rec && prev ? ' · nouveau record !' : ''}</h3>
-<p>${esc(seedName(seed))} · ${B.tacks} virement${B.tacks > 1 ? 's' : ''}, ${B.gybes} empannage${B.gybes > 1 ? 's' : ''}, ${Math.round(B.dist)} m parcourus (parcours direct : ${MARKS[0].y * 2 + 160} m), VMG moyenne ${vmg.toFixed(1)} nds.</p>
+<p>${esc(seedName(seed))} · temps ×${S.vit} · ${B.tacks} virement${B.tacks > 1 ? 's' : ''}, ${B.gybes} empannage${B.gybes > 1 ? 's' : ''}, ${Math.round(B.dist)} m parcourus (parcours direct : ${MARKS[0].y * 2 + 160} m), VMG moyenne ${vmg.toFixed(1)} nds.</p>
 <table class="rg-t"><tr><th>#</th><th>Skipper</th><th>Temps</th></tr>${board.map((r, i) => `<tr${r.me ? ' class="me"' : ''}><td>${i + 1}</td><td>${esc(r.n)}</td><td>${fmt(r.t)}</td></tr>`).join('')}</table>`;
   $('rgShare').hidden = false; $('rgLink').value = link();
   CB().gain(rec ? 20 : 10, 'régate terminée'); if (t < Math.round(bt.t * 10) / 10 && !auto) { S.bot = 1; save(); CB().gain(10, 'Bot du club battu'); } CB().check(); pre();
 }
-function link() { const b = S.best[seed]; return `${location.origin}${location.pathname}?r=${seed}&n=${encodeURIComponent(S.nom || 'Un ami')}&t=${Math.round(b.t * 10)}&g=${b.g}#regate`; }
+function link() { const b = S.best[seed]; return `${location.origin}${location.pathname}?r=${seed}&n=${encodeURIComponent(S.nom || 'Un ami')}&t=${Math.round(b.t * 10)}&x=${S.vit}&g=${b.g}#regate`; }
 function pre() {
   $('rgNom').value = S.nom; $('rgCo').textContent = seedName(seed);
   const rv = S.riv[seed] || [], cur = ghost ? '' : $('rgG').value;
@@ -219,6 +227,8 @@ $('rgP').onclick = () => { if (!B || B.done) return; run = !run; $('rgP').textCo
 $('rgStop').onclick = () => { run = false; B = null; ghost = null; $('rgCtl').hidden = true; $('rgStop').hidden = true; $('rgPre').hidden = false; $('rgS').textContent = ''; pre(); draw(); hud(); };
 $('rgAid').onchange = e => { aids = e.target.checked; draw(); };
 $('rgGo').onclick = start;
+$('rgV').onclick = e => { const v = +e.target.dataset.v; if (v) setVit(v); };
+$('rgVc').onclick = () => setVit(VITS[(VITS.indexOf(S.vit) + 1) % VITS.length]);
 $('rgDay').onclick = () => { seed = today(); ghost = null; $('rgDefi').hidden = true; pre(); draw(); };
 $('rgNew').onclick = () => { seed = 100000 + Math.floor(Math.random() * 900000); ghost = null; $('rgDefi').hidden = true; pre(); draw(); };
 $('rgNom').onchange = e => { S.nom = e.target.value.trim().slice(0, 24); save(); };
@@ -232,6 +242,6 @@ addEventListener('keydown', e => { if (!B || !run || /INPUT|SELECT|TEXTAREA/.tes
 addEventListener('keyup', e => { if (B && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) B.turn = 0; });
 document.addEventListener('visibilitychange', () => { if (document.hidden && run) $('rgP').click(); });
 new ResizeObserver(fit).observe(cv.parentElement);
-pre(); fit();
-window.Regate = { bsp, best, course, wind, boat, step, bot, botRun, enc, dec, debug: { set auto(v) { auto = v; }, set fast(v) { fast = v; }, get B() { return B; }, link } };
+setVit(S.vit); pre(); fit();
+window.Regate = { bsp, best, course, wind, boat, step, bot, botRun, enc, dec, VITS, debug: { set auto(v) { auto = v; }, set fast(v) { fast = v; }, get B() { return B; }, get vit() { return S.vit; }, link } };
 })();
