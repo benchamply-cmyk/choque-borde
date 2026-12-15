@@ -34,6 +34,14 @@ Le script est générique : aucune modification n'est nécessaire quand une sect
 | Thèmes | Clair et sombre automatiques |
 | Icône | Voiles blanches sur fond bleu, coque rouge |
 
+## Commentaires reçus — v0.6 (mobile)
+
+Nouvelles sections à relire : Simulateur de régate (`#regate`) et Apprendre avec Virtual Regatta (`#vr`). Dans l'artifact, le partage de défi par lien ne fonctionne pas (adresse sans paramètres, partage natif bloqué) : à tester sur l'aperçu Netlify de la PR.
+
+| # | Section | Commentaire | Décision | Fait |
+|---|---|---|---|---|
+| | | | | |
+
 ## Commentaires reçus — v0.5 (mobile)
 
 | # | Section | Commentaire | Décision | Fait |
@@ -58,3 +66,4 @@ Le script est générique : aucune modification n'est nécessaire quand une sect
 - 14/12/2026 : PR #2 fusionnée, aucun commentaire reçu sur l'aperçu v0.3.
 - 15/12/2026 : aperçu commentable v0.4, mobile seulement.
 - 15/12/2026 : branche alignée sur main v0.5 (module Permis) ; script d'aperçu rendu générique (inlining des modules, toutes sections), test `npm run test:apercu` ; aperçu mobile republié en v0.5. Aucun commentaire reçu sur la v0.4.
+- 15/12/2026 : PR #7 (v0.6, régate et Virtual Regatta) alignée sur main ; `test:apercu` vérifie aussi le simulateur et le module VR ; aperçu mobile republié en v0.6 (même artifact).
