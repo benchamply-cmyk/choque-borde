@@ -130,6 +130,18 @@ input.vh:focus-visible+img,.vh:focus-visible{outline:none}label.btn:has(+.vh:foc
 .rg-ctl{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px}.rg-ctl button{min-height:52px;user-select:none;-webkit-user-select:none;touch-action:none}
 .rg-ctl .big2{font-size:22px}
 .rg-t tr.me td{font-weight:700;color:var(--tri)}
+.ar-st{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0 0 10px;font-size:15px}
+.ar-map,.ar-wrap,.tp-wrap{position:relative;border-radius:12px;overflow:hidden;background:#0d3a57}
+#arM,#arC,#tpC{display:block;width:100%;touch-action:none;outline:none;-webkit-user-select:none;user-select:none}
+.ar-zm{position:absolute;right:8px;top:74px;display:grid;gap:6px;z-index:1}.ar-zm button{width:44px;min-height:44px;padding:0;font-size:22px;background:rgba(4,20,32,.55);color:#fff;border-color:rgba(255,255,255,.3)}
+.ar-o{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:6px 0}
+.ar-o>div{min-width:0}.ar-o button{flex:none;max-width:48%}.alt .ar-o{background:var(--card)}
+.tp-g{position:absolute;left:8px;right:8px;top:8px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;pointer-events:none}
+.tp-g div{background:rgba(4,16,26,.6);color:#fff;border-radius:8px;padding:4px 6px;font-size:12px;line-height:1.2}.tp-g b{display:block;white-space:nowrap;font:700 16px "Barlow Condensed",sans-serif}
+.tp-g i{display:block;height:4px;border-radius:2px;background:rgba(255,255,255,.25);margin-top:3px}.tp-g i span{display:block;height:100%;border-radius:2px;background:#5fd38d}.tp-g i span.w{background:#ffb02e}.tp-g i span.d{background:#ff4d5e}
+#tpBox{margin-top:10px}#tpBox .opt{display:block;width:100%;text-align:left;margin:6px 0;min-height:52px}
+.tp-t{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:6px 0 10px}.tp-t span{display:block;height:100%;background:var(--acc);transform-origin:left}
+#tpBox .opt.right{background:var(--tri);color:#fff}#tpBox .opt.wrong{background:var(--bab);color:#fff}
 #vrThs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}#vrThs button[aria-pressed=true]{background:var(--sea);color:#fff;border-color:transparent}
 #vrSvg svg{max-width:320px;margin:0 auto}
 .vr-p .q button.opt,#vrExF button.opt{display:block;width:100%;text-align:left;margin:6px 0}
@@ -669,6 +681,49 @@ html.bd-on,html.bd-on body{overflow:hidden}
 <div class="card"><h3>Méthode</h3><p class="small">Une fiche, la polaire interactive, quelques exercices, puis une course dans le jeu ou dans le simulateur de l’app : observe tes angles et ta VMG.</p></div>
 </div>
 <p class="small mut" style="margin-top:12px">Choque&amp;Borde n’est ni affilié ni lié à Virtual Regatta. Le nom est une marque de son éditeur, cité uniquement pour désigner le jeu. L’app ne se connecte pas au jeu.</p></div>
+</div>
+</section>
+
+<!-- ARMATEUR (jeu d'aventure + arcade) -->
+<section class="band alt" id="armateur">
+<div class="in">
+<h2>Armateur</h2>
+<p>Tu démarres avec un dériveur et quelques pièces d’or. Livre des cargaisons et gagne des régates d’île en île pour améliorer tes voiles, ta coque et ton équipage, jusqu’au grand voilier. Chaque traversée se joue au doigt, vue de dessus, temps accéléré ×10 : enchaîne les bouées, prends les risées, évite les cailloux.</p>
+<div id="arHub">
+<div class="ar-st" id="arSt"></div>
+<div class="two">
+<div><div class="ar-map"><canvas id="arM" aria-label="Carte de l’archipel : touche une île voisine pour voir les offres"></canvas></div><p class="small" id="arMs" role="status"></p></div>
+<div>
+<h3>Au port</h3><div id="arOf"></div>
+<details class="card" style="margin-top:12px"><summary><b>Chantier naval</b></summary><div id="arYd"></div></details>
+<details class="card" style="margin-top:12px"><summary><b>Comment jouer</b></summary><ul class="small">
+<li>Touche la gauche ou la droite du plan d’eau (ou ◀ ▶) pour tourner, le milieu (ou « Virer ») pour virer de bord ou empanner.</li>
+<li>La vitesse suit la polaire du bateau : rien à moins de 30° du vent, meilleur cap au près vers 45°, maximum au travers et au largue. Le spi s’envoie seul au portant une fois les voiles améliorées.</li>
+<li>Les risées (eau plus sombre) apportent du vent. Chaque virement coûte de la vitesse : un bon équipage en perd moins.</li>
+<li>Zoom : boutons + et −, ou pince à deux doigts.</li>
+<li>Un choc sur un caillou abîme la coque : trop de chocs et c’est l’avarie.</li>
+</ul><button id="arReset">Recommencer la partie</button></details>
+</div>
+</div>
+</div>
+<div id="arRace" hidden>
+<div class="ar-wrap"><div class="ar-zm"><button id="arZi" aria-label="Zoomer">+</button><button id="arZo" aria-label="Dézoomer">−</button></div><canvas id="arC" tabindex="0" aria-label="Plan d’eau vu de dessus : ton bateau, les bouées à passer dans l’ordre, les cailloux et les risées"></canvas></div>
+<div class="rg-ctl ar-ctl"><button id="arL" class="big2" aria-label="Bâbord (tourner à gauche)">◀</button><button id="arT" class="p">Virer</button><button id="arRt" class="big2" aria-label="Tribord (tourner à droite)">▶</button></div>
+<p id="arS" class="small" role="status" style="margin-top:8px"></p>
+<div class="rg-hud" id="arH"></div>
+<div class="row" style="margin-top:8px"><button id="arP">Pause</button><button id="arStop">Faire demi-tour</button></div>
+</div>
+<div class="card" id="arEnd" hidden><div id="arR"></div><div class="row"><button class="p" id="arBack">Retour au port</button></div></div>
+</div>
+</section>
+
+<!-- TEMPETE (jeu de survie) -->
+<section class="band" id="tempete">
+<div class="in">
+<h2>Tempête</h2>
+<p>Le baromètre chute, le vent forcit. Réduis la toile à temps, choisis ta route et ménage ton équipage : chaque décision se prend en quelques secondes. Objectif : ramener le bateau et tout le monde à bon port.</p>
+<div class="tp-wrap"><canvas id="tpC" aria-label="Le bateau dans la tempête : ciel, vagues, pluie ; la voilure suit tes décisions"></canvas><div class="tp-g" id="tpG"></div></div>
+<div class="card" id="tpBox" aria-live="polite"></div>
 </div>
 </section>
 
@@ -1463,6 +1518,8 @@ window.CB={gain,check:checkB};
 <script src="permis.js"></script>
 <script src="regate.js"></script>
 <script src="vr.js"></script>
+<script src="armateur.js"></script>
+<script src="tempete.js"></script>
 <script src="culture-data.js"></script>
 <script src="culture.js"></script>
 <script src="ouvent.js"></script>
