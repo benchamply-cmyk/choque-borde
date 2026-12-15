@@ -85,5 +85,25 @@ ok((await fb(post('/api/assistant', { messages: [] }))).status === 400, 'assista
 ok((await fb(post('/api/assistant', { messages: [{ role: 'user', content: 'Bonjour' }] }))).status === 503, 'assistant : message clair sans clé API');
 ok((await fb(post('/api/assistant', {}, { origin: 'https://autre.test' }))).status === 403, 'assistant : refuse une autre origine');
 ok((await fa(new Request('https://x.test/api/analyse'))).status === 405, 'analyse : refuse GET');
+// Quotas IA côté serveur (magasin en mémoire, sans Netlify)
+{
+  const Q = await import(join(fdir, '../lib/quota.mjs'));
+  Q._setStore(null);
+  ok(Math.abs(Q.cost('claude-opus-5-5', { input_tokens: 1000, output_tokens: 1000 }) - 0.024) < 1e-9, 'quota : coût Opus 5.5 (1 k entrée + 1 k sortie = 0,024 $)');
+  ok(Q.cost('claude-haiku-5-5', { input_tokens: 1000, output_tokens: 1000 }) < 0.001, 'quota : coût Haiku 5.5 très inférieur');
+  const req = ip => new Request('https://x.test/api/assistant', { method: 'POST', headers: { 'x-nf-client-connection-ip': ip } });
+  process.env.QUOTA_QUESTIONS = '2';
+  const a1 = await Q.check('question', req('1.2.3.4')); await a1.commit({ input_tokens: 100, output_tokens: 100 }, 'claude-opus-5-5');
+  const a2 = await Q.check('question', req('1.2.3.4')); await a2.commit({ input_tokens: 100, output_tokens: 100 }, 'claude-opus-5-5');
+  const a3 = await Q.check('question', req('1.2.3.4'));
+  ok(a1.ok && a1.restant === 1 && a2.ok && a2.restant === 0 && !a3.ok && a3.status === 429 && /2 questions du jour/.test(a3.error), 'quota : 2 questions par jour puis refus clair');
+  ok((await Q.check('question', req('5.6.7.8'))).ok && (await Q.check('photo', req('1.2.3.4'))).ok, 'quota : compté par personne et par type');
+  const big = await Q.check('photo', req('9.9.9.9')); await big.commit({ input_tokens: 0, output_tokens: 300000 }, 'claude-opus-5-5');
+  const b2 = await Q.check('question', req('8.8.8.8'));
+  ok(!b2.ok && /budget IA du (jour|mois)/.test(b2.error), 'quota : budget global épuisé, tout le monde est bloqué');
+  // Fonction complète : refus 429 avant tout appel à l'API
+  ok((await fb(post('/api/assistant', { messages: [{ role: 'user', content: 'Bonjour' }] }, { 'x-nf-client-connection-ip': '1.2.3.4' }))).status === 429, 'assistant : quota atteint → 429 sans appel à l\'API');
+  delete process.env.QUOTA_QUESTIONS; Q._setStore(null);
+}
 if (savedKey) process.env.ANTHROPIC_API_KEY = savedKey;
 process.exit(fail ? 1 : 0);

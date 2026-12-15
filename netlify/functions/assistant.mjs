@@ -1,6 +1,7 @@
 // POST /api/assistant : { messages: [{role:"user"|"assistant", content:"..."}], bateau: "mono" | "cata" }
 // Répond aux questions de l'équipier comme un chef de bord, à partir du contenu de la formation.
-import { ask, fail, json, sameOrigin } from "../lib/claude.mjs";
+import { ask, fail, json, sameOrigin, MODEL } from "../lib/claude.mjs";
+import { check } from "../lib/quota.mjs";
 
 const MAX_TOURS = 12, MAX_CHARS = 1500;
 
@@ -27,7 +28,7 @@ Repères de la formation :
 - Homme à la mer : crier, montrer sans quitter des yeux, bouée et feu, touche MOB, Mayday canal 16 si besoin ; CROSS 196 ; 112.
 - Mayday ×3, nom du bateau ×3, position, nature, aide demandée, personnes à bord, « À vous ».`;
 
-export default async (req) => {
+export default async (req, context) => {
   if (req.method !== "POST") return json({ error: "Méthode non autorisée" }, 405);
   if (!sameOrigin(req)) return json({ error: "Origine refusée" }, 403);
   let body;
@@ -40,8 +41,10 @@ export default async (req) => {
   if (!messages.length || messages.at(-1).role !== "user") return json({ error: "Aucune question reçue" }, 400);
   const bateau = body.bateau === "cata" ? "catamaran" : "monocoque";
   try {
-    const { text } = await ask({
-      max_tokens: 3000,
+    const q = await check("question", req, context);
+    if (!q.ok) return json({ error: q.error, restant: 0 }, q.status);
+    const { text, response } = await ask({
+      max_tokens: 1500,
       output_config: { effort: "low" },
       system: [
         { type: "text", text: SYSTEM, cache_control: { type: "ephemeral" } },
@@ -49,7 +52,8 @@ export default async (req) => {
       ],
       messages,
     });
-    return json({ reponse: text.trim() });
+    await q.commit(response.usage, MODEL);
+    return json({ reponse: text.trim(), restant: q.restant });
   } catch (error) {
     return fail(error);
   }
