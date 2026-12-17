@@ -11,7 +11,8 @@
     "offline:manifest": "node tools/offline-manifest.mjs",
     "test:offline": "node tools/offline-manifest.mjs --check && node tests/offline.mjs",
     "test:shell": "node tests/shell.mjs",
-    "test:weather": "node tests/weather.mjs"
+    "test:weather": "node tests/weather.mjs",
+    "test:passage": "node tests/passage.mjs"
   },
   "devDependencies": {
     "playwright": "1.63.0"

@@ -22,8 +22,8 @@ const errs=[];
 try{
  const ctx=await b.newContext({viewport:{width:390,height:844}});
  const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));await p.goto(base+'/');await ready(p);await go(p,'learn/meteo');
- await check('28 modules (27 historiques + météo), 8 chapitres, 16 questions et sources',async()=>{
-   assert.equal(await p.evaluate(()=>CBShell.catalog.length),28);
+ await check('30 modules (27 historiques + météo, traversée, bateau), 8 chapitres, 16 questions et sources',async()=>{
+   assert.equal(await p.evaluate(()=>CBShell.catalog.length),30);
    assert.equal(await p.locator('.wx-lesson').count(),8);
    assert.equal(await p.locator('.wx-question').count(),16);
    assert.equal(await p.evaluate(()=>CBWeather.lessons.every(l=>l.src.length&&l.src.every(k=>CBWeather.sources[k]))),true);

@@ -888,6 +888,8 @@ html.bd-on,html.bd-on body{overflow:hidden}
 </section>
 
 <section class="band alt" id="meteo"><div class="in"><h2>Formation météo marine</h2><p class="mut">8 chapitres, simulations et quiz corrigés. Contenu pédagogique hors ligne ; aucune prévision, routage ou décision de départ. Relecture experte à réaliser.</p><p id="wxProgress" role="status"></p><p id="wxStatus" role="status"></p><div id="wxLessons"></div></div></section>
+<section class="band alt" id="traversee"><div class="in"><h2>Mode Traversée</h2><p class="mut">Programme de formation, carnet et quarts indicatifs. Données locales uniquement ; aucun routage, ETA ou journal réglementaire.</p><p id="cbTripStatus" role="status"></p><div id="cbTripBody"></div></div></section>
+<section class="band" id="bateau"><div class="in"><h2>Profil du bateau</h2><p class="mut">Configurer les caractéristiques déclarées, sans calcul de limites de sécurité. Le type mono/cata reste commun aux modules historiques.</p><p id="cbBoatStatus" role="status"></p><div id="cbBoatBody"></div></div></section>
 <div id="toast" role="status" aria-live="polite" hidden></div>
 <footer class="band top"><div class="in"><p>Choque&amp;Borde · version 0.9 · prototype. Contenu pédagogique, ne remplace pas une formation encadrée, les consignes du chef de bord ni le règlement (RIPAM, Division 240).</p>
 <details id="offl" open><summary>Préparation hors ligne et sauvegardes</summary><div data-cb-panel></div></details>
@@ -1418,8 +1420,8 @@ const AC_IC={ap:'<path d="M12 3v14M12 3c4 4 6 9 6 14H12M4 20h16"/>',se:'<circle 
 // Thèmes de l'accueil : [clé, nom, couleur, sections]. Une section absente de la page est ignorée.
 const AC_TH=[["ap","Apprendre","#0b5f8f",["allures","bases","reglages","vent","cap","manoeuvres","voilure","mouillage","port","noeuds","meteo"]],
  ["se","Sécurité","#d7263d",["securite","fiche"]],["en","S’entraîner","#13955a",["quiz","scenarios","permis"]],
- ["jo","Jouer","#5b3fa0",["jeux","ouvent","escape","regate","vr","armateur","tempete"]],["ab","À bord","#b36b00",["abord","photo","assistant"]],
- ["cu","Culture et livret","#5b6f7d",["culture","livret"]]].map(t=>[t[0],t[1],t[2],t[3].filter(id=>document.getElementById(id))]);
+ ["jo","Jouer","#5b3fa0",["jeux","ouvent","escape","regate","vr","armateur","tempete"]],["ab","À bord","#b36b00",["abord","photo","assistant","traversee"]],
+ ["cu","Culture et livret","#5b6f7d",["culture","livret","bateau"]]].map(t=>[t[0],t[1],t[2],t[3].filter(id=>document.getElementById(id))]);
 const acName=id=>(document.querySelector(`#${id} h2`)?.textContent||id).trim();
 $("acTh").innerHTML=AC_TH.map(t=>`<button data-th="${t[0]}" aria-expanded="false" aria-controls="acP"><svg viewBox="0 0 24 24" fill="none" stroke="${t[2]}" stroke-width="2" aria-hidden="true">${AC_IC[t[0]]}</svg>${t[1]}<small>${t[3].length} module${t[3].length>1?"s":""}</small></button>`).join("");
 function acOpen(k,toggle){const t=AC_TH.find(x=>x[0]===k),P=$("acP"),open=!(toggle&&!P.hidden&&P.dataset.th===k);
@@ -1545,6 +1547,8 @@ window.CB={gain,check:checkB,stats:()=>({xp:xpTot(),mastered:mastered(),question
 <script src="bord.js"></script>
 <script src="modules/weather.js"></script>
 <script src="modules/illustrations.js"></script>
+<script src="modules/voyage-data.js"></script>
+<script src="modules/voyage.js"></script>
 <script src="core/shell.js"></script>
 </body>
 </html>
