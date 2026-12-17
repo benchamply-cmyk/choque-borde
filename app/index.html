@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="core/shell.css">
 <script>window.CB_USE_LEGACY=!!window.__CB_LEGACY||new URLSearchParams(location.search).get("ui")==="legacy";if(!window.CB_USE_LEGACY){try{const t=JSON.parse(localStorage.getItem("voile-ui"))?.theme;if(["light","dark","cockpit"].includes(t))document.documentElement.dataset.theme=t;}catch{}}</script>
 <script src="offline-manifest.js"></script>
+<script src="modules/coach-data.js"></script>
 <script src="core/storage.js"></script>
 <script src="core/offline.js"></script>
 <style>
@@ -797,9 +798,9 @@ html.bd-on,html.bd-on body{overflow:hidden}
 <div class="card">
 <label class="btn p" for="phF">Prendre ou choisir une photo</label>
 <input type="file" id="phF" accept="image/*" capture="environment" class="vh">
-<img id="phI" alt="Photo envoyée pour l'analyse" hidden style="width:100%;max-height:320px;object-fit:contain;border-radius:10px;margin-top:12px">
-<button id="phRetry" type="button" hidden>Relancer l’analyse de la photo en attente</button><p id="phS" class="small" role="status" style="margin-top:8px"></p>
-<p class="small mut">Nécessite une connexion. La photo est réduite puis envoyée au service d'IA (Anthropic) pour l'analyse ; l'app ne la garde que le temps de l'envoi.</p>
+<img id="phI" alt="Photo préparée localement pour l'analyse" hidden style="width:100%;max-height:320px;object-fit:contain;border-radius:10px;margin-top:12px">
+<label class="row"><input type="checkbox" id="phConsent"> J’autorise l’envoi de cette photo réduite et du type de bateau à Anthropic.</label><div class="row"><button id="phRetry" type="button" hidden>Envoyer la photo à l’IA</button><button id="phDiscard" type="button" hidden>Retirer la photo locale</button></div><p id="phS" class="small" role="status" style="margin-top:8px"></p>
+<p class="small mut">La sélection prépare la photo localement. Aucun envoi sans accord et clic explicite. Une photo en attente peut figurer dans les sauvegardes ; évite les informations sensibles. Connexion requise pour l’analyse.</p>
 </div>
 <div id="phR"></div>
 </div>
@@ -809,12 +810,15 @@ html.bd-on,html.bd-on body{overflow:hidden}
 <!-- ASSISTANT -->
 <section class="band" id="assistant">
 <div class="in">
-<h2>Demande au chef de bord</h2>
-<p>Pose ta question sur la voile, les manœuvres ou la sécurité. Les réponses sont générées par une IA : en cas de doute, c'est le vrai chef de bord qui décide.</p>
+<h2>Coach nautique IA</h2>
+<p>Formation uniquement : le Coach n’est ni le chef de bord ni un service de secours. Les réponses IA peuvent être erronées. Pour une situation réelle, suivre les procédures de bord et les autorités compétentes.</p>
 <div class="card chat" style="max-width:820px">
+<div class="card" id="chContext"><h3>Contexte de formation</h3><label>Module <select id="chModule"><option value="">Aucun</option></select></label><label>Niveau <select id="chLevel"><option value="">Non renseigné</option><option value="debutant">Débutant</option><option value="intermediaire">Intermédiaire</option><option value="avance">Avancé</option></select></label><label class="row"><input type="checkbox" id="chType"> Inclure le type de bateau uniquement</label><label class="row"><input type="checkbox" id="chRevision"> Demander une révision des erreurs (sans envoyer les scores ni les réponses passées)</label><p class="small mut" id="chContextSummary"></p></div>
 <div id="chL" aria-live="polite"></div>
 <div class="row" id="chSug" style="margin:10px 0"></div>
-<form id="chF" class="row" autocomplete="off"><input type="text" id="chI" maxlength="500" placeholder="Ex. : pourquoi choque-t-on le hale-bas avant un ris ?" aria-label="Ta question" style="flex:1 1 240px"><button class="p" id="chB">Envoyer</button></form>
+<form id="chF" class="row" autocomplete="off"><input type="text" id="chI" maxlength="500" placeholder="Ex. : pourquoi choque-t-on le hale-bas avant un ris ?" aria-label="Ta question" style="flex:1 1 240px"><button class="p" id="chB">Envoyer à l’IA</button></form>
+<label class="row"><input type="checkbox" id="chHistory"> Inclure les derniers échanges IA (facultatif, jusqu’à 10 messages)</label><label class="row"><input type="checkbox" id="chConsent"> J’autorise l’envoi de ma question et des options indiquées à Anthropic. Ne pas saisir de données sensibles.</label>
+<div class="row"><button type="button" id="chLocal">Chercher dans les cours (sans IA)</button><button type="button" id="chSave">Conserver la question localement</button></div><div id="chDocs" aria-live="polite"></div>
 <div class="row" style="margin-top:10px"><button id="chClr">Nouvelle conversation</button><span class="small mut" id="chS" role="status"></span></div>
 </div>
 <div class="card" id="ia" style="max-width:820px;margin-top:14px">
@@ -891,9 +895,9 @@ html.bd-on,html.bd-on body{overflow:hidden}
 <section class="band alt" id="traversee"><div class="in"><h2>Mode Traversée</h2><p class="mut">Programme de formation, carnet et quarts indicatifs. Données locales uniquement ; aucun routage, ETA ou journal réglementaire.</p><p id="cbTripStatus" role="status"></p><div id="cbTripBody"></div></div></section>
 <section class="band" id="bateau"><div class="in"><h2>Profil du bateau</h2><p class="mut">Configurer les caractéristiques déclarées, sans calcul de limites de sécurité. Le type mono/cata reste commun aux modules historiques.</p><p id="cbBoatStatus" role="status"></p><div id="cbBoatBody"></div></div></section>
 <div id="toast" role="status" aria-live="polite" hidden></div>
-<footer class="band top"><div class="in"><p>Choque&amp;Borde · version 0.9 · prototype. Contenu pédagogique, ne remplace pas une formation encadrée, les consignes du chef de bord ni le règlement (RIPAM, Division 240).</p>
+<footer class="band top"><div class="in"><p>Choque&amp;Borde · V1.0 RC1 (recette privée, non validée). Contenu pédagogique, ne remplace pas une formation encadrée, les consignes du chef de bord ni le règlement (RIPAM, Division 240).</p>
 <details id="offl" open><summary>Préparation hors ligne et sauvegardes</summary><div data-cb-panel></div></details>
-<details><summary>Historique des versions</summary><p class="small">v0.9 (15/12/2026) : jeu « Armateur » (archipel de 7 îles, livraisons et régates en arcade vue de dessus, temps ×10, polaires, risées et cailloux, chantier naval du dériveur au grand voilier, zoom), jeu de survie « Tempête » (3 scénarios, décisions en 12 secondes sur la voilure, la route, l’équipage et la sécurité), 5 badges.<br>v0.8 (15/12/2026) : nouvel accueil en tableau de bord (défi du jour, accès direct au Permis, aux jeux et à la régate du jour, modules rangés en 6 thèmes), vitesse du temps réglable dans le simulateur de régate (×1 à ×20, ×10 par défaut, temps et défis toujours comparables), suivi de la conso IA (budget du jour et du mois, mes quotas), retouches iPhone (zones tactiles de 44 px, encoches et barre d’accueil).<br>v0.7 (15/12/2026) : jeu « Où est le vent ? », escape game « Nuit de brume », culture marine (dico des marins, légendes et records, pavillons du code international avec ton prénom en pavillons), mode à bord (chrono de départ, compas, check-lists vocales), 6 badges.</p><p class="small">v0.6 (15/12/2026) : simulateur de régate (vent qui tourne, risées, polaires, foc et spi, fantôme, course du jour, défis entre amis par lien), module « Apprendre avec Virtual Regatta » (8 fiches, polaire interactive, 5 types d’exercices, 22 questions), 3 nouveaux badges.<br>v0.5 (15/12/2026) : module Permis côtier et hauturier (11 fiches, 151 questions corrigées, examen blanc de 40 questions, 8 types de calculs hauturiers, ressources officielles), 2 nouveaux badges.<br>v0.4 (14/12/2026) : analyse photo des éléments du bateau, assistant « chef de bord » (IA, en ligne), défi du jour avec série de jours, 2 nouveaux badges.<br>v0.3 (13/12/2026) : nouveau nom Choque&amp;Borde, module Sécurité et homme à la mer, quiz adaptatif (révision espacée), niveaux et badges, 4 mini-jeux, 10 mises en situation, fiche à bord.<br>v0.2 (13/12/2026) : public équipier, bascule monocoque / catamaran, rôle de l'équipier, comparatif mono/cata, modules Mouillage et Port, quiz à 24 questions, app installable hors ligne.<br>v0.1 (11/12/2026) : allures, vocabulaire, réglages et penons, vent apparent, cap, manœuvres, voilure, 7 nœuds, quiz 12 questions.</p></details>
+<details><summary>Historique des versions</summary><p class="small">V1.0 RC1 (17/12/2026) : interface V1, préparation hors ligne, météo pédagogique, traversée, profil bateau et Coach contextuel. Recette et validation nautique en attente.<br>v0.9 (15/12/2026) : jeu « Armateur » (archipel de 7 îles, livraisons et régates en arcade vue de dessus, temps ×10, polaires, risées et cailloux, chantier naval du dériveur au grand voilier, zoom), jeu de survie « Tempête » (3 scénarios, décisions en 12 secondes sur la voilure, la route, l’équipage et la sécurité), 5 badges.<br>v0.8 (15/12/2026) : nouvel accueil en tableau de bord (défi du jour, accès direct au Permis, aux jeux et à la régate du jour, modules rangés en 6 thèmes), vitesse du temps réglable dans le simulateur de régate (×1 à ×20, ×10 par défaut, temps et défis toujours comparables), suivi de la conso IA (budget du jour et du mois, mes quotas), retouches iPhone (zones tactiles de 44 px, encoches et barre d’accueil).<br>v0.7 (15/12/2026) : jeu « Où est le vent ? », escape game « Nuit de brume », culture marine (dico des marins, légendes et records, pavillons du code international avec ton prénom en pavillons), mode à bord (chrono de départ, compas, check-lists vocales), 6 badges.</p><p class="small">v0.6 (15/12/2026) : simulateur de régate (vent qui tourne, risées, polaires, foc et spi, fantôme, course du jour, défis entre amis par lien), module « Apprendre avec Virtual Regatta » (8 fiches, polaire interactive, 5 types d’exercices, 22 questions), 3 nouveaux badges.<br>v0.5 (15/12/2026) : module Permis côtier et hauturier (11 fiches, 151 questions corrigées, examen blanc de 40 questions, 8 types de calculs hauturiers, ressources officielles), 2 nouveaux badges.<br>v0.4 (14/12/2026) : analyse photo des éléments du bateau, assistant « chef de bord » (IA, en ligne), défi du jour avec série de jours, 2 nouveaux badges.<br>v0.3 (13/12/2026) : nouveau nom Choque&amp;Borde, module Sécurité et homme à la mer, quiz adaptatif (révision espacée), niveaux et badges, 4 mini-jeux, 10 mises en situation, fiche à bord.<br>v0.2 (13/12/2026) : public équipier, bascule monocoque / catamaran, rôle de l'équipier, comparatif mono/cata, modules Mouillage et Port, quiz à 24 questions, app installable hors ligne.<br>v0.1 (11/12/2026) : allures, vocabulaire, réglages et penons, vent apparent, cap, manœuvres, voilure, 7 nœuds, quiz 12 questions.</p></details>
 </div></footer>
 
 <script>
@@ -1459,35 +1463,15 @@ async function api(path,body){let r;try{r=await fetch(path,{method:"POST",header
  if(!r.ok)throw new Error(d.error||`Erreur ${r.status}`);return d}
 
 /* ---------- Analyse photo ---------- */
-async function shrink(file){let src;try{src=await createImageBitmap(file,{imageOrientation:"from-image"})}catch{src=await new Promise((ok,ko)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=ko;im.src=URL.createObjectURL(file)})}
+async function shrink(file){let src;try{src=await createImageBitmap(file,{imageOrientation:"from-image"})}catch{src=await new Promise((ok,ko)=>{const im=new Image();const url=URL.createObjectURL(file);im.onload=()=>{URL.revokeObjectURL(url);ok(im)};im.onerror=()=>{URL.revokeObjectURL(url);ko(Error("Image illisible"))};im.src=url})}
  const w=src.width,h=src.height,k=Math.min(1,1280/Math.max(w,h)),cv=document.createElement("canvas");cv.width=Math.round(w*k);cv.height=Math.round(h*k);
- cv.getContext("2d").drawImage(src,0,0,cv.width,cv.height);return cv.toDataURL("image/jpeg",.8)}
+ cv.getContext("2d").drawImage(src,0,0,cv.width,cv.height);const result=cv.toDataURL("image/jpeg",.8);src.close?.();return result}
 const CERT={"sûr":"t","probable":"n","incertain":"b"};
 function phShow(d){$("phR").innerHTML=`<div class="card"><p style="font-weight:600">${esc(d.vue)}</p>
  ${(d.elements||[]).map(e=>`<div class="note"><div class="row" style="justify-content:space-between"><b>${esc(e.nom)}</b><span class="tag ${CERT[e.certitude]||"n"}">${esc(e.certitude)}</span></div><p class="small" style="margin:4px 0 0">${esc(e.role)}</p><p class="small" style="margin:2px 0 0"><b>À vérifier :</b> ${esc(e.a_verifier)}</p></div>`).join("")||'<p class="small mut">Aucun élément reconnu.</p>'}
  ${(d.securite||[]).length?`<h3 style="margin-top:12px">Sécurité</h3><ul class="small">${d.securite.map(s=>`<li>${esc(s)}</li>`).join("")}</ul>`:""}
  ${d.question?`<p class="small"><b>Pour vérifier :</b> ${esc(d.question)}</p>`:""}
  <p class="small mut">Analyse automatique : peut se tromper, à confirmer avec le chef de bord.</p></div>`}
-async function phSend(img){$("phS").textContent="Analyse en cours… (10 à 30 secondes)";$("phR").innerHTML="";
- try{const d=await api("/api/analyse",{image:img,bateau:BT});store.set("phPend",null);phShow(d);$("phS").textContent="Analyse terminée."+(d.restant!=null?(d.restant?` Encore ${d.restant} analyse${d.restant>1?"s":""} aujourd'hui.`:" C'était ta dernière analyse du jour."):"");gain(5,"Analyse photo");if($("iaB").querySelector(".ia-g"))iaLoad()}
- catch(e){$("phS").textContent=e.message;if(!navigator.onLine){store.set("phPend",img);$("phS").textContent="Hors ligne : la photo reste sur cet appareil. Relancez son analyse après reconnexion."}}}
-$("phF").onchange=async e=>{const f=e.target.files[0];if(!f)return;$("phS").textContent="Préparation de la photo…";
- try{const img=await shrink(f);$("phI").src=img;$("phI").hidden=false;await phSend(img)}catch{$("phS").textContent="Impossible de lire cette image."}e.target.value=""};
-function pendingPhoto(){const p=store.get("phPend",null);if(!p)return;$("phI").src=p;$("phI").hidden=false;const b=document.getElementById("phRetry");b.hidden=false;$("phS").textContent="Photo conservée localement. Appuyez sur Relancer pour envoyer.";}
-$("phRetry").onclick=()=>{const p=store.get("phPend",null);if(p&&navigator.onLine){$("phRetry").hidden=true;phSend(p)}else $("phS").textContent="Connexion requise."};
-addEventListener("online",pendingPhoto);pendingPhoto();
-
-/* ---------- Assistant chef de bord ---------- */
-const chat=store.get("chat",[]);let chBusy=false;
-const SUG=["Pourquoi choque-t-on le hale-bas avant un ris ?","Que dois-je faire si le bateau gîte trop ?","Comment savoir si l'ancre a croché ?","Quelle différence entre une garde et une pointe ?"];
-function chDraw(){$("chL").innerHTML=chat.length?chat.map(m=>`<div class="msg ${m.role==="user"?"me":"cb"}">${esc(m.content)}</div>`).join(""):'<p class="small mut">Pas encore de question. Essaie une suggestion ci-dessous.</p>';
- $("chSug").innerHTML=chat.length?"":SUG.map(s=>`<button class="small" data-s="${esc(s)}">${esc(s)}</button>`).join("");
- $("chB").disabled=chBusy;$("chL").scrollTop=$("chL").scrollHeight}
-async function chAsk(q){q=q.trim();if(!q||chBusy)return;chat.push({role:"user",content:q});chBusy=true;$("chS").textContent="Le chef de bord réfléchit…";chDraw();
- try{const d=await api("/api/assistant",{messages:chat.slice(-12),bateau:BT});chat.push({role:"assistant",content:d.reponse});$("chS").textContent=d.restant!=null?(d.restant?`Encore ${d.restant} question${d.restant>1?"s":""} aujourd'hui.`:"C'était ta dernière question du jour."):"";
-  prog.st.questions=(prog.st.questions||0)+1;save();if($("iaB").querySelector(".ia-g"))iaLoad();if(prog.st.questions<=20)gain(2);checkB()}
- catch(e){chat.pop();$("chS").textContent=e.message;$("chI").value=q}
- chBusy=false;while(chat.length>20)chat.splice(0,2);store.set("chat",chat);chDraw()}
 /* ---------- Suivi de la conso IA (lecture seule) ---------- */
 async function iaLoad(){const B=$("iaB");B.innerHTML='<p class="small mut">Lecture des compteurs…</p>';
  let r,d;try{r=await fetch("/api/conso",{cache:"no-store"})}catch{B.innerHTML=`<p class="small">${navigator.onLine?"Le service ne répond pas. Réessayez.":"Hors ligne : le suivi revient avec la connexion."}</p>`;return}
@@ -1500,11 +1484,7 @@ async function iaLoad(){const B=$("iaB");B.innerHTML='<p class="small mut">Lectu
  B.innerHTML=`<div class="ia-g">${L("Budget du jour (toute l'app)",d.jour.usd,d.jour.plafond,usd)}${L("Budget du mois (toute l'app)",d.mois.usd,d.mois.plafond,usd)}${L("Mes questions aujourd'hui",d.moi.questions.utilisees,d.moi.questions.max,n)}${L("Mes analyses photo aujourd'hui",d.moi.photos.utilisees,d.moi.photos.max,n)}</div>
  <p class="small mut">${d.mois.appels} appel${d.mois.appels>1?"s":""} ce mois-ci · modèle ${esc(String(d.modele||"").replace(/^claude-/,"").replace(/-(\d+)-(\d+)$/," $1.$2").replace(/^./,c=>c.toUpperCase()))} · ${new Date().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})}</p>`}
 $("iaR").onclick=iaLoad;
-$("chF").onsubmit=e=>{e.preventDefault();const q=$("chI").value;$("chI").value="";chAsk(q)};
-$("chSug").onclick=e=>{const s=e.target.dataset.s;if(s)chAsk(s)};
-$("chClr").onclick=()=>{chat.length=0;store.set("chat",chat);$("chS").textContent="";chDraw()};
-const netState=()=>{const off=!navigator.onLine;$("chI").disabled=off;$("chB").disabled=off||chBusy;if(off)$("chS").textContent="Hors ligne : l'assistant revient avec la connexion.";else if(/^Hors ligne/.test($("chS").textContent))$("chS").textContent=""};
-addEventListener("online",netState);addEventListener("offline",netState);chDraw();netState();
+window.CBCoachLegacy={shrink,showPhoto:phShow,rewardPhoto(){gain(5,"Analyse photo");if($("iaB").querySelector(".ia-g"))iaLoad()},rewardQuestion(){prog.st.questions=(prog.st.questions||0)+1;save();if($("iaB").querySelector(".ia-g"))iaLoad();if(prog.st.questions<=20)gain(2);checkB()}};
 
 /* ---------- Type de bateau ---------- */
 const segB=[...document.querySelectorAll('.seg button')];
@@ -1549,6 +1529,7 @@ window.CB={gain,check:checkB,stats:()=>({xp:xpTot(),mastered:mastered(),question
 <script src="modules/illustrations.js"></script>
 <script src="modules/voyage-data.js"></script>
 <script src="modules/voyage.js"></script>
+<script src="modules/coach.js"></script>
 <script src="core/shell.js"></script>
 </body>
 </html>
