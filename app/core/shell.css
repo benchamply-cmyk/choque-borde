@@ -59,3 +59,5 @@
 }
 @media(max-width:370px){.cb-brand strong{font-size:17px}.cb-brand img{width:30px;height:30px}.cb-head{gap:4px}.cb-head a.cb-action{font-size:12px;padding:6px}.cb-tabs a{font-size:12px}}
 @media(prefers-reduced-motion:reduce){.cb-app *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+.wx-lesson{margin:12px 0}.wx-lesson summary{min-height:44px}.wx-sim,.wx-question{margin:12px 0}.wx-question .row{margin-top:8px}.cb-illustration{margin:16px 0;max-width:680px}.cb-illustration svg,.wx-sim svg{max-width:680px;margin:auto}

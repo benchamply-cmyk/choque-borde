@@ -9,7 +9,7 @@ const write=(key,v)=>{try{CBStorage.writeRaw('voile-'+key,JSON.stringify(v));}ca
 const normalize=s=>String(s??'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/œ/g,'oe').replace(/æ/g,'ae').replace(/[’']/g,' ').replace(/\s+/g,' ').trim();
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const groups=[
- {id:'learn',label:'Cours',desc:'Comprendre les fondamentaux, les manœuvres, le permis et la culture marine.',ids:['allures','bases','reglages','vent','cap','manoeuvres','voilure','mouillage','port','noeuds','permis','culture']},
+ {id:'learn',label:'Cours',desc:'Comprendre les fondamentaux, les manœuvres, le permis et la culture marine.',ids:['allures','bases','reglages','vent','cap','manoeuvres','voilure','mouillage','port','noeuds','permis','culture','meteo']},
  {id:'practice',label:'Pratique',desc:'Évaluer ses connaissances et s’entraîner avec les moteurs historiques.',ids:['quiz','scenarios','regate','vr','jeux','ouvent','escape','tempete','armateur']},
  {id:'aboard',label:'À bord',desc:'Outils, sécurité et assistance. Les fonctions IA nécessitent Internet.',ids:['abord','securite','fiche','photo','assistant']},
  {id:'profile',label:'Livret',desc:'Progression, favoris, préférences et sauvegardes locales.',ids:['livret']}
@@ -26,6 +26,7 @@ const meta={
  port:['Manœuvres','Débutant','Comprendre l’accostage et l’amarrage.','amarre garde défense ponton','jeux'],
  noeuds:['Manœuvres','Débutant','Apprendre les sept nœuds essentiels.','noeud nœud cordage chaise cabestan','quiz'],
  permis:['Permis','Intermédiaire','Réviser le côtier et le hauturier.','examen ripam balisage carte calcul','quiz'],
+ meteo:['Météo marine','Tous niveaux','Lire les bulletins, comprendre les systèmes et observer les conditions.','météo pression isobare front houle nuages beaufort rafales bulletin','vent'],
  culture:['Culture','Tous niveaux','Apprendre vocabulaire, légendes et pavillons.','dico pavillon code international','escape'],
  quiz:['Évaluation','Tous niveaux','Réviser les questions et mesurer leur maîtrise.','question score test révision','allures'],
  scenarios:['Situations','Intermédiaire','Choisir des réactions adaptées à des situations nautiques.','que fais tu urgence décision','securite'],
@@ -49,7 +50,7 @@ const catalog=groups.flatMap(g=>g.ids.map(id=>{
  const section=$(id),m=meta[id],title=section.querySelector('h2')?.textContent.trim()||id;
  return {id,title,group:g.id,category:m[0],level:m[1],objective:m[2],keywords:m[3],related:m[4],text:normalize(title+' '+m.join(' ')+' '+section.textContent)};
 }));
-if(catalog.length!==27||new Set(catalog.map(x=>x.id)).size!==27||originalSections.some(s=>!catalog.some(m=>m.id===s.id)))throw Error('Catalogue V1 incomplet');
+if(catalog.length!==28||new Set(catalog.map(x=>x.id)).size!==28||originalSections.some(s=>!catalog.some(m=>m.id===s.id)))throw Error('Catalogue V1 incomplet');
 const byId=new Map(catalog.map(m=>[m.id,m]));
 const path=id=>{const m=byId.get(id);return m?'#/'+m.group+'/'+m.id:'#/home';};
 const navs=[['home','Accueil','<path d="M3 11 12 3l9 8v10H5V11m4 10v-7h6v7"/>'],['learn','Cours','<path d="M3 5h7l2 2 2-2h7v15h-7l-2 2-2-2H3zM12 7v15"/>'],['practice','Pratique','<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 6-7"/>'],['aboard','À bord','<circle cx="12" cy="12" r="9"/><path d="m16 8-2 6-6 2 2-6z"/>'],['profile','Livret','<path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h4"/>']];
@@ -107,7 +108,7 @@ function groupPage(id){
  return result;
 }
 function searchPage(){
- return '<div class="cb-search"><h1>Recherche globale</h1><p class="mut">Recherche locale dans les titres, textes visibles et mots-clés des 27 modules. Pas d’appel réseau.</p><label for="cb-query">Rechercher un cours, un terme ou un outil</label><input id="cb-query" type="search" value="'+esc(query)+'" placeholder="nœud, vent apparent, mouillage…"><label for="cb-filter">Catégorie</label><select id="cb-filter"><option value="all">Toutes</option>'+groups.map(g=>'<option value="'+g.id+'"'+(filter===g.id?' selected':'')+'>'+g.label+'</option>').join('')+'</select><label class="row"><input type="checkbox" id="cb-only-fav" '+(onlyFavorites?'checked':'')+'> Favoris uniquement</label><p id="cb-results-count" role="status"></p><div id="cb-results"></div></div>';
+ return '<div class="cb-search"><h1>Recherche globale</h1><p class="mut">Recherche locale dans les titres, textes visibles et mots-clés des modules historiques et de la météo. Pas d’appel réseau.</p><label for="cb-query">Rechercher un cours, un terme ou un outil</label><input id="cb-query" type="search" value="'+esc(query)+'" placeholder="nœud, vent apparent, mouillage…"><label for="cb-filter">Catégorie</label><select id="cb-filter"><option value="all">Toutes</option>'+groups.map(g=>'<option value="'+g.id+'"'+(filter===g.id?' selected':'')+'>'+g.label+'</option>').join('')+'</select><label class="row"><input type="checkbox" id="cb-only-fav" '+(onlyFavorites?'checked':'')+'> Favoris uniquement</label><p id="cb-results-count" role="status"></p><div id="cb-results"></div></div>';
 }
 function results(){
  const words=normalize(query).split(' ').filter(Boolean);
