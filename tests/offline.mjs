@@ -132,6 +132,40 @@ try{
     await q.reload();await q.evaluate(()=>CBStorage.ready);assert.equal(await q.evaluate(()=>CBStorage.held()),false);
     await recovery.close();
   });
+  await check('Perte partielle : ancien miroir préservé sur deux relances',async()=>{
+    const recovery=await b.newContext(),q=await recovery.newPage();
+    await q.goto(base+'/index.html');await waitReady(q);
+    await q.evaluate(async()=>{await CBStorage.ready;CBStorage.writeRaw('voile-best','31');CBStorage.writeRaw('voile-type','"cata"');await CBStorage.flush();localStorage.removeItem('voile-best');});
+    await q.reload();await q.evaluate(()=>CBStorage.ready);
+    assert(await q.evaluate(()=>CBStorage.held()));assert(await q.locator('#cb-recovery-alert').isVisible());
+    await q.evaluate(async()=>{CBStorage.writeRaw('voile-best','1');await CBStorage.flush();});
+    await q.reload();await q.evaluate(()=>CBStorage.ready);
+    const saved=await q.evaluate(()=>CBStorage.saved());
+    assert.equal(saved.records['voile-best'],'31');assert.equal(saved.records['voile-type'],'"cata"');
+    await q.evaluate(x=>CBStorage.restore(x),saved);
+    await q.reload();await q.evaluate(()=>CBStorage.ready);assert.equal(await q.evaluate(()=>CBStorage.held()),false);
+    assert.equal(await q.evaluate(()=>localStorage.getItem('voile-best')),'31');
+    await recovery.close();
+  });
+  await check('Restauration interrompue : marqueur durable et miroir préservé',async()=>{
+    const recovery=await b.newContext(),q=await recovery.newPage();
+    await q.goto(base+'/index.html');await waitReady(q);
+    await q.evaluate(async()=>{await CBStorage.ready;CBStorage.writeRaw('voile-best','42');await CBStorage.flush();
+      await new Promise((ok,ko)=>{const r=indexedDB.open('choque-borde-storage',1);r.onsuccess=()=>{const db=r.result,tx=db.transaction('snapshots','readwrite');tx.objectStore('snapshots').put(true,'restore-pending');tx.oncomplete=()=>{db.close();ok();};tx.onerror=ko;};r.onerror=ko;});
+      localStorage.setItem('voile-best','2');
+    });
+    await q.reload();await q.evaluate(()=>CBStorage.ready);assert(await q.evaluate(()=>CBStorage.held()));
+    const saved=await q.evaluate(()=>CBStorage.saved());assert.equal(saved.records['voile-best'],'42');
+    await q.evaluate(x=>CBStorage.restore(x),saved);await q.reload();await q.evaluate(()=>CBStorage.ready);assert.equal(await q.evaluate(()=>CBStorage.held()),false);
+    await recovery.close();
+  });
+  await check('Asset corrompu : ne sert pas le contenu altéré, répare en ligne',async()=>{
+    const fresh=await b.newContext(),q=await fresh.newPage();await q.goto(base+'/index.html');await waitReady(q);
+    await q.evaluate(async release=>{const c=await caches.open('cb-offline-'+release);await c.put('/fonts/Barlow-Regular.ttf',new Response('bad'));},inventory.release);
+    const result=await q.evaluate(async()=>{const r=await fetch('/fonts/Barlow-Regular.ttf');return {status:r.status,size:(await r.arrayBuffer()).byteLength};});
+    assert.equal(result.status,200);assert.equal(result.size,inventory.assets.find(a=>a.path==='fonts/Barlow-Regular.ttf').bytes);
+    assert.equal((await status(q)).ready,true);await fresh.close();
+  });
   await check('Installation échouée : asset HTTP 500, jamais prêt',async()=>{
     corruptInstall=true;const bad=await b.newContext(),q=await bad.newPage();
     await q.goto(base+'/manifest.webmanifest');

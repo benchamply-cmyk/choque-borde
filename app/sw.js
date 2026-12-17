@@ -78,7 +78,12 @@ self.addEventListener('fetch',e=>{
   e.respondWith((async()=>{
     const c=await caches.open(V);
     const cached=await c.match(key);
-    if(cached)return cached;
+    if(cached){
+      if(key===manifestURL){if(await cached.clone().text()===manifestBody)return cached;}
+      else if(await valid(cached,ASSETS.get(key)))return cached;
+      // Do not execute corrupted assets; recover from network only if identical.
+      await c.delete(key);
+    }
     // Recover only an identical asset, never cache a newer release or HTTP error.
     if(key===manifestURL)return new Response(manifestBody,{headers:{'Content-Type':'text/javascript; charset=utf-8'}});
     try{

@@ -19,8 +19,8 @@ const version=JSON.parse(readFileSync(new URL('../package.json',import.meta.url)
 const lock=JSON.parse(readFileSync(new URL('../package-lock.json',import.meta.url)));
 const inventory=JSON.parse(readFileSync(RC+'offline-manifest.js','utf8').replace(/^globalThis.CB_OFFLINE=/,'').trim().replace(/;$/,''));
 await check('Version RC cohérente (package, lock, affichage, manifeste)',()=>{
- assert.equal(version.version,'1.0.0-rc.1');assert.equal(lock.version,version.version);assert.equal(lock.packages[''].version,version.version);
- assert.match(readFileSync(RC+'index.html','utf8'),/V1\.0 RC1/);assert.match(readFileSync(RC+'core/shell.js','utf8'),/Version 1\.0 RC1/);
+ assert.equal(version.version,'1.0.1');assert.equal(lock.version,version.version);assert.equal(lock.packages[''].version,version.version);
+ assert.match(readFileSync(RC+'index.html','utf8'),/V1\.0\.1/);assert.match(readFileSync(RC+'core/shell.js','utf8'),/Version 1\.0\.1/);
  assert.equal(JSON.parse(readFileSync(RC+'manifest.webmanifest','utf8')).start_url,'./index.html');
 });
 const env=process.env.CB_PREVIEW_AI_ENABLED;delete process.env.CB_PREVIEW_AI_ENABLED;
@@ -126,5 +126,23 @@ try{
  });
  await check('Aucune erreur JavaScript sur le parcours V0.9 → RC',()=>assert.deepEqual(errors,[]));
  await ctx.close();
+ await check('Mise à jour V1.0 déployée → V1.0.1 : progression et cache conservés',async()=>{
+  const deployed='6af36eadb436d1fb5af20adc0bdecd483a5fbd66';
+  const dir=resolve(tmp,'v1');execFileSync('mkdir',['-p',dir]);execFileSync('tar',['-xf','-','-C',dir],{input:execFileSync('git',['archive',deployed,'app'],{maxBuffer:20*1024*1024})});
+  root=resolve(dir,'app');const c=await b.newContext({viewport:{width:390,height:844}});let page=await c.newPage();
+  try{
+   await page.goto(base+'/');await page.waitForFunction(()=>window.CBOffline?.status()?.ready===true,null,{timeout:30000});
+   const previous=await page.evaluate(async()=>{await CBStorage.ready;CBStorage.writeRaw('voile-best','73');CBStorage.writeRaw('voile-type','"cata"');await CBStorage.flush();return CBOffline.status().release;});
+   assert.notEqual(previous,inventory.release);
+   root=RC;
+   await page.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();await r.update();});
+   await page.waitForFunction(async()=>!!(await navigator.serviceWorker.getRegistration())?.waiting,null,{timeout:30000});
+   await page.close();await new Promise(r=>setTimeout(r,2000));page=await c.newPage();
+   await page.goto(base+'/');await page.waitForFunction(()=>window.CBOffline?.status()?.ready===true,null,{timeout:30000});
+   const result=await page.evaluate(async()=>{await CBStorage.ready;await CBStorage.flush();return {cache:CBOffline.status().release,held:CBStorage.held(),local:CBStorage.snapshot(),saved:(await CBStorage.saved()).records};});
+   assert.equal(result.cache,inventory.release);assert.equal(result.held,false);assert.equal(result.local['voile-best'],'73');assert.equal(result.saved['voile-best'],'73');assert.equal(result.local['voile-type'],'"cata"');
+   await c.setOffline(true);await page.close();page=await c.newPage();await page.goto(base+'/#/learn/meteo');await page.waitForFunction(()=>window.CBShell?.active()==='meteo');assert(await page.locator('#meteo').isVisible());assert.equal(paid,0);
+  }finally{await c.close();}
+ });
 }finally{if(b)await b.close();if(server)await new Promise(r=>server.close(r));rmSync(tmp,{recursive:true,force:true});}
 
