@@ -121,10 +121,15 @@ try{
     await q.evaluate(()=>{for(const k of Object.keys(CBStorage.snapshot()))localStorage.removeItem(k);});
     await q.reload();await q.evaluate(()=>CBStorage.ready);
     assert(await q.evaluate(()=>CBStorage.held()));
+    // New default writes after recovery must not overwrite the old snapshot, even after another launch.
+    await q.evaluate(async()=>{CBStorage.writeRaw('voile-best','1');await CBStorage.flush();});
+    await q.reload();await q.evaluate(()=>CBStorage.ready);
+    assert(await q.evaluate(()=>CBStorage.held()));
     const saved=await q.evaluate(()=>CBStorage.saved());
     assert.equal(saved.records['voile-best'],'31');
     await q.evaluate(x=>CBStorage.restore(x),saved);
     assert.equal(await q.evaluate(()=>localStorage.getItem('voile-best')),'31');
+    await q.reload();await q.evaluate(()=>CBStorage.ready);assert.equal(await q.evaluate(()=>CBStorage.held()),false);
     await recovery.close();
   });
   await check('Installation échouée : asset HTTP 500, jamais prêt',async()=>{

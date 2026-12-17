@@ -1,5 +1,5 @@
 // Strict allowlist: context and extracts assembled on the server, not from arbitrary client text.
-import { ask, fail, json, sameOrigin, MODEL } from "../lib/claude.mjs";
+import { ask, fail, json, sameOrigin, MODEL, previewPaidBlocked, previewBlocked } from "../lib/claude.mjs";
 import { check } from "../lib/quota.mjs";
 import D from "../../app/modules/coach-data.js";
 const MAX_BODY=40000, MAX_TURNS=12, MAX_CHARS=1500;
@@ -32,6 +32,7 @@ export function createHandler({askModel=ask,checkQuota=check}={}){
   const {messages,context:c}=input,q=messages.at(-1).content;
   // Conservative deterministic redirect for apparent current emergencies, no quota or model call.
   if(D.emergency(q))return json({reponse:D.urgentText,mode:"orientation",references:["securite","fiche"]});
+  if(previewPaidBlocked(context))return previewBlocked();
   const refs=D.find(q,c.module);
   const known=refs.map(x=>x.id);
   const contextText="Contexte pédagogique autorisé : "+JSON.stringify(c)+"\nRepères disponibles (ne pas les présenter comme des sources officielles ni inventer d’autres références) :\n"+refs.map(x=>x.title+": "+x.text).join("\n");

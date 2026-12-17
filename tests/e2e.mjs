@@ -1,10 +1,20 @@
 // Test de bout en bout : charge l'app, parcourt les onglets en monocoque et catamaran,
 // termine le quiz, vérifie l'absence d'erreur JS, puis le fonctionnement hors ligne.
 import { chromium } from 'playwright';
-import { spawn } from 'node:child_process';
-const port = 8766, url = `http://localhost:${port}/index.html`;
-const srv = spawn('npx', ['--yes', 'http-server', 'app', '-p', String(port), '-s', '-c-1'], { stdio: 'ignore' });
-await new Promise(r => setTimeout(r, 2500));
+import {createServer} from 'node:http';
+import {readFileSync,existsSync,statSync} from 'node:fs';
+import {resolve,extname,sep} from 'node:path';
+import {fileURLToPath} from 'node:url';
+const root=fileURLToPath(new URL('../app/',import.meta.url));
+const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css','.json':'application/json','.webmanifest':'application/manifest+json','.png':'image/png','.svg':'image/svg+xml','.ttf':'font/ttf','.txt':'text/plain'};
+const srv=createServer((req,res)=>{
+ let path=new URL(req.url,'http://localhost').pathname;if(path.endsWith('/'))path+='index.html';
+ const file=resolve(root,'.'+path);
+ if(!file.startsWith(resolve(root)+sep)||!existsSync(file)||!statSync(file).isFile()){res.writeHead(404);res.end();return;}
+ res.writeHead(200,{'Content-Type':types[extname(file)]||'application/octet-stream','Cache-Control':'no-store'});res.end(readFileSync(file));
+});
+await new Promise(r=>srv.listen(0,'127.0.0.1',r));
+const port=srv.address().port, url='http://127.0.0.1:'+port+'/index.html';
 const errs = []; let fail = 0;
 const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c) fail++; };
 const b = await chromium.launch();
@@ -177,7 +187,7 @@ try {
     ok(await p.evaluate(() => document.documentElement.scrollWidth) <= 390, 'régate : pas de débordement');
     const q = await b.newContext({ viewport: { width: 390, height: 844 } }); const p2 = await q.newPage(); await p2.addInitScript(()=>{window.__CB_LEGACY=true;});
     p2.on('pageerror', e => errs.push(`défi: ${e.message}`));
-    await p2.goto(link.replace(/^https?:\/\/[^/]+/, `http://localhost:${port}`).replace('Ben', 'Ami%20%3Cb%3E')); await p2.waitForTimeout(700);
+    await p2.goto(link.replace(/^https?:\/\/[^/]+/, `http://127.0.0.1:${port}`).replace('Ben', 'Ami%20%3Cb%3E')); await p2.waitForTimeout(700);
     ok(/joué en temps ×20/.test(await p2.textContent('#rgDefi')), 'défi : vitesse de l\'ami indiquée');
     ok(/Défi reçu/.test(await p2.textContent('#rgDefi')) && (await p2.innerHTML('#rgDefi')).includes('Ami &lt;b&gt;'), 'défi : bandeau affiché et échappé');
     ok(!/\?r=/.test(p2.url()), 'défi : adresse nettoyée');
@@ -337,6 +347,6 @@ try {
   ok(await p.evaluate(() => navigator.serviceWorker.getRegistration().then(r => !!r?.active)), 'service worker actif');
   await ctx.setOffline(true); await p.reload();
   ok((await p.textContent('h1'))?.length > 0, 'page servie hors ligne');
-} finally { await b.close(); srv.kill(); }
+} finally { await b.close(); await new Promise(r=>srv.close(r)); }
 ok(errs.length === 0, 'aucune erreur JavaScript' + (errs.length ? ' : ' + errs.join(' | ') : ''));
 process.exit(fail ? 1 : 0);
