@@ -25,13 +25,13 @@ try{
  const ctx=await b.newContext({viewport:{width:390,height:844}});
  const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));await p.goto(base+'/');await ready(p);
  await check('Nouvelle interface par défaut, cinq onglets, progression initiale à zéro',async()=>{
-   assert.equal(await p.locator('.cb-tabs a').count(),5);assert.equal(await p.evaluate(()=>CBShell.catalog.length),28);
+   assert.equal(await p.locator('.cb-tabs a').count(),5);assert.equal(await p.evaluate(()=>CBShell.catalog.length),30);
    assert.equal(await p.evaluate(()=>CBShell.snapshot().pct),0);
    assert.equal(await p.locator('section[id]:visible').count(),1);assert.equal(await p.locator('section[id]:visible').getAttribute('id'),'accueil');
    assert.equal(await p.locator('#cb-page [role=progressbar]').getAttribute('aria-valuenow'),'0');
  });
  const catalog=await p.evaluate(()=>CBShell.catalog.map(({id,group})=>({id,group})));
- await check('27 liens historiques + météo et vues indépendantes',async()=>{
+ await check('27 liens historiques + 3 nouveaux modules et vues indépendantes',async()=>{
    for(const {id,group} of catalog){await p.evaluate(id=>{location.hash='#'+id;},id);await p.waitForFunction(id=>CBShell.active()===id,id);
       assert.equal(await p.locator('section[id]:visible').count(),1,id);assert(await p.locator('#'+id).isVisible(),id);
       assert.equal(await p.locator('[data-cb-tab="'+group+'"]').getAttribute('aria-current'),'page',id);

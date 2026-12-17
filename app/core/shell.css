@@ -61,3 +61,15 @@
 @media(prefers-reduced-motion:reduce){.cb-app *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 
 .wx-lesson{margin:12px 0}.wx-lesson summary{min-height:44px}.wx-sim,.wx-question{margin:12px 0}.wx-question .row{margin-top:8px}.cb-illustration{margin:16px 0;max-width:680px}.cb-illustration svg,.wx-sim svg{max-width:680px;margin:auto}
+
+.cb-v-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px}
+.cb-v-field{display:flex;flex-direction:column;gap:4px;min-width:0;margin:6px 0}
+.cb-v-field input,.cb-v-field select,.cb-v-field textarea{max-width:100%;width:100%;min-width:0;min-height:44px;font-size:16px;box-sizing:border-box}
+.cb-v-field textarea{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px;resize:vertical}
+.cb-v-form fieldset{border:1px solid var(--line);padding:10px;margin:12px 0;min-width:0}
+.cb-v-check{display:flex;align-items:center;gap:8px;min-height:44px}
+.cb-v-check input{flex:0 0 auto;width:20px;height:20px}
+.cb-v-task{border-bottom:1px solid var(--line);padding:6px 0 12px}
+.cb-v-log,.cb-v-summary{overflow-wrap:anywhere;white-space:normal}
+.cb-v-photo{display:block;max-width:100%;height:auto;max-height:420px;object-fit:contain}
+#cbTripBody .card,#cbBoatBody .card{margin:12px 0}

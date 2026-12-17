@@ -1,6 +1,6 @@
 {
   "name": "choque-borde",
-  "version": "0.9.0",
+  "version": "1.0.0-rc.1",
   "private": true,
   "description": "Choque&Borde : formation équipier voile (monocoque et catamaran), PWA hors ligne.",
   "scripts": {
@@ -11,7 +11,10 @@
     "offline:manifest": "node tools/offline-manifest.mjs",
     "test:offline": "node tools/offline-manifest.mjs --check && node tests/offline.mjs",
     "test:shell": "node tests/shell.mjs",
-    "test:weather": "node tests/weather.mjs"
+    "test:weather": "node tests/weather.mjs",
+    "test:passage": "node tests/passage.mjs",
+    "test:coach": "node tests/coach.mjs",
+    "test:release": "node tests/release.mjs"
   },
   "devDependencies": {
     "playwright": "1.63.0"
