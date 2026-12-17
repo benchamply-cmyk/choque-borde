@@ -43,14 +43,14 @@ const meta={
  securite:['Sécurité','Tous niveaux','Réviser les procédures et les vérifications.','homme à la mer mob gilet secours','scenarios'],
  fiche:['Sécurité','Tous niveaux','Retrouver les fiches pratiques existantes.','vhf détresse fiche rappel','securite'],
  photo:['IA · en ligne','Tous niveaux','Identifier un équipement avec l’analyse photo existante.','image photo analyse internet','bases'],
- assistant:['IA · en ligne','Tous niveaux','Interroger l’assistant nautique historique.','chef de bord coach ia question','allures'],
+ assistant:['Coach · local / IA','Tous niveaux','Chercher dans les cours ou poser une question à l’IA.','chef de bord coach ia question','allures'],
  livret:['Progression','Tous niveaux','Retrouver les XP et badges historiques.','badge niveau score livret','quiz']
 };
 const sections=[...document.querySelectorAll('section[id]')];
 const originalSections=sections.filter(s=>s.id!=='accueil');
 const catalog=groups.flatMap(g=>g.ids.map(id=>{
  const section=$(id),m=meta[id],title=section.querySelector('h2')?.textContent.trim()||id;
- return {id,title,group:g.id,category:m[0],level:m[1],objective:m[2],keywords:m[3],related:m[4],text:normalize(title+' '+m.join(' ')+' '+(id==='traversee'||id==='bateau'?'':section.textContent))};
+ return {id,title,group:g.id,category:m[0],level:m[1],objective:m[2],keywords:m[3],related:m[4],text:normalize(title+' '+m.join(' ')+' '+(['traversee','bateau','assistant','photo'].includes(id)?'':section.textContent))};
 }));
 if(catalog.length!==30||new Set(catalog.map(x=>x.id)).size!==30||originalSections.some(s=>!catalog.some(m=>m.id===s.id)))throw Error('Catalogue V1 incomplet');
 const byId=new Map(catalog.map(m=>[m.id,m]));
@@ -155,6 +155,7 @@ function render({focus=true}={}){
    if(m.group==='learn'||m.group==='practice'){prefs.last=m.id;save();}
    window.CB?.visit?.(m.id);
    context.innerHTML='<div class="cb-strip"><a class="cb-secondary" href="#/'+m.group+'">← '+esc(groups.find(g=>g.id===m.group).label)+'</a><button type="button" class="cb-star" data-fav="'+m.id+'" aria-label="Favori" aria-pressed="'+prefs.favorites.includes(m.id)+'">'+(prefs.favorites.includes(m.id)?'★':'☆')+'</button><span class="cb-status">'+esc(m.category)+' · '+esc(m.level)+'</span></div><p class="mut">'+esc(m.objective)+'</p>'+(m.related?'<p><a class="cb-secondary" href="'+path(m.related)+'">Activité liée : '+esc(byId.get(m.related).title)+'</a></p>':'');
+   if(m.id!=='assistant'&&window.CBCoach&&Object.hasOwn(window.CBCoachData.byId,m.id)){const a=document.createElement('a');a.className='cb-secondary';a.href='#/aboard/assistant';a.textContent='Question au Coach';a.addEventListener('click',()=>CBCoach.setModule(m.id));context.append(a);}
    document.dispatchEvent(new CustomEvent('cb-view-enter',{detail:{id:m.id}}));
  }else if(next==='home')page.innerHTML=home();
  else if(next==='search'){page.innerHTML=searchPage();results();}

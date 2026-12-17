@@ -103,9 +103,9 @@ const post = (u, body, headers = {}) => new Request('https://x.test' + u, { meth
 const fa = (await import(join(fdir, 'analyse.mjs'))).default, fb = (await import(join(fdir, 'assistant.mjs'))).default;
 ok((await fa(post('/api/analyse', {}))).status === 400, 'analyse : refuse une requête sans photo');
 ok((await fa(post('/api/analyse', { image: 'x'.repeat(3_000_001) }))).status === 413, 'analyse : refuse une photo trop lourde');
-ok((await fa(post('/api/analyse', { image: 'abc' }))).status === 503, 'analyse : message clair sans clé API');
+ok((await fa(post('/api/analyse', { image: 'abc', bateau:'mono', consent:true }))).status === 503, 'analyse : message clair sans clé API');
 ok((await fb(post('/api/assistant', { messages: [] }))).status === 400, 'assistant : refuse une conversation vide');
-ok((await fb(post('/api/assistant', { messages: [{ role: 'user', content: 'Bonjour' }] }))).status === 503, 'assistant : message clair sans clé API');
+ok((await fb(post('/api/assistant', { consent:true, history:false, context:{module:null,level:null,bateau:null,revision:false}, messages: [{ role: 'user', content: 'Bonjour' }] }))).status === 503, 'assistant : message clair sans clé API');
 ok((await fb(post('/api/assistant', {}, { origin: 'https://autre.test' }))).status === 403, 'assistant : refuse une autre origine');
 ok((await fa(new Request('https://x.test/api/analyse'))).status === 405, 'analyse : refuse GET');
 // Quotas IA côté serveur (magasin en mémoire, sans Netlify)
@@ -125,7 +125,7 @@ ok((await fa(new Request('https://x.test/api/analyse'))).status === 405, 'analys
   const b2 = await Q.check('question', req('8.8.8.8'));
   ok(!b2.ok && /budget IA du (jour|mois)/.test(b2.error), 'quota : budget global épuisé, tout le monde est bloqué');
   // Fonction complète : refus 429 avant tout appel à l'API
-  ok((await fb(post('/api/assistant', { messages: [{ role: 'user', content: 'Bonjour' }] }, { 'x-nf-client-connection-ip': '1.2.3.4' }))).status === 429, 'assistant : quota atteint → 429 sans appel à l\'API');
+  ok((await fb(post('/api/assistant', { consent:true, history:false, context:{module:null,level:null,bateau:null,revision:false}, messages: [{ role: 'user', content: 'Bonjour' }] }, { 'x-nf-client-connection-ip': '1.2.3.4' }))).status === 429, 'assistant : quota atteint → 429 sans appel à l\'API');
   // Tableau de suivi : lecture seule, compteurs de la personne, aucune IP renvoyée
   const fc = (await import(join(fdir, 'conso.mjs'))).default;
   const get = (ip, h = {}) => new Request('https://x.test/api/conso', { headers: { 'x-nf-client-connection-ip': ip, ...h } });

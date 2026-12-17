@@ -80,18 +80,18 @@ try {
     await p.locator('#dfO button').first().click();
     ok(/demain/.test(await p.textContent('#dfE')), 'défi du jour : réponse enregistrée');
     ok(/1 jour/.test(await p.textContent('#dfS')), 'défi du jour : série à 1 jour');
-    await p.setInputFiles('#phF', 'app/icon-192.png');
+    await p.setInputFiles('#phF', 'app/icon-192.png'); await p.waitForSelector('#phRetry'); await p.check('#phConsent'); await p.click('#phRetry');
     await p.waitForSelector('#phR .note', { timeout: 5000 });
     ok(sent && /^data:image\/jpeg/.test(sent.image) && sent.bateau === 'mono', 'photo : réduite en JPEG et envoyée');
     ok((await p.innerHTML('#phR')).includes('Winch &lt;b&gt;'), 'photo : résultat affiché et échappé');
-    await p.locator('#chSug button').first().click();
+    await p.locator('#chSug button').first().click(); await p.check('#chConsent'); await p.click('#chB');
     await p.waitForSelector('.msg.cb', { timeout: 5000 });
     ok((await p.locator('.msg').count()) === 2, 'assistant : question et réponse affichées');
-    await p.fill('#chI', 'Et en catamaran ?'); await p.click('#chB');
+    await p.fill('#chI', 'Et en catamaran ?'); await p.check('#chHistory'); await p.check('#chConsent'); await p.click('#chB');
     await p.waitForFunction(() => document.querySelectorAll('.msg').length === 4);
     ok(true, 'assistant : conversation sur deux tours');
     await p.unroute('**/api/assistant'); await p.route('**/api/assistant', r => r.fulfill({ status: 503, json: { error: 'La clé API n\'est pas configurée sur Netlify (ANTHROPIC_API_KEY).' } }));
-    await p.fill('#chI', 'Test erreur'); await p.click('#chB');
+    await p.fill('#chI', 'Test erreur'); await p.check('#chConsent'); await p.click('#chB');
     await p.waitForFunction(() => /clé API/.test(document.getElementById('chS').textContent));
     ok((await p.inputValue('#chI')) === 'Test erreur', 'assistant : erreur affichée, question conservée');
     // Suivi de la conso IA

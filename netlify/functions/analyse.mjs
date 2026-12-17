@@ -32,7 +32,7 @@ const SCHEMA = {
 
 const SYSTEM = `Tu es moniteur de voile et tu formes un équipier débutant sur un voilier de croisière.
 On t'envoie une photo prise à bord. Identifie les éléments de gréement, d'accastillage et de sécurité visibles (par exemple winch, bloqueur, taquet, poulie, chariot d'écoute, hale-bas, enrouleur, filière, chandelier, davier, guindeau, bouée, etc.).
-Pour chaque élément : son nom en français marin, son rôle en une phrase simple, et ce que l'équipier doit vérifier ou faire avec.
+Pour chaque élément : son nom en français marin, son rôle en une phrase simple, et les éléments à faire confirmer par le chef de bord. Ne valide jamais l’état, la sécurité, une réparation ou l’usage réel d’un équipement.
 Mets "incertain" quand la photo ne permet pas d'être sûr ; n'invente pas d'éléments que tu ne vois pas.
 Ajoute les points de sécurité utiles (doigts près d'un winch, cordage sous tension, etc.).
 Si la photo ne montre pas un bateau, dis-le dans "vue" et laisse "elements" vide.
@@ -43,9 +43,13 @@ export default async (req, context) => {
   if (!sameOrigin(req)) return json({ error: "Origine refusée" }, 403);
   let body;
   try { body = await req.json(); } catch { return json({ error: "Corps JSON invalide" }, 400); }
+  if(!body||typeof body!=="object"||Array.isArray(body)||Object.keys(body).some(k=>!["image","bateau","consent"].includes(k)))return json({error:"Format photo invalide"},400);
   const image = typeof body.image === "string" ? body.image.replace(/^data:image\/\w+;base64,/, "") : "";
   if (!image) return json({ error: "Aucune photo reçue" }, 400);
   if (image.length > MAX_B64) return json({ error: "Photo trop lourde" }, 413);
+  if(!/^[A-Za-z0-9+/]+={0,2}$/.test(image))return json({error:"Image invalide"},400);
+  if(body.consent!==true)return json({error:"Consentement explicite à l’envoi de la photo requis"},400);
+  if(!["mono","cata"].includes(body.bateau))return json({error:"Type de bateau invalide"},400);
   const bateau = body.bateau === "cata" ? "un catamaran" : "un monocoque";
   try {
     const q = await check("photo", req, context);
