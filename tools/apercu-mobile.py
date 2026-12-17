@@ -11,6 +11,7 @@ src, out = ROOT / "app", ROOT / "apercu"
 LARGEUR = 390
 out.mkdir(exist_ok=True)
 s = (src / "index.html").read_text(encoding="utf-8")
+s = s.replace("<head>", "<head><script>window.__CB_LEGACY=true;</script>", 1)
 inlines = []
 
 

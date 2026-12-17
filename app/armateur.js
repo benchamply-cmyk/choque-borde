@@ -475,4 +475,6 @@ new ResizeObserver(fit).observe($('armateur').querySelector('.in'));
 V.z = S.zoom || 1; port(); fit();
 window.Armateur = { parcours, navire, step, pilote, virer, rivalRun, tempsRef, vent, ILES, ROUTES, BATEAUX, SIMX, S,
   debug: { set auto(v) { auto = v; }, set fast(v) { fast = v; }, get B() { return B; }, port, draw } };
+document.addEventListener('cb-view-leave',e=>{if(e.detail.id==='armateur'){if(run){run=false;if(B)B.turn=0;$("arP").textContent="Reprendre";}if(raf){cancelAnimationFrame(raf);raf=0;}}});
+document.addEventListener('cb-view-enter',e=>{if(e.detail.id==='armateur')requestAnimationFrame(fit);});
 })();
