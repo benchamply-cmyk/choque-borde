@@ -107,7 +107,7 @@ if (!$('regate')) { window.Regate = { bsp, best, course, wind, boat, step, bot, 
 const KEY = 'voile-regate';
 const blank = () => ({ nom: '', best: {}, hist: [], riv: {}, vit: VIT0 });
 const S = (() => { try { return Object.assign(blank(), JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) { return blank(); } })();
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const save = () => { try { window.CBStorage.writeRaw(KEY, JSON.stringify(S)); } catch (e) {} };
 const CB = () => window.CB || { gain() {}, check() {} };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const cv = $('rgC'), ctx = cv.getContext('2d');

@@ -26,7 +26,9 @@ ok(dup.length === 0, 'aucun id en double' + (dup.length ? ' : ' + dup.join(', ')
 // Module Permis : syntaxe, mise en cache, données cohérentes
 for (const f of ['permis-data.js', 'permis.js']) { try { execFileSync(process.execPath, ['--check', join(dir, f)]); ok(true, `${f} : syntaxe valide`); } catch (e) { ok(false, `${f} : ${e.stderr}`); } }
 const sw = readFileSync(join(dir, 'sw.js'), 'utf8');
-ok(sw.includes("'permis-data.js'") && sw.includes("'permis.js'"), 'sw.js met en cache le module Permis');
+const offlineManifest = JSON.parse(readFileSync(join(dir, 'offline-manifest.js'), 'utf8').replace(/^globalThis.CB_OFFLINE=/,'').trim().replace(/;$/,''));
+const cached = name => offlineManifest.assets.some(a => a.path === name);
+ok(cached('permis-data.js') && cached('permis.js'), 'sw.js met en cache le module Permis');
 {
   const g = { window: {} }; new Function('window', readFileSync(join(dir, 'permis-data.js'), 'utf8'))(g.window);
   const P = g.window.PERMIS, ths = new Set(P.FICHES.map(f => f.id));
@@ -40,7 +42,7 @@ ok(sw.includes("'permis-data.js'") && sw.includes("'permis.js'"), 'sw.js met en 
 }
 // Régate et module Virtual Regatta : syntaxe, cache, simulation déterministe, codage du fantôme
 for (const f of ['regate.js', 'vr.js']) { try { execFileSync(process.execPath, ['--check', join(dir, f)]); ok(true, `${f} : syntaxe valide`); } catch (e) { ok(false, `${f} : ${e.stderr}`); } }
-ok(sw.includes("'regate.js'") && sw.includes("'vr.js'"), 'sw.js met en cache la régate et le module Virtual Regatta');
+ok(cached('regate.js') && cached('vr.js'), 'sw.js met en cache la régate et le module Virtual Regatta');
 {
   const w = {}; new Function('window', 'document', 'location', 'history', readFileSync(join(dir, 'regate.js'), 'utf8'))(w, { getElementById: () => null }, {}, {});
   const G = w.Regate, seeds = [20261215, 123456, 42, 987654, 20270101];
@@ -55,10 +57,10 @@ ok(sw.includes("'regate.js'") && sw.includes("'vr.js'"), 'sw.js met en cache la 
   ok(G.dec('*!') === null, 'régate : fantôme invalide refusé');
 }
 // v0.7 : culture marine, Où est le vent, escape game, mode à bord
-for (const f of ['culture-data.js', 'culture.js', 'ouvent.js', 'escape.js', 'bord.js']) { try { execFileSync(process.execPath, ['--check', join(dir, f)]); ok(true, `${f} : syntaxe valide`); } catch (e) { ok(false, `${f} : ${e.stderr}`); } ok(sw.includes(`'${f}'`), `sw.js met en cache ${f}`); ok(html.includes(`<script src="${f}"></script>`), `index.html charge ${f}`); }
-ok(/const V='choque-borde-v0\.9-v2-preview1'/.test(sw), 'cache du service worker en v0.9-v2-preview1');
+for (const f of ['culture-data.js', 'culture.js', 'ouvent.js', 'escape.js', 'bord.js']) { try { execFileSync(process.execPath, ['--check', join(dir, f)]); ok(true, `${f} : syntaxe valide`); } catch (e) { ok(false, `${f} : ${e.stderr}`); } ok(cached(f), `sw.js met en cache ${f}`); ok(html.includes(`<script src="${f}"></script>`), `index.html charge ${f}`); }
+ok(sw.includes("const V='cb-offline-'+M.release") && offlineManifest.schema===1, 'cache versionné par empreinte de release');
 // v0.9 : jeux Armateur et Tempête
-for (const f of ['armateur.js', 'tempete.js']) { try { execFileSync(process.execPath, ['--check', join(dir, f)]); ok(true, `${f} : syntaxe valide`); } catch (e) { ok(false, `${f} : ${e.stderr}`); } ok(sw.includes(`'${f}'`), `sw.js met en cache ${f}`); ok(html.includes(`<script src="${f}"></script>`), `index.html charge ${f}`); }
+for (const f of ['armateur.js', 'tempete.js']) { try { execFileSync(process.execPath, ['--check', join(dir, f)]); ok(true, `${f} : syntaxe valide`); } catch (e) { ok(false, `${f} : ${e.stderr}`); } ok(cached(f), `sw.js met en cache ${f}`); ok(html.includes(`<script src="${f}"></script>`), `index.html charge ${f}`); }
 {
   const w = {}; new Function('window', 'document', readFileSync(join(dir, 'regate.js'), 'utf8') + '\n' + readFileSync(join(dir, 'armateur.js'), 'utf8'))(w, { getElementById: () => null });
   const A = w.Armateur, res = [];
