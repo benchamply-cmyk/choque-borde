@@ -66,10 +66,12 @@ const ready=(async()=>{
   try{
     if(!initial)throw Error('localStorage inaccessible');
     db=await open();
-    const previous=await read('current'), original=await read('legacy-initial');
+    const previous=await read('current'), original=await read('legacy-initial'), pendingRecovery=await read('recovery-pending');
     if(!original)await put('legacy-initial',bundle(initial));
     // Never silently overwrite a surviving IndexedDB snapshot after localStorage loss.
-    if(!Object.keys(initial).length&&previous&&Object.keys(previous.records||{}).length){hold=true;setStatus('récupération disponible');return;}
+    if(pendingRecovery||(!Object.keys(initial).length&&previous&&Object.keys(previous.records||{}).length)){
+      hold=true;await put('recovery-pending',true);setStatus('récupération disponible — exporter/restaurer la sauvegarde avant de poursuivre');return;
+    }
     if(previous&&JSON.stringify(previous.records)!==JSON.stringify(initial))await put('pre-migration',previous);
     await put('current',bundle(initial));setStatus('sauvegarde IndexedDB active');
   }catch(e){setStatus('IndexedDB indisponible : stockage historique uniquement');}
@@ -100,7 +102,7 @@ async function restore(value){
   await put('pre-restore',bundle(before));
   try{
     apply(next);
-    await put('current',bundle(next));
+    await transaction('readwrite',s=>{s.put(bundle(next),'current');s.delete('recovery-pending');});
     hold=false;failed=false;setStatus('restauration terminée — recharger');
   }catch(e){
     hold=oldHold;
