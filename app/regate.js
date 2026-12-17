@@ -244,4 +244,6 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && run
 new ResizeObserver(fit).observe(cv.parentElement);
 setVit(S.vit); pre(); fit();
 window.Regate = { bsp, best, course, wind, boat, step, bot, botRun, enc, dec, VITS, debug: { set auto(v) { auto = v; }, set fast(v) { fast = v; }, get B() { return B; }, get vit() { return S.vit; }, link } };
+document.addEventListener('cb-view-leave',e=>{if(e.detail.id==='regate'){if(run){run=false;if(B)B.turn=0;$("rgP").textContent="Reprendre";}if(raf){cancelAnimationFrame(raf);raf=0;}}});
+document.addEventListener('cb-view-enter',e=>{if(e.detail.id==='regate')requestAnimationFrame(fit);});
 })();

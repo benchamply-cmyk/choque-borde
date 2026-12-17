@@ -75,7 +75,7 @@ const C = {
       ['Préparer amarres et défenses une fois à quai', st => { st.coque -= 8; st.fat += 5; }, 'Trop tard : à quai, avec du vent, il faut être prêt avant d’arriver.', 1]] } };
 const ORDRE = ['harnais', 'barre', 'deferl', 'quarts', 'malmer', 'repas', 'feux'];
 
-let G = null, timer = 0, tEnd = 0, fast = 1;
+let G = null, timer = 0, tEnd = 0, fast = 1, remaining = null;
 function nouvelle(sc) {
   const s = SCEN[sc];
   G = { sc, d: s.id, h: 0, bf: s.w[0], voile: 0, fat: 10, coque: 100, dist: s.dist, harn: 0, quarts: 0, mange: 0, prep: 0, cape: 0, mob: 0, used: {}, ok: 0, n: 0, pend: null, nuit: false, log: [], fin: '' };
@@ -101,12 +101,15 @@ function tour() {
   const h = heure(g);
   $('tpBox').innerHTML = `<div class="small mut">${s.n} · ${String(h).padStart(2, '0')} h · heure ${g.h + 1}/${s.w.length}</div><h3 style="margin-top:6px">${c.q(g)}</h3>
 <div class="tp-t" aria-hidden="true"><span id="tpT"></span></div>${g.opts.map((o, i) => `<button class="opt" data-i="${i}">${o[0]}</button>`).join('')}`;
-  tEnd = performance.now() + TQ * 1000 / fast; clearInterval(timer);
-  timer = setInterval(() => { const r = (tEnd - performance.now()) / (TQ * 1000 / fast); const el = $('tpT'); if (el) el.style.transform = `scaleX(${Math.max(0, r)})`; if (r <= 0) choisir(-1); }, 100);
+  armTimer(TQ * 1000 / fast);
   jauges();
 }
+function armTimer(ms) {
+  clearInterval(timer); remaining=null; tEnd=performance.now()+ms;
+  timer=setInterval(()=>{const r=(tEnd-performance.now())/(TQ*1000/fast);const el=$('tpT');if(el)el.style.transform='scaleX('+Math.max(0,r)+')';if(r<=0)choisir(-1);},100);
+}
 function choisir(i) {
-  clearInterval(timer); const g = G; if (!g || g.rep) return;
+  clearInterval(timer); timer=0;remaining=null; const g = G; if (!g || g.rep) return;
   g.rep = 1; g.n++;
   let fb, note;
   if (i < 0) { fb = 'Trop tard : pendant que tu hésitais, la situation s’est aggravée. Par gros temps, une décision moyenne prise à temps vaut mieux qu’une bonne prise trop tard.'; note = 0; g.fat += 6; g.coque -= 6; }
@@ -159,7 +162,7 @@ function bilan() {
   CB().gain(Math.round(sc / 10) + (ok ? 10 : 0), 'tempête'); CB().check(); jauges();
 }
 function menu() {
-  G = null; clearInterval(timer);
+  G = null; clearInterval(timer);timer=0;remaining=null;
   $('tpBox').innerHTML = `<h3>Choisis ta tempête</h3>${SCEN.map((s, i) => `<button class="opt" data-sc="${i}"><b>${s.n}</b><br><span class="small">${s.d}${S.best[s.id] != null ? ` Record : ${S.best[s.id]}/100.` : ''}</span></button>`).join('')}
 <p class="small mut">${TQ} secondes par décision. Jeu pédagogique : il ne remplace ni une formation, ni les consignes du chef de bord.</p>`;
   jauges();
@@ -272,4 +275,6 @@ new ResizeObserver(fit).observe(cv.parentElement);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && vis && !raf) raf = requestAnimationFrame(anim); });
 menu(); fit();
 window.Tempete = { SCEN, C, ideal, score, get G() { return G; }, debug: { set fast(v) { fast = v; }, scene, nouvelle } };
+document.addEventListener('cb-view-leave',e=>{if(e.detail.id==='tempete'&&timer){remaining=Math.max(0,tEnd-performance.now());clearInterval(timer);timer=0;}});
+document.addEventListener('cb-view-enter',e=>{if(e.detail.id==='tempete'&&remaining!==null&&G&&!G.rep)armTimer(remaining);});
 })();

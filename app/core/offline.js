@@ -29,7 +29,7 @@ async function check(repair=false){
     });
     if(id===sequence)cacheState=result.release===window.CB_OFFLINE?.release?result:{ready:false,error:'Version active différente ; fermer les onglets et relancer.'};
   }catch(e){if(id===sequence)cacheState={ready:false,error:e.message};}
-  finally{if(id===sequence){checking=false;show();}}
+  finally{if(id===sequence){checking=false;show();window.dispatchEvent(new Event("cb-offline-state"));}}
   return cacheState;
 }
 function download(data){

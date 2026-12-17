@@ -75,7 +75,10 @@ function win() { const t = elapsed(); S.on = false; S.done++; S.best = S.best ? 
   CB().gain(S.hints ? 25 : 35, 'Escape game réussi'); CB().check();
   $('esBox').innerHTML = `<h3>Au port !</h3><p>Le gardien t’accueille avec un thé chaud. Mistigri est amarré au ponton <b>${WORD}</b>.</p><p class="big">${fmt(t)}</p><p class="small">${S.hints ? S.hints + ' indice' + (S.hints > 1 ? 's' : '') + ' utilisé' + (S.hints > 1 ? 's' : '') : 'Sans indice, bravo !'} · Meilleur temps : ${fmt(S.best)}</p><div class="row"><button class="p" id="esGo">Rejouer</button></div>`;
   $('esGo').onclick = go; clock(); }
-tick = setInterval(clock, 1000);
+if(window.CB_USE_LEGACY)tick=setInterval(clock,1000);
 draw();
+if(!window.CB_USE_LEGACY)stopLight();
+document.addEventListener("cb-view-leave",e=>{if(e.detail.id==="escape"){clearInterval(tick);tick=null;stopLight();}});
+document.addEventListener("cb-view-enter",e=>{if(e.detail.id==="escape"){clock();if(!tick)tick=setInterval(clock,1000);if($("esL"))runLight();}});
 window.Escape = { S, STEPS, LIGHTS, WORD };
 })();

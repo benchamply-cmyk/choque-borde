@@ -12,6 +12,8 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="core/shell.css">
+<script>window.CB_USE_LEGACY=!!window.__CB_LEGACY||new URLSearchParams(location.search).get("ui")==="legacy";if(!window.CB_USE_LEGACY){try{const t=JSON.parse(localStorage.getItem("voile-ui"))?.theme;if(["light","dark","cockpit"].includes(t))document.documentElement.dataset.theme=t;}catch{}}</script>
 <script src="offline-manifest.js"></script>
 <script src="core/storage.js"></script>
 <script src="core/offline.js"></script>
@@ -1236,7 +1238,7 @@ function toast(t){const el=$("toast");el.textContent=t;el.hidden=false;clearTime
 const xpTot=()=>prog.xp+10*MODS.filter(m=>seenAll[m]).length;
 const lvOf=x=>{let i=0;LV.forEach((l,j)=>{if(x>=l[0])i=j});return i};
 function save(){store.set("prog",prog)}
-function gain(n,why){const before=lvOf(xpTot());prog.xp+=n;save();const after=lvOf(xpTot());
+function gain(n,why){const before=lvOf(xpTot());prog.xp+=n;save();if(why&&window.CBShell)document.dispatchEvent(new CustomEvent("cb-activity",{detail:{xp:n,label:why}}));const after=lvOf(xpTot());
  if(after>before)toast(`Nouveau niveau : ${LV[after][1]} !`);else if(why)toast(`+${n} points · ${why}`);checkB()}
 function award(id){if(prog.b[id])return;prog.b[id]=Date.now();save();const b=BADGES.find(x=>x[0]===id);toast(`Badge obtenu : ${b[1]}`);livret()}
 function checkB(){const s=prog.st;
@@ -1328,11 +1330,14 @@ const GAMES={
   const mv=d=>{user+=d;draw()};$("gL").onclick=()=>mv(-2);$("gB").onclick=()=>mv(2);
   G.key=e=>{if(!G.tm)return;if(e.key==="ArrowLeft"){e.preventDefault();mv(-2)}if(e.key==="ArrowRight"){e.preventDefault();mv(2)}};
   $("gGo").onclick=()=>{clearInterval(G.tm);shift=0;user=0;t=0;inz=0;$("gR").textContent="";
-   G.tm=setInterval(()=>{shift+=(Math.random()-.5)*2.4+(Math.random()<.03?(Math.random()<.5?-8:8):0);shift=Math.max(-18,Math.min(18,shift));t++;if(draw())inz++;
+   const run=()=>{G.tm=setInterval(()=>{shift+=(Math.random()-.5)*2.4+(Math.random()<.03?(Math.random()<.5?-8:8):0);shift=Math.max(-18,Math.min(18,shift));t++;if(draw())inz++;
     $("gT").textContent=Math.ceil((300-t)/10)+" s";$("gP").textContent=Math.round(inz/t*100)+" %";
     if(t>=300){clearInterval(G.tm);G.tm=null;const p=Math.round(inz/t*100);$("gR").textContent=p>=80?`Bravo, ${p} % du temps aux penons !`:`${p} % du temps aux penons. Anticipe les risées.`;gain(Math.round(p/4),"Barre aux penons");if(p>=80)award("barreur")}},100)};
+    G.pause=()=>{clearInterval(G.tm);G.tm=null;$("gGo").textContent="Reprendre";$("gGo").onclick=()=>{$("gGo").textContent="Démarrer";$("gGo").onclick=start;run();};};run()};
+  const start=$("gGo").onclick;
   draw()}};
-document.addEventListener("keydown",e=>G.key&&G.key(e));
+document.addEventListener("keydown",e=>{if((window.CB_USE_LEGACY||window.CBShell?.active()==="jeux")&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))G.key&&G.key(e)});
+document.addEventListener("cb-view-leave",e=>{if(e.detail.id==="jeux"&&G.tm)G.pause?.();});
 function playG(g){game=g;clearInterval(G.tm);G={};[...$("gTabs").children].forEach(b=>b.setAttribute("aria-selected",b.dataset.game===g));GAMES[g]()}
 $("gTabs").onclick=e=>{const g=e.target.dataset.game;if(g)playG(g)};playG("piece");
 
@@ -1396,7 +1401,7 @@ const mastered=()=>QZ.filter((q,i)=>(lt[i]||0)>=3).length;
 function qz(){if(qi>=ser.length){$('qN').textContent='Série terminée';$('qQ').textContent=`Score : ${score} / ${ser.length} · ${mastered()} questions maîtrisées sur ${QZ.length}`;$('qO').innerHTML='';
   $('qE').textContent=score===ser.length?'Sans faute !':score>=ser.length*.7?'Bonnes bases. Les questions ratées reviendront à la prochaine série.':'Reprenez les modules concernés : les questions ratées reviendront.';
   $('qNext').hidden=true;$('qReset').textContent='Nouvelle série';const b=store.get('best',0);if(score>b)store.set('best',score);
-  prog.st.series=(prog.st.series||0)+1;if(score===ser.length)prog.st.perfect=1;save();checkB();return}
+  prog.st.series=(prog.st.series||0)+1;if(score===ser.length)prog.st.perfect=1;save();checkB();document.dispatchEvent(new CustomEvent("cb-activity",{detail:{module:"quiz",label:"Série terminée",score,total:ser.length,errors:ser.length-score,explanation:$("qE").textContent}}));return}
  const k=ser[qi],q=QZ[k],m=lt[k]||0;answered=false;$('qNext').hidden=false;$('qReset').textContent='Nouvelle série';
  $('qN').textContent=`Question ${qi+1} / ${ser.length} · maîtrise ${'●'.repeat(m)}${'○'.repeat(3-m)}`;$('qS').textContent=`Score : ${score} · ${mastered()}/${QZ.length} maîtrisées`;$('qQ').textContent=q[0];$('qE').textContent='';
  $('qO').innerHTML=q[1].map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join('')}
@@ -1510,8 +1515,8 @@ segB.forEach(b=>b.onclick=()=>setT(b.dataset.t));setT(BT);
 const links=[...$('nav').querySelectorAll('a')];
 const mark=()=>{links.forEach(a=>{const t=a.dataset.th&&AC_TH.find(x=>x[0]===a.dataset.th);a.classList.toggle('done',t?t[3].every(id=>seenAll[id]):a.hash!=='#accueil'&&!!seenAll[a.hash.slice(1)])});$('acP').querySelectorAll('a').forEach(a=>a.classList.toggle('done',!!seenAll[a.hash.slice(1)]))};mark();livret();
 const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting&&!seenAll[e.target.id]){seenAll[e.target.id]=1;store.set('vus',seenAll);mark();if(MODS.includes(e.target.id))gain(0)}})},{threshold:.35});
-document.querySelectorAll('section[id]').forEach(s=>io.observe(s));
-window.CB={gain,check:checkB};
+if(window.CB_USE_LEGACY)document.querySelectorAll('section[id]').forEach(s=>io.observe(s));
+window.CB={gain,check:checkB,stats:()=>({xp:xpTot(),mastered:mastered(),questions:QZ.length}),visit:id=>{if(!seenAll[id]){seenAll[id]=1;store.set("vus",seenAll);mark();if(MODS.includes(id))gain(0)}}};
 }
 </script>
 <div id="bd" role="dialog" aria-modal="true" aria-label="Mode à bord" hidden data-th="jour">
@@ -1537,5 +1542,6 @@ window.CB={gain,check:checkB};
 <script src="ouvent.js"></script>
 <script src="escape.js"></script>
 <script src="bord.js"></script>
+<script src="core/shell.js"></script>
 </body>
 </html>
