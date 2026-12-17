@@ -73,3 +73,26 @@
 .cb-v-log,.cb-v-summary{overflow-wrap:anywhere;white-space:normal}
 .cb-v-photo{display:block;max-width:100%;height:auto;max-height:420px;object-fit:contain}
 #cbTripBody .card,#cbBoatBody .card{margin:12px 0}
+
+/* Academy: responsive study dashboard, no new navigation tab. */
+.cb-ac-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0}
+.cb-ac-stats>div{border:1px solid var(--line);border-radius:var(--cb-radius);background:var(--card);padding:12px 8px;display:grid;gap:3px;min-width:0}
+.cb-ac-stats strong{font-size:clamp(23px,4vw,36px);color:var(--cb-accent);line-height:1.1}
+.cb-ac-stats span{font-size:13px;color:var(--mut);overflow-wrap:anywhere}
+.cb-ac-tracks{display:grid;gap:10px}
+.cb-ac-track{display:block}
+.cb-ac-track summary{cursor:pointer;min-height:44px}
+.cb-ac-track summary span{display:inline-grid;gap:4px;vertical-align:middle;max-width:90%}
+.cb-ac-track summary strong{font-size:22px}
+.cb-ac-track h3{margin-top:16px}
+.cb-ac-links,.cb-ac-actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.cb-ac-link{display:inline-flex;align-items:center;min-height:44px;padding:4px 10px;border:1px solid var(--line);border-radius:8px;text-decoration:none;background:var(--card);color:var(--ink);max-width:100%;overflow-wrap:anywhere}
+.cb-ac-skill{display:grid;gap:4px;margin:10px 0;color:var(--ink)}
+.cb-ac-skill select,#cb-ac-filter{min-height:44px;width:100%;max-width:100%;font-size:16px}
+.cb-ac-flash{padding:20px;margin:12px 0;min-height:210px}
+.cb-ac-flash>div{width:100%;min-width:0}
+.cb-ac-answer{padding:14px;background:var(--sea2);border-radius:12px;margin:12px 0}
+.cb-ac-answer p{font-size:17px;color:var(--ink)}
+.cb-ac-actions button{white-space:normal;flex:1 1 105px;max-width:100%}
+.cb-ac-actions button:disabled,.cb-ac-track button:disabled{opacity:.55}
+.cb-hero #cb-ac-filter{display:block;margin:6px 0}

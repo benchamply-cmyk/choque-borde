@@ -1,11 +1,12 @@
-# Choque&Borde — V1.0.1
+# Choque&Borde — V1.1 Academy
 
-Application PWA de formation d'équipier voile (mono/cata). **Version privée de formation : V1.0.1 en recette, non validée pour la navigation réelle.** Le prototype graphique /v1/ n'est pas l'application réelle.
+Application PWA de formation d'équipier voile (mono/cata). **Version privée de formation : V1.1 en recette, non validée pour la navigation réelle.** Le prototype graphique /v1/ n'est pas l'application réelle.
 
 - V0.9 stable : https://choque-borde.netlify.app/ ; branche main, commit 16488fd74aae7111c996b08daafe4791feb995b5.
 - V1.0 consolidée : https://choquebordev2.netlify.app/ ; NEW-APP, commit 6af36eadb436d1fb5af20adc0bdecd483a5fbd66.
 - V1.0.1 : feat/v1.0.1-reliability, PR draft vers NEW-APP. Voir [audit et recette](docs/V1.0.1-reliability.md).
-- 30 modules réels : 27 historiques + météo, traversée, profil bateau. 5 onglets, recherche locale, favoris, préférences, Coach documentaire et IA facultative.
+- V1.1 : feat/v1.1-academy, dépend de la PR #20 (V1.0.1). [Academy : fonctionnement et recette](docs/V1.1-academy.md).
+- 30 modules réels + espace Academy : 27 historiques + météo, traversée, profil bateau. 5 onglets, recherche locale, favoris, préférences, Coach documentaire et IA facultative.
 - Code : app/ (HTML/CSS/JS), netlify/functions/ (analyse photo, Coach et compteurs IA). Le secours visuel historique ?ui=legacy ne constitue pas un rollback de code.
 - Atelier graphique : /v1/identity.html ; prototype illustratif : /v1/. Voir docs/visuel.md (historique) et docs/REL-01-02-release-candidate.md (état réel).
 
@@ -24,6 +25,7 @@ npm run test:coach
 npm run test:apercu
 npm run test:e2e
 npm run test:release
+npm run test:academy
 ```
 
 Le test release extrait la V0.9 originale depuis Git : conserver son commit accessible (clone avec historique). Les tests navigateur sont Chromium, pas Safari iPhone. Les API IA sont simulées ou refusées sans appel fournisseur. En cas de changement app/, exécuter npm run offline:manifest puis node tools/offline-manifest.mjs --check. Netlify publie app/ et vérifie le manifeste au build. Aucun changement de nom de cache manuel : empreinte calculée à partir des assets et du worker. Les origines de preview, prototype et production ont des stockages distincts.
