@@ -4,7 +4,7 @@ cadrée en téléphone (390 px) pour la revue visuelle commentable (artifact cla
 Générique : couvre automatiquement les nouvelles sections et les nouveaux modules
 (scripts et feuilles de style locaux inlinés, toutes les media queries « max-width »
 forcées). Usage : python3 tools/apercu-mobile.py  (code retour 1 si l'aperçu est incomplet)"""
-import pathlib, re, shutil, sys
+import pathlib, re, shutil, sys, base64
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 src, out = ROOT / "app", ROOT / "apercu"
@@ -32,7 +32,14 @@ def feuille(m):
     if not local(nom):
         return m.group(0)
     inlines.append(nom)
-    return f"<style>/* {nom} */\n{(src / nom).read_text(encoding='utf-8')}\n</style>"
+    css = (src / nom).read_text(encoding='utf-8')
+    def data_url(match):
+        f = (src / nom).parent / match.group(1).strip("'\"")
+        if f.is_file() and f.suffix == '.ttf':
+            return 'url(data:font/ttf;base64,' + base64.b64encode(f.read_bytes()).decode('ascii') + ')'
+        return match.group(0)
+    css = re.sub(r'url\(([^)]+)\)', data_url, css)
+    return f"<style>/* {nom} */\n{css}\n</style>"
 
 
 # 1. Scripts et CSS locaux inlinés : l'artifact est un fichier unique

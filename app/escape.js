@@ -5,7 +5,7 @@ if (!$('escape')) return;
 const KEY = 'voile-escape', WORD = 'ESCALE';
 const blank = () => ({ on: false, k: 0, t0: 0, pen: 0, hints: 0, light: 0, best: 0, done: 0 });
 const S = (() => { try { return Object.assign(blank(), JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) { return blank(); } })();
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const save = () => { try { window.CBStorage.writeRaw(KEY, JSON.stringify(S)); } catch (e) {} };
 const CB = () => window.CB || { gain() {}, check() {} };
 const LIGHTS = [{ n: 3, p: 12, c: 'Fl(3) 12s' }, { n: 2, p: 6, c: 'Fl(2) 6s' }, { n: 4, p: 15, c: 'Fl(4) 15s' }];
 const LNAMES = ['Phare de la Pointe du Gouet', 'Feu du Môle Nord', 'Phare de l’Île aux Sternes'];

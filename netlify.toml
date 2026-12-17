@@ -1,5 +1,6 @@
 [build]
   publish = "app"
+  command = "node tools/offline-manifest.mjs --check"
 
 [build.environment]
   PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD = "1"
@@ -16,3 +17,8 @@
   for = "/manifest.webmanifest"
   [headers.values]
     Content-Type = "application/manifest+json"
+
+[[headers]]
+  for = "/offline-manifest.js"
+  [headers.values]
+    Cache-Control = "no-cache"
