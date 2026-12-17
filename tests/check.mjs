@@ -56,7 +56,7 @@ ok(sw.includes("'regate.js'") && sw.includes("'vr.js'"), 'sw.js met en cache la 
 }
 // v0.7 : culture marine, Où est le vent, escape game, mode à bord
 for (const f of ['culture-data.js', 'culture.js', 'ouvent.js', 'escape.js', 'bord.js']) { try { execFileSync(process.execPath, ['--check', join(dir, f)]); ok(true, `${f} : syntaxe valide`); } catch (e) { ok(false, `${f} : ${e.stderr}`); } ok(sw.includes(`'${f}'`), `sw.js met en cache ${f}`); ok(html.includes(`<script src="${f}"></script>`), `index.html charge ${f}`); }
-ok(/const V='choque-borde-v0\.9'/.test(sw), 'cache du service worker en v0.9');
+ok(/const V='choque-borde-v0\.9-v2-preview1'/.test(sw), 'cache du service worker en v0.9-v2-preview1');
 // v0.9 : jeux Armateur et Tempête
 for (const f of ['armateur.js', 'tempete.js']) { try { execFileSync(process.execPath, ['--check', join(dir, f)]); ok(true, `${f} : syntaxe valide`); } catch (e) { ok(false, `${f} : ${e.stderr}`); } ok(sw.includes(`'${f}'`), `sw.js met en cache ${f}`); ok(html.includes(`<script src="${f}"></script>`), `index.html charge ${f}`); }
 {
