@@ -32,7 +32,7 @@ try{
   await check('Inventaire complet : fichiers, tailles, SHA-256, 27 modules historiques',()=>{
     for(const a of inventory.assets){const buf=readFileSync(resolve(root,a.path));assert.equal(buf.length,a.bytes);assert.equal(createHash('sha256').update(buf).digest('hex'),a.sha256);}
     const html=readFileSync(root+'index.html','utf8');
-    assert.equal([...html.matchAll(/<section\b[^>]*id="([^"]+)"/g)].length,28);
+    assert.equal([...html.matchAll(/<section\b[^>]*id="([^"]+)"/g)].length,31);
     assert(!html.includes('fonts.googleapis.com'));
     for(const a of ['index.html','v1/index.html','v1/identity.html','fonts/fonts.css','core/storage.js','core/offline.js'])assert(inventory.assets.some(x=>x.path===a));
   });
@@ -101,7 +101,7 @@ try{
   });
   await check('Relance froide hors ligne : 27 modules et polices locales',async()=>{
     await ctx.setOffline(true);await p.close();const q=await ctx.newPage();q.on('pageerror',e=>errs.push(e.message));await q.goto(base+'/');await waitReady(q);
-    assert.equal(await q.locator('section[id]').count(),28);
+    assert.equal(await q.locator('section[id]').count(),31);
     await q.evaluate(()=>document.fonts.ready);
     assert(await q.evaluate(()=>document.fonts.check('400 16px Barlow')));
     assert.equal(await q.evaluate(()=>localStorage.getItem('voile-best')),'17');
@@ -121,10 +121,15 @@ try{
     await q.evaluate(()=>{for(const k of Object.keys(CBStorage.snapshot()))localStorage.removeItem(k);});
     await q.reload();await q.evaluate(()=>CBStorage.ready);
     assert(await q.evaluate(()=>CBStorage.held()));
+    // New default writes after recovery must not overwrite the old snapshot, even after another launch.
+    await q.evaluate(async()=>{CBStorage.writeRaw('voile-best','1');await CBStorage.flush();});
+    await q.reload();await q.evaluate(()=>CBStorage.ready);
+    assert(await q.evaluate(()=>CBStorage.held()));
     const saved=await q.evaluate(()=>CBStorage.saved());
     assert.equal(saved.records['voile-best'],'31');
     await q.evaluate(x=>CBStorage.restore(x),saved);
     assert.equal(await q.evaluate(()=>localStorage.getItem('voile-best')),'31');
+    await q.reload();await q.evaluate(()=>CBStorage.ready);assert.equal(await q.evaluate(()=>CBStorage.held()),false);
     await recovery.close();
   });
   await check('Installation échouée : asset HTTP 500, jamais prêt',async()=>{

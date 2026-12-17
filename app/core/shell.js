@@ -9,10 +9,10 @@ const write=(key,v)=>{try{CBStorage.writeRaw('voile-'+key,JSON.stringify(v));}ca
 const normalize=s=>String(s??'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/œ/g,'oe').replace(/æ/g,'ae').replace(/[’']/g,' ').replace(/\s+/g,' ').trim();
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const groups=[
- {id:'learn',label:'Cours',desc:'Comprendre les fondamentaux, les manœuvres, le permis et la culture marine.',ids:['allures','bases','reglages','vent','cap','manoeuvres','voilure','mouillage','port','noeuds','permis','culture']},
+ {id:'learn',label:'Cours',desc:'Comprendre les fondamentaux, les manœuvres, le permis et la culture marine.',ids:['allures','bases','reglages','vent','cap','manoeuvres','voilure','mouillage','port','noeuds','permis','culture','meteo']},
  {id:'practice',label:'Pratique',desc:'Évaluer ses connaissances et s’entraîner avec les moteurs historiques.',ids:['quiz','scenarios','regate','vr','jeux','ouvent','escape','tempete','armateur']},
- {id:'aboard',label:'À bord',desc:'Outils, sécurité et assistance. Les fonctions IA nécessitent Internet.',ids:['abord','securite','fiche','photo','assistant']},
- {id:'profile',label:'Livret',desc:'Progression, favoris, préférences et sauvegardes locales.',ids:['livret']}
+ {id:'aboard',label:'À bord',desc:'Outils, sécurité et assistance. Les fonctions IA nécessitent Internet.',ids:['abord','securite','fiche','photo','assistant','traversee']},
+ {id:'profile',label:'Livret',desc:'Progression, favoris, préférences et sauvegardes locales.',ids:['livret','bateau']}
 ];
 const meta={
  allures:['Fondamentaux','Débutant','Identifier les allures et l’amure.','vent angle lofer abattre travers largue près','quiz'],
@@ -26,6 +26,7 @@ const meta={
  port:['Manœuvres','Débutant','Comprendre l’accostage et l’amarrage.','amarre garde défense ponton','jeux'],
  noeuds:['Manœuvres','Débutant','Apprendre les sept nœuds essentiels.','noeud nœud cordage chaise cabestan','quiz'],
  permis:['Permis','Intermédiaire','Réviser le côtier et le hauturier.','examen ripam balisage carte calcul','quiz'],
+ meteo:['Météo marine','Tous niveaux','Lire les bulletins, comprendre les systèmes et observer les conditions.','météo pression isobare front houle nuages beaufort rafales bulletin','vent'],
  culture:['Culture','Tous niveaux','Apprendre vocabulaire, légendes et pavillons.','dico pavillon code international','escape'],
  quiz:['Évaluation','Tous niveaux','Réviser les questions et mesurer leur maîtrise.','question score test révision','allures'],
  scenarios:['Situations','Intermédiaire','Choisir des réactions adaptées à des situations nautiques.','que fais tu urgence décision','securite'],
@@ -36,20 +37,22 @@ const meta={
  escape:['Mini-jeux','Intermédiaire','Résoudre des énigmes de navigation et de signalisation.','nuit brume escape game','culture'],
  tempete:['Situations','Avancé','S’exercer aux décisions en scénario de gros temps.','tempête survie voilure sécurité','voilure'],
  armateur:['Gestion / jeu','Tous niveaux','Gérer un bateau virtuel et des livraisons. Jeu, pas une validation de compétence.','archipel argent gestion livraison','regate'],
+ traversee:['Traversée','Tous niveaux','Organiser un programme de formation et un carnet personnel.','voyage journal bord quart météo observation traversée passage','meteo'],
+ bateau:['Profil bateau','Tous niveaux','Déclarer les caractéristiques du bateau et le type mono/cata.','profil gréement moteur équipement voiles ancre longueur','bases'],
  abord:['Instruments','Tous niveaux','Accéder au chrono, au compas indicatif et aux check-lists.','cockpit compas chrono voix','fiche'],
  securite:['Sécurité','Tous niveaux','Réviser les procédures et les vérifications.','homme à la mer mob gilet secours','scenarios'],
  fiche:['Sécurité','Tous niveaux','Retrouver les fiches pratiques existantes.','vhf détresse fiche rappel','securite'],
  photo:['IA · en ligne','Tous niveaux','Identifier un équipement avec l’analyse photo existante.','image photo analyse internet','bases'],
- assistant:['IA · en ligne','Tous niveaux','Interroger l’assistant nautique historique.','chef de bord coach ia question','allures'],
+ assistant:['Coach · local / IA','Tous niveaux','Chercher dans les cours ou poser une question à l’IA.','chef de bord coach ia question','allures'],
  livret:['Progression','Tous niveaux','Retrouver les XP et badges historiques.','badge niveau score livret','quiz']
 };
 const sections=[...document.querySelectorAll('section[id]')];
 const originalSections=sections.filter(s=>s.id!=='accueil');
 const catalog=groups.flatMap(g=>g.ids.map(id=>{
  const section=$(id),m=meta[id],title=section.querySelector('h2')?.textContent.trim()||id;
- return {id,title,group:g.id,category:m[0],level:m[1],objective:m[2],keywords:m[3],related:m[4],text:normalize(title+' '+m.join(' ')+' '+section.textContent)};
+ return {id,title,group:g.id,category:m[0],level:m[1],objective:m[2],keywords:m[3],related:m[4],text:normalize(title+' '+m.join(' ')+' '+(['traversee','bateau','assistant','photo'].includes(id)?'':section.textContent))};
 }));
-if(catalog.length!==27||new Set(catalog.map(x=>x.id)).size!==27||originalSections.some(s=>!catalog.some(m=>m.id===s.id)))throw Error('Catalogue V1 incomplet');
+if(catalog.length!==30||new Set(catalog.map(x=>x.id)).size!==30||originalSections.some(s=>!catalog.some(m=>m.id===s.id)))throw Error('Catalogue V1 incomplet');
 const byId=new Map(catalog.map(m=>[m.id,m]));
 const path=id=>{const m=byId.get(id);return m?'#/'+m.group+'/'+m.id:'#/home';};
 const navs=[['home','Accueil','<path d="M3 11 12 3l9 8v10H5V11m4 10v-7h6v7"/>'],['learn','Cours','<path d="M3 5h7l2 2 2-2h7v15h-7l-2 2-2-2H3zM12 7v15"/>'],['practice','Pratique','<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 6-7"/>'],['aboard','À bord','<circle cx="12" cy="12" r="9"/><path d="m16 8-2 6-6 2 2-6z"/>'],['profile','Livret','<path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h4"/>']];
@@ -94,9 +97,14 @@ function snapshot(){
  const stats=window.CB?.stats?.()||{};
  return {count,total:catalog.length,pct:Math.round(count/catalog.length*100),xp:stats.xp??Number(prog?.xp||0),badges:Object.values(prog?.b||{}).filter(Boolean).length,mastered:stats.mastered??Object.values(q||{}).filter(v=>v>=3).length,questions:stats.questions??null};
 }
+function voyageCard(){
+ const v=window.CBVoyage?.summary();if(!v)return '';
+ const timing=v.day<1?'Avant le départ prévu':v.day>v.days?'Durée prévue dépassée':'Jour '+v.day+' / '+v.days+' prévu';
+ return '<article class="cb-card"><a class="cb-card-link" href="#/aboard/traversee"><small>Traversée active · '+esc(timing)+'</small><h3>'+esc(v.name)+'</h3><p>'+v.done+' / '+v.total+' activités cochées · aucune ETA</p></a></article>';
+}
 function home(){
  const s=snapshot(),next=byId.get(prefs.last)||catalog.find(m=>m.group==='learn'&&!read('vus',{})[m.id])||catalog[0];
- return '<div class="cb-eyebrow">Mon espace de formation</div><h1>À ton rythme, à bord.</h1><div class="cb-hero"><div class="cb-eyebrow">'+(prefs.last?'Reprendre ma formation':'Commencer ma formation')+'</div><h2>'+esc(next.title)+'</h2><p>'+esc(next.objective)+'</p><div class="cb-progress" role="progressbar" aria-label="Modules consultés" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+s.pct+'"><i style="width:'+s.pct+'%"></i></div><p>'+s.count+' / '+s.total+' modules consultés · '+s.pct+' %</p><p><small>La consultation ne constitue pas une compétence acquise.</small></p><a class="cb-primary" href="'+path(next.id)+'">'+(prefs.last?'Reprendre':'Commencer')+'</a></div><div class="cb-grid"><article class="cb-card"><a class="cb-card-link" href="#/practice"><small>Entraînement</small><h3>Pratiquer</h3><p>'+s.mastered+(s.questions?'/'+s.questions:'')+' questions maîtrisées</p></a></article><article class="cb-card"><a class="cb-card-link" href="#/aboard"><small>Outils</small><h3>À bord</h3><p>Compas, chrono, fiches et sécurité</p></a></article><article class="cb-card"><a class="cb-card-link" href="#/profile/livret"><small>Livret</small><h3>'+s.badges+' badges · '+s.xp+' XP</h3><p>Résultats historiques, distincts de la maîtrise.</p></a></article><article class="cb-card"><a class="cb-card-link" href="#/profile/offline"><small>Préparation</small><h3>Hors ligne</h3><p id="cb-cache-summary">État du cache à vérifier</p></a></article></div>'+(prefs.favorites.length?'<h2>Mes favoris</h2>'+grid(prefs.favorites.map(id=>byId.get(id))):'')+'<h2>Défi du jour</h2>';
+ return '<div class="cb-eyebrow">Mon espace de formation</div><h1>À ton rythme, à bord.</h1><div class="cb-hero"><div class="cb-eyebrow">'+(prefs.last?'Reprendre ma formation':'Commencer ma formation')+'</div><h2>'+esc(next.title)+'</h2><p>'+esc(next.objective)+'</p><div class="cb-progress" role="progressbar" aria-label="Modules consultés" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+s.pct+'"><i style="width:'+s.pct+'%"></i></div><p>'+s.count+' / '+s.total+' modules consultés · '+s.pct+' %</p><p><small>La consultation ne constitue pas une compétence acquise.</small></p><a class="cb-primary" href="'+path(next.id)+'">'+(prefs.last?'Reprendre':'Commencer')+'</a></div><div class="cb-grid"><article class="cb-card"><a class="cb-card-link" href="#/practice"><small>Entraînement</small><h3>Pratiquer</h3><p>'+s.mastered+(s.questions?'/'+s.questions:'')+' questions maîtrisées</p></a></article><article class="cb-card"><a class="cb-card-link" href="#/aboard"><small>Outils</small><h3>À bord</h3><p>Compas, chrono, fiches et sécurité</p></a></article><article class="cb-card"><a class="cb-card-link" href="#/profile/livret"><small>Livret</small><h3>'+s.badges+' badges · '+s.xp+' XP</h3><p>Résultats historiques, distincts de la maîtrise.</p></a></article><article class="cb-card"><a class="cb-card-link" href="#/profile/offline"><small>Préparation</small><h3>Hors ligne</h3><p id="cb-cache-summary">État du cache à vérifier</p></a></article></div>'+voyageCard()+(prefs.favorites.length?'<h2>Mes favoris</h2>'+grid(prefs.favorites.map(id=>byId.get(id))):'')+'<h2>Défi du jour</h2>';
 }
 function groupPage(id){
  const g=groups.find(g=>g.id===id);
@@ -107,7 +115,7 @@ function groupPage(id){
  return result;
 }
 function searchPage(){
- return '<div class="cb-search"><h1>Recherche globale</h1><p class="mut">Recherche locale dans les titres, textes visibles et mots-clés des 27 modules. Pas d’appel réseau.</p><label for="cb-query">Rechercher un cours, un terme ou un outil</label><input id="cb-query" type="search" value="'+esc(query)+'" placeholder="nœud, vent apparent, mouillage…"><label for="cb-filter">Catégorie</label><select id="cb-filter"><option value="all">Toutes</option>'+groups.map(g=>'<option value="'+g.id+'"'+(filter===g.id?' selected':'')+'>'+g.label+'</option>').join('')+'</select><label class="row"><input type="checkbox" id="cb-only-fav" '+(onlyFavorites?'checked':'')+'> Favoris uniquement</label><p id="cb-results-count" role="status"></p><div id="cb-results"></div></div>';
+ return '<div class="cb-search"><h1>Recherche globale</h1><p class="mut">Recherche locale dans les titres, textes visibles et mots-clés des modules pédagogiques et outils locaux (hors notes et données personnelles). Pas d’appel réseau.</p><label for="cb-query">Rechercher un cours, un terme ou un outil</label><input id="cb-query" type="search" value="'+esc(query)+'" placeholder="nœud, vent apparent, mouillage…"><label for="cb-filter">Catégorie</label><select id="cb-filter"><option value="all">Toutes</option>'+groups.map(g=>'<option value="'+g.id+'"'+(filter===g.id?' selected':'')+'>'+g.label+'</option>').join('')+'</select><label class="row"><input type="checkbox" id="cb-only-fav" '+(onlyFavorites?'checked':'')+'> Favoris uniquement</label><p id="cb-results-count" role="status"></p><div id="cb-results"></div></div>';
 }
 function results(){
  const words=normalize(query).split(' ').filter(Boolean);
@@ -116,7 +124,7 @@ function results(){
  $('cb-results').innerHTML=matches.length?grid(matches):'<p>Aucun résultat. Essaie un terme plus court ou modifie les filtres.</p>';
 }
 function settings(){
- return '<div class="cb-settings"><h1>Réglages</h1><label for="cb-theme">Apparence</label><select id="cb-theme">'+[['auto','Système'],['light','Clair'],['dark','Sombre'],['cockpit','Cockpit contrasté']].map(([id,t])=>'<option value="'+id+'"'+(prefs.theme===id?' selected':'')+'>'+t+'</option>').join('')+'</select><h2 style="margin-top:24px">Type de bateau</h2><div id="cb-boat-slot"></div><p class="mut">Le type de bateau est partagé avec les modules historiques. Le cockpit instrumental reste accessible depuis À bord.</p><h2>Environnement de transition</h2><p><a class="cb-secondary" href="?ui=legacy">Ouvrir l’interface historique</a></p><p><a href="/v1/">Consulter le prototype initial (illustratif)</a> · <a href="/v1/identity.html">Atelier graphique</a></p></div>';
+ return '<div class="cb-settings"><h1>Réglages</h1><label for="cb-theme">Apparence</label><select id="cb-theme">'+[['auto','Système'],['light','Clair'],['dark','Sombre'],['cockpit','Cockpit contrasté']].map(([id,t])=>'<option value="'+id+'"'+(prefs.theme===id?' selected':'')+'>'+t+'</option>').join('')+'</select><h2 style="margin-top:24px">Type de bateau</h2><div id="cb-boat-slot"></div><p class="mut">Le type de bateau est partagé avec les modules historiques. Le cockpit instrumental reste accessible depuis À bord.</p><p><a class="cb-secondary" href="#/profile/bateau">Ouvrir le profil bateau</a></p><h2>Version 1.0 RC1 · recette privée</h2><p class="mut">Version candidate, non validée pour la navigation réelle.</p><p><a class="cb-secondary" href="?ui=legacy">Ouvrir l’interface historique</a></p><p><a href="/v1/">Consulter le prototype initial (illustratif)</a> · <a href="/v1/identity.html">Atelier graphique</a></p></div>';
 }
 const originalSeg=$('nav').querySelector('.seg');
 function cacheSummary(){
@@ -144,9 +152,10 @@ function render({focus=true}={}){
  for(const s of sections)s.hidden=!(s.id==='accueil'&&next==='home'||s.id===m?.id);
  foot.hidden=next!=='profile/offline';context.hidden=!m;page.hidden=!!m;
  if(m){
-   if(m.id!=='livret'){prefs.last=m.id;save();}
+   if(m.group==='learn'||m.group==='practice'){prefs.last=m.id;save();}
    window.CB?.visit?.(m.id);
    context.innerHTML='<div class="cb-strip"><a class="cb-secondary" href="#/'+m.group+'">← '+esc(groups.find(g=>g.id===m.group).label)+'</a><button type="button" class="cb-star" data-fav="'+m.id+'" aria-label="Favori" aria-pressed="'+prefs.favorites.includes(m.id)+'">'+(prefs.favorites.includes(m.id)?'★':'☆')+'</button><span class="cb-status">'+esc(m.category)+' · '+esc(m.level)+'</span></div><p class="mut">'+esc(m.objective)+'</p>'+(m.related?'<p><a class="cb-secondary" href="'+path(m.related)+'">Activité liée : '+esc(byId.get(m.related).title)+'</a></p>':'');
+   if(m.id!=='assistant'&&window.CBCoach&&Object.hasOwn(window.CBCoachData.byId,m.id)){const a=document.createElement('a');a.className='cb-secondary';a.href='#/aboard/assistant';a.textContent='Question au Coach';a.addEventListener('click',()=>CBCoach.setModule(m.id));context.append(a);}
    document.dispatchEvent(new CustomEvent('cb-view-enter',{detail:{id:m.id}}));
  }else if(next==='home')page.innerHTML=home();
  else if(next==='search'){page.innerHTML=searchPage();results();}

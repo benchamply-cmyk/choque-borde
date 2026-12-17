@@ -63,7 +63,7 @@ export async function check(kind, req, context) {
   if ((j?.usd || 0) >= L.jour) return { ok: false, status: 429, error: "Le budget IA du jour est épuisé pour toute l’app. Réessaie demain." };
   if (used >= max) return { ok: false, status: 429, error: kind === "photo"
     ? `Tu as utilisé tes ${max} analyses photo du jour. Reviens demain !`
-    : `Tu as posé tes ${max} questions du jour au chef de bord. Reviens demain !` };
+    : `Tu as posé tes ${max} questions du jour au Coach nautique. Reviens demain !` };
   return {
     ok: true, restant: max - used - 1,
     // Enregistre l'appel et sa dépense réelle. Écritures non atomiques : un léger dépassement est possible en cas d'appels simultanés,

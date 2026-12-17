@@ -39,12 +39,21 @@ export function fail(error) {
     return json({ error: "Le budget IA du mois est épuisé. L’assistant et l’analyse photo reviennent le mois prochain." }, 429);
   if (error instanceof Anthropic.BadRequestError) return json({ error: "Demande invalide (photo trop lourde ou format non pris en charge ?)." }, 400);
   if (error instanceof Anthropic.APIError) return json({ error: `Service IA indisponible (${error.status}). Réessayez plus tard.` }, 502);
-  console.error(error);
+  // Never log a provider error object; it may contain request/user data.
+  console.error("Erreur IA inattendue", error?.name || "Error");
   return json({ error: "Erreur inattendue côté serveur." }, 500);
 }
 
-// Le site est public : quotas dans quota.mjs ; on refuse aussi les appels d'une autre origine.
+// Same-origin is not authentication; the preview also uses Netlify team-login protection.
 export function sameOrigin(req) {
   const origin = req.headers.get("origin");
   return !origin || origin === new URL(req.url).origin;
 }
+
+// Preview can run local documentation and fixed emergency guidance without paying a model.
+// A trusted runtime context, not a client-supplied header, selects the preview.
+export function previewPaidBlocked(context) {
+  const kind=context?.deploy?.context;
+  return (["deploy-preview","branch-deploy","preview-server"].includes(kind)||context?.deploy?.published===false) && process.env.CB_PREVIEW_AI_ENABLED!=="true";
+}
+export const previewBlocked = () => json({error:"Recette sans appel IA payant. Recherche locale disponible ; autorisation de test du modèle requise."},503);

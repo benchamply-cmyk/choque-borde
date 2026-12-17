@@ -1,6 +1,6 @@
 // POST /api/analyse : { image: "<base64 JPEG>", bateau: "mono" | "cata" }
 // Renvoie la liste des éléments du bateau visibles sur la photo, leur rôle et les points à vérifier.
-import { ask, fail, json, sameOrigin, MODEL } from "../lib/claude.mjs";
+import { ask, fail, json, sameOrigin, MODEL, previewPaidBlocked, previewBlocked } from "../lib/claude.mjs";
 import { check } from "../lib/quota.mjs";
 
 const MAX_B64 = 3_000_000; // ~2,2 Mo d'image : l'app réduit les photos à 1280 px avant l'envoi
@@ -32,7 +32,7 @@ const SCHEMA = {
 
 const SYSTEM = `Tu es moniteur de voile et tu formes un équipier débutant sur un voilier de croisière.
 On t'envoie une photo prise à bord. Identifie les éléments de gréement, d'accastillage et de sécurité visibles (par exemple winch, bloqueur, taquet, poulie, chariot d'écoute, hale-bas, enrouleur, filière, chandelier, davier, guindeau, bouée, etc.).
-Pour chaque élément : son nom en français marin, son rôle en une phrase simple, et ce que l'équipier doit vérifier ou faire avec.
+Pour chaque élément : son nom en français marin, son rôle en une phrase simple, et les éléments à faire confirmer par le chef de bord. Ne valide jamais l’état, la sécurité, une réparation ou l’usage réel d’un équipement.
 Mets "incertain" quand la photo ne permet pas d'être sûr ; n'invente pas d'éléments que tu ne vois pas.
 Ajoute les points de sécurité utiles (doigts près d'un winch, cordage sous tension, etc.).
 Si la photo ne montre pas un bateau, dis-le dans "vue" et laisse "elements" vide.
@@ -42,10 +42,25 @@ export default async (req, context) => {
   if (req.method !== "POST") return json({ error: "Méthode non autorisée" }, 405);
   if (!sameOrigin(req)) return json({ error: "Origine refusée" }, 403);
   let body;
-  try { body = await req.json(); } catch { return json({ error: "Corps JSON invalide" }, 400); }
+  const reader=req.body?.getReader();
+  if(!reader)return json({error:"Corps absent"},400);
+  const decoder=new TextDecoder();let total=0,raw="";
+  try {
+    while(true){const {done,value}=await reader.read();if(done)break;total+=value.byteLength;
+      if(total>MAX_B64+4096){await reader.cancel();return json({error:"Photo trop lourde"},413);}
+      raw+=decoder.decode(value,{stream:true});
+    }
+    body=JSON.parse(raw+decoder.decode());
+  } catch { return json({ error: "Corps JSON invalide" }, 400); }
+  finally {reader.releaseLock();}
+  if(!body||typeof body!=="object"||Array.isArray(body)||Object.keys(body).some(k=>!["image","bateau","consent"].includes(k)))return json({error:"Format photo invalide"},400);
   const image = typeof body.image === "string" ? body.image.replace(/^data:image\/\w+;base64,/, "") : "";
   if (!image) return json({ error: "Aucune photo reçue" }, 400);
   if (image.length > MAX_B64) return json({ error: "Photo trop lourde" }, 413);
+  if(!/^[A-Za-z0-9+/]+={0,2}$/.test(image))return json({error:"Image invalide"},400);
+  if(body.consent!==true)return json({error:"Consentement explicite à l’envoi de la photo requis"},400);
+  if(!["mono","cata"].includes(body.bateau))return json({error:"Type de bateau invalide"},400);
+  if(previewPaidBlocked(context))return previewBlocked();
   const bateau = body.bateau === "cata" ? "un catamaran" : "un monocoque";
   try {
     const q = await check("photo", req, context);
@@ -62,8 +77,8 @@ export default async (req, context) => {
         ],
       }],
     });
-    const data = JSON.parse(text);
     await q.commit(response.usage, MODEL);
+    const data = JSON.parse(text);
     return json({ ...data, restant: q.restant });
   } catch (error) {
     return fail(error);
