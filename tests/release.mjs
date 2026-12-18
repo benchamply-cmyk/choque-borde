@@ -19,8 +19,8 @@ const version=JSON.parse(readFileSync(new URL('../package.json',import.meta.url)
 const lock=JSON.parse(readFileSync(new URL('../package-lock.json',import.meta.url)));
 const inventory=JSON.parse(readFileSync(RC+'offline-manifest.js','utf8').replace(/^globalThis.CB_OFFLINE=/,'').trim().replace(/;$/,''));
 await check('Version RC cohérente (package, lock, affichage, manifeste)',()=>{
- assert.equal(version.version,'2.0.0');assert.equal(lock.version,version.version);assert.equal(lock.packages[''].version,version.version);
- assert.match(readFileSync(RC+'index.html','utf8'),/V2\.0\.0/);assert.match(readFileSync(RC+'core/shell.js','utf8'),/Version 2\.0\.0/);
+ assert.equal(version.version,'2.1.0');assert.equal(lock.version,version.version);assert.equal(lock.packages[''].version,version.version);
+ assert.match(readFileSync(RC+'index.html','utf8'),/V2\.1\.0/);assert.match(readFileSync(RC+'core/shell.js','utf8'),/Version 2\.1\.0/);
  assert.equal(JSON.parse(readFileSync(RC+'manifest.webmanifest','utf8')).start_url,'./index.html');
 });
 const env=process.env.CB_PREVIEW_AI_ENABLED;delete process.env.CB_PREVIEW_AI_ENABLED;
