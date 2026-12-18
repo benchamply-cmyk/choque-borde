@@ -19,8 +19,8 @@ const version=JSON.parse(readFileSync(new URL('../package.json',import.meta.url)
 const lock=JSON.parse(readFileSync(new URL('../package-lock.json',import.meta.url)));
 const inventory=JSON.parse(readFileSync(RC+'offline-manifest.js','utf8').replace(/^globalThis.CB_OFFLINE=/,'').trim().replace(/;$/,''));
 await check('Version RC cohérente (package, lock, affichage, manifeste)',()=>{
- assert.equal(version.version,'1.5.0');assert.equal(lock.version,version.version);assert.equal(lock.packages[''].version,version.version);
- assert.match(readFileSync(RC+'index.html','utf8'),/V1\.5\.0/);assert.match(readFileSync(RC+'core/shell.js','utf8'),/Version 1\.5\.0/);
+ assert.equal(version.version,'1.6.0');assert.equal(lock.version,version.version);assert.equal(lock.packages[''].version,version.version);
+ assert.match(readFileSync(RC+'index.html','utf8'),/V1\.6\.0/);assert.match(readFileSync(RC+'core/shell.js','utf8'),/Version 1\.6\.0/);
  assert.equal(JSON.parse(readFileSync(RC+'manifest.webmanifest','utf8')).start_url,'./index.html');
 });
 const env=process.env.CB_PREVIEW_AI_ENABLED;delete process.env.CB_PREVIEW_AI_ENABLED;
@@ -126,7 +126,7 @@ try{
  });
  await check('Aucune erreur JavaScript sur le parcours V0.9 → RC',()=>assert.deepEqual(errors,[]));
  await ctx.close();
- await check('Mise à jour V1.2 → V1.5 : progression et cache conservés',async()=>{
+ await check('Mise à jour V1.2 → V1.6 : progression et cache conservés',async()=>{
   const deployed='391ee9ad0fe20e42c28cea5d258299bdee39d060';
   const dir=resolve(tmp,'v1');execFileSync('mkdir',['-p',dir]);execFileSync('tar',['-xf','-','-C',dir],{input:execFileSync('git',['archive',deployed,'app'],{maxBuffer:20*1024*1024})});
   root=resolve(dir,'app');const c=await b.newContext({viewport:{width:390,height:844}});let page=await c.newPage();

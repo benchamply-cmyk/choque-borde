@@ -1,6 +1,6 @@
-# Choque&Borde — V1.5 — AI Coach
+# Choque&Borde — V1.6 — Ocean Life
 
-Application PWA de formation d'équipier voile (mono/cata). **Version privée de formation : V1.5 en recette, non validée pour la navigation réelle.** Le prototype graphique /v1/ n'est pas l'application réelle.
+Application PWA de formation d'équipier voile (mono/cata). **Version privée de formation : V1.6 en recette, non validée pour la navigation réelle.** Le prototype graphique /v1/ n'est pas l'application réelle.
 
 - V0.9 stable : https://choque-borde.netlify.app/ ; branche main, commit 16488fd74aae7111c996b08daafe4791feb995b5.
 - V1.0 consolidée : https://choquebordev2.netlify.app/ ; NEW-APP, commit 6af36eadb436d1fb5af20adc0bdecd483a5fbd66.
@@ -8,7 +8,7 @@ Application PWA de formation d'équipier voile (mono/cata). **Version privée de
 - V1.1 : feat/v1.1-academy, dépend de la PR #20 (V1.0.1). [Academy : fonctionnement et recette](docs/V1.1-academy.md).
 - V1.2 : feat/v1.2-ocean-explorer, cumul des PR #20 et #21. [Ocean Explorer : fonctionnement et recette](docs/V1.2-ocean-explorer.md).
 - V1.3 : feat/v1.3-sailing-performance, cumul des PR #20 à #22. [Sailing Performance : fonctionnement et recette](docs/V1.3-sailing-performance.md).
-- V1.5: [Boat Master](docs/V1.4-boat-master.md), [AI Coach](docs/V1.5-ai-coach.md).
+- V1.6: [Boat Master](docs/V1.4-boat-master.md), [AI Coach](docs/V1.5-ai-coach.md), [Ocean Life](docs/V1.6-ocean-life.md).
 - 30 modules réels + espaces Academy et Performance : 27 historiques + météo, traversée, profil bateau. 5 onglets, recherche locale, favoris, préférences, Coach documentaire et IA facultative.
 - Code : app/ (HTML/CSS/JS), netlify/functions/ (analyse photo, Coach et compteurs IA). Le secours visuel historique ?ui=legacy ne constitue pas un rollback de code.
 - Atelier graphique : /v1/identity.html ; prototype illustratif : /v1/. Voir docs/visuel.md (historique) et docs/REL-01-02-release-candidate.md (état réel).
@@ -31,6 +31,7 @@ npm run test:release
 npm run test:academy
 npm run test:explorer
 npm run test:performance
+npm run test:expedition
 ```
 
 Le test release extrait la V0.9 originale depuis Git : conserver son commit accessible (clone avec historique). Les tests navigateur sont Chromium, pas Safari iPhone. Les API IA sont simulées ou refusées sans appel fournisseur. En cas de changement app/, exécuter npm run offline:manifest puis node tools/offline-manifest.mjs --check. Netlify publie app/ et vérifie le manifeste au build. Aucun changement de nom de cache manuel : empreinte calculée à partir des assets et du worker. Les origines de preview, prototype et production ont des stockages distincts.
