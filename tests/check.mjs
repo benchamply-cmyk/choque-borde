@@ -18,6 +18,13 @@ scripts.forEach((s, i) => {
 });
 for (const f of ['sw.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'permis-data.js', 'permis.js', 'regate.js', 'vr.js', 'culture-data.js', 'culture.js', 'ouvent.js', 'escape.js', 'bord.js', 'armateur.js', 'tempete.js']) ok(existsSync(join(dir, f)), `${f} présent`);
 try { const m = JSON.parse(readFileSync(join(dir, 'manifest.webmanifest'), 'utf8')); ok(m.name && m.icons?.length, 'manifest JSON valide'); } catch { ok(false, 'manifest JSON valide'); }
+for (const [file,n,color] of [['icon-32.png',32,6],['icon-180.png',180,2],['icon-192.png',192,2],['icon-512.png',512,2],['icon-maskable.png',512,2],['brand/rope-horizon.png',536,6]]) {
+ const p=readFileSync(join(dir,file));ok(p.readUInt32BE(16)===n&&p.readUInt32BE(20)===n&&p[25]===color,file+' : dimensions et canal alpha conformes');
+}
+const iconMarkup=readFileSync(join(dir,'index.html'),'utf8');
+ok(iconMarkup.includes('rel="apple-touch-icon" href="icon-180.png" sizes="180x180"'),'icône Apple Touch 180 × 180 explicitement déclarée');
+ok(iconMarkup.includes('rel="icon" href="icon-512.png" type="image/png" sizes="512x512"'),'icône haute résolution 512 × 512 déclarée');
+
 try { execFileSync(process.execPath, ['--check', join(dir, 'sw.js')]); ok(true, 'sw.js : syntaxe valide'); } catch (e) { ok(false, 'sw.js : ' + e.stderr); }
 const body = html.replace(/<script>[\s\S]*?<\/script>/g, '');
 const ids = [...body.matchAll(/\sid="([^"]+)"/g)].map(m => m[1]);
