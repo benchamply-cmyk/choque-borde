@@ -12,25 +12,26 @@ const draft=read('coach-draft',{})||{};
 $('chI').value=typeof draft.question==='string'?draft.question.slice(0,500):'';
 $('chModule').innerHTML+=D.cards.map(c=>'<option value="'+c.id+'">'+esc(c.title)+'</option>').join('');
 if(Object.hasOwn(D.byId,draft.module))$('chModule').value=draft.module;
+if(Object.hasOwn(D.modes,draft.mode))$('chMode').value=draft.mode;
 if(D.levels.includes(draft.level))$('chLevel').value=draft.level;
 const type=()=>document.documentElement.dataset.boat==='cata'?'cata':'mono';
-const context=()=>({module:$('chModule').value||null,level:$('chLevel').value||null,bateau:$('chType').checked?type():null,revision:$('chRevision').checked});
+const context=()=>({...($('chMode').value==='general'?{}:{mode:$('chMode').value}),module:$('chModule').value||null,level:$('chLevel').value||null,bateau:$('chType').checked?type():null,revision:$('chRevision').checked});
 function status(s){$('chS').textContent=s;}
-function saveDraft(q){try{write('coach-draft',{question:q.slice(0,500),module:$('chModule').value||null,level:$('chLevel').value||null});return true;}catch(e){status('Brouillon non sauvegardé : '+e.message);return false;}}
-const link=c=>window.CB_USE_LEGACY?'#'+c.id:c.href;
+function saveDraft(q){try{write('coach-draft',{question:q.slice(0,500),mode:$('chMode').value,module:$('chModule').value||null,level:$('chLevel').value||null});return true;}catch(e){status('Brouillon non sauvegardé : '+e.message);return false;}}
+const link=c=>window.CB_USE_LEGACY?(c.id==='boat-master'||c.id==='ocean-life'||c.id==='performance'?'index.html'+c.href:'#'+c.id):c.href;
 function refs(ids){return (Array.isArray(ids)?ids:[]).filter(id=>Object.hasOwn(D.byId,id)).map(id=>'<a href="'+link(D.byId[id])+'">'+esc(D.byId[id].title)+'</a>').join(' · ');}
 function netState(){
  const off=!navigator.onLine;
  $('chI').disabled=busy;$('chB').disabled=off||busy||!$('chConsent').checked;
- for(const id of ['chClr','chModule','chLevel','chType','chRevision','chHistory','chConsent','chSave','chLocal'])$(id).disabled=busy;
+ for(const id of ['chClr','chMode','chModule','chLevel','chType','chRevision','chHistory','chConsent','chSave','chLocal'])$(id).disabled=busy;
  if(off&&!busy)status('Hors ligne : recherche documentaire disponible ; aucun envoi automatique.');
  photoState();
 }
 function draw(){
  const c=context();
- $('chContextSummary').textContent='Envoi prévu : question, '+(c.module?D.byId[c.module].title:'aucun module')+', '+(c.level||'niveau non renseigné')+', '+(c.bateau||'type non partagé')+(c.revision?', demande de révision':'')+'. Aucun carnet, profil complet, position ou score transmis automatiquement.';
+ $('chContextSummary').textContent='Envoi prévu : question, spécialité '+$('chMode').selectedOptions[0].text+', '+(c.module?D.byId[c.module].title:'aucun module')+', '+(c.level||'niveau non renseigné')+', '+(c.bateau||'type non partagé')+(c.revision?', demande de révision':'')+'. Aucun carnet, profil complet, position ou score transmis automatiquement.';
  $('chL').innerHTML=chat.length?chat.map(m=>'<div class="msg '+(m.role==='user'?'me':'cb')+'">'+(m.role==='assistant'?'<small>'+esc(m.mode==='orientation'?'Orientation de sécurité (texte fixe)':m.mode==='ia'?'Réponse IA — à vérifier':'Ancienne réponse IA')+'</small><br>':'')+esc(m.content)+(m.role==='assistant'&&refs(m.references)?'<p class="small">Repères pédagogiques fournis : '+refs(m.references)+'</p>':'')+'</div>').join(''):'<p class="small mut">Pas encore de question. Choisis une suggestion ou écris une question.</p>';
- $('chSug').innerHTML=[D.byId[c.module]?.suggestion,'Quelle différence entre border et choquer ?','Comment lire un bulletin marin ?','Quelles sont les limites du compas du téléphone ?'].filter(Boolean).map(s=>'<button type="button" class="small" data-s="'+esc(s)+'">'+esc(s)+'</button>').join('');
+ $('chSug').innerHTML=[D.byId[c.module]?.suggestion,window.CBExpeditionData.modes[c.mode]?.question,'Quelle différence entre border et choquer ?','Comment lire un bulletin marin ?','Quelles sont les limites du compas du téléphone ?'].filter(Boolean).map(s=>'<button type="button" class="small" data-s="'+esc(s)+'">'+esc(s)+'</button>').join('');
  $('chL').scrollTop=$('chL').scrollHeight;netState();
 }
 function docs(){
@@ -88,10 +89,10 @@ $('chF').onsubmit=e=>{e.preventDefault();ask();};
 $('chSug').onclick=e=>{const s=e.target.dataset.s;if(s&&!busy){$('chI').value=s;$('chConsent').checked=false;netState();}};
 $('chClr').onclick=()=>{if(busy||!confirm('Effacer la conversation locale ? Les sauvegardes antérieures ne sont pas supprimées.'))return;try{write('chat',[]);chat=[];status('Conversation locale effacée.');draw();}catch(e){status(e.message);}};
 $('chLocal').onclick=docs;$('chSave').onclick=()=>{if(saveDraft($('chI').value))status('Question conservée sur cet appareil, sans envoi.');};
-for(const id of ['chModule','chLevel','chType','chRevision','chHistory'])$(id).onchange=()=>{$('chConsent').checked=false;draw();};
+for(const id of ['chMode','chModule','chLevel','chType','chRevision','chHistory'])$(id).onchange=()=>{$('chConsent').checked=false;draw();};
 $('chConsent').onchange=netState;$('chI').oninput=()=>{$('chConsent').checked=false;netState();};
 const networkChanged=()=>{$('chConsent').checked=false;$('phConsent').checked=false;netState();};window.addEventListener('online',networkChanged);window.addEventListener('offline',networkChanged);
 new MutationObserver(()=>{$('chConsent').checked=false;$('phConsent').checked=false;draw();}).observe(document.documentElement,{attributes:true,attributeFilter:['data-boat']});
-window.CBCoach={setModule(id){if(!busy&&Object.hasOwn(D.byId,id)){$('chModule').value=id;$('chConsent').checked=false;draw();}},context};
+window.CBCoach={prepare(mode,level,question){if(busy)return false;if(!Object.hasOwn(D.modes,mode)||!D.levels.includes(level))return false;$('chMode').value=mode;$('chLevel').value=level;$('chModule').value='';$('chI').value=question.slice(0,500);$('chConsent').checked=false;draw();saveDraft($('chI').value);docs();return true;},setModule(id){if(!busy&&Object.hasOwn(D.byId,id)){$('chModule').value=id;$('chConsent').checked=false;draw();}},context};
 draw();
 })();

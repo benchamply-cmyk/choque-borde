@@ -9,14 +9,14 @@ const keys=(v,a)=>obj(v)&&Object.keys(v).every(k=>a.includes(k));
 export function validateRequest(body){
  if(!keys(body,["consent","messages","context","history"])||body.consent!==true||typeof body.history!=="boolean")throw Error("Consentement explicite et format de demande requis");
  const c=body.context;
- if(!keys(c,["module","level","bateau","revision"])||!(c.module===null||Object.hasOwn(D.byId,c.module))||!(c.level===null||D.levels.includes(c.level))||!(c.bateau===null||["mono","cata"].includes(c.bateau))||typeof c.revision!=="boolean")throw Error("Contexte non autorisé");
+ if(!keys(c,["module","level","bateau","revision","mode"])||!(c.module===null||Object.hasOwn(D.byId,c.module))||!(c.level===null||D.levels.includes(c.level))||!(c.bateau===null||["mono","cata"].includes(c.bateau))||typeof c.revision!=="boolean"||(c.mode!==undefined&&!Object.hasOwn(D.modes,c.mode)))throw Error("Contexte non autorisé");
  if(!Array.isArray(body.messages)||!body.messages.length||body.messages.length>MAX_TURNS||(!body.history&&body.messages.length!==1))throw Error("Historique invalide ou non autorisé");
  const messages=body.messages.map((m,i)=>{
   if(!keys(m,["role","content"])||m.role!==(i%2===0?"user":"assistant")||typeof m.content!=="string"||!m.content.trim()||m.content.length>MAX_CHARS)throw Error("Message invalide");
   return {role:m.role,content:m.content.trim()};
  });
  if(messages.at(-1).role!=="user"||messages.at(-1).content.length>500)throw Error("Question invalide (500 caractères maximum)");
- return {messages,context:{module:c.module,level:c.level,bateau:c.bateau,revision:c.revision}};
+ return {messages,context:{module:c.module,level:c.level,bateau:c.bateau,revision:c.revision,...(c.mode!==undefined?{mode:c.mode}:{})}};
 }
 async function readBounded(req){
  const reader=req.body?.getReader();if(!reader)throw Error("Corps absent");
@@ -35,7 +35,7 @@ export function createHandler({askModel=ask,checkQuota=check}={}){
   if(previewPaidBlocked(context))return previewBlocked();
   const refs=D.find(q,c.module);
   const known=refs.map(x=>x.id);
-  const contextText="Contexte pédagogique autorisé : "+JSON.stringify(c)+"\nRepères disponibles (ne pas les présenter comme des sources officielles ni inventer d’autres références) :\n"+refs.map(x=>x.title+": "+x.text).join("\n");
+  const contextText="Spécialité pédagogique : "+D.modes[c.mode||"general"]+"\nContexte pédagogique autorisé : "+JSON.stringify(c)+"\nRepères disponibles (ne pas les présenter comme des sources officielles ni inventer d’autres références) :\n"+refs.map(x=>x.title+": "+x.text).join("\n");
   try{
    const quota=await checkQuota("question",req,context);
    if(!quota.ok)return json({error:quota.error,restant:0},quota.status);

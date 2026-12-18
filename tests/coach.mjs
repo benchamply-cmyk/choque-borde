@@ -38,8 +38,8 @@ await check('Serveur photo : consentement obligatoire et pas de profil additionn
  assert.equal((await analyse(post({...body,consent:true,profile:'secret'}))).status,400);
  assert.equal((await analyse(post({...body,consent:true,bateau:'secret'}))).status,400);
 });
-await check('Corpus documentaire : 29 repères, liens et questions de sécurité',async()=>{
- assert.equal(D.cards.length,29);assert.equal(new Set(D.cards.map(c=>c.id)).size,29);
+await check('Corpus documentaire : 31 repères, liens et questions de sécurité',async()=>{
+ assert.equal(D.cards.length,31);assert.equal(new Set(D.cards.map(c=>c.id)).size,31);
  for(const [q,id] of [['lofer','allures'],['winch','bases'],['nœud','noeuds'],['isobares','meteo'],['ancre','mouillage'],['cap magnétique','cap'],['quart','traversee']])assert(D.find(q).some(c=>c.id===id),q);
  for(const q of ['Notre bateau coule, urgence','Un homme à la mer maintenant','Mayday urgence','Nous avons une voie d’eau'])assert(D.emergency(q),q);
  assert(!D.emergency('Que signifie Mayday ?'));assert.equal(D.find('zzzzxxx').length,0);
