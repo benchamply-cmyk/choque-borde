@@ -3,6 +3,14 @@
   publish = "app"
   command = "node tools/offline-manifest.mjs --check"
 
+# The service worker verifies the exact published bytes (SHA-256).
+# Prevent HTML Pretty URLs and other post-processing mutations.
+[build.processing]
+  skip_processing = true
+
+[build.processing.html]
+  pretty_urls = false
+
 [build.environment]
   PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD = "1"
 
