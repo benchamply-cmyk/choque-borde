@@ -4,7 +4,7 @@
 'use strict';
 const DB='choque-borde-storage', SCHEMA=1, TABLE='snapshots', MAX=16*1024*1024;
 const owned=k=>typeof k==='string'&&(/^(voile-[a-zA-Z0-9_-]{1,80}|cb-prototype-v1)$/).test(k);
-const objects=new Set(['voile-vus','voile-noeuds','voile-prog','voile-defi','voile-permis','voile-regate','voile-vr','voile-ouvent','voile-escape','voile-culture','voile-bord','voile-armateur','voile-tempete','voile-lt','voile-ck','voile-ui','voile-meteo','voile-voyages','voile-academy','voile-performance','voile-coach-draft','voile-boat-master','voile-coach-plan','cb-prototype-v1']);
+const objects=new Set(['voile-vus','voile-noeuds','voile-prog','voile-defi','voile-permis','voile-regate','voile-vr','voile-ouvent','voile-escape','voile-culture','voile-bord','voile-armateur','voile-tempete','voile-lt','voile-ck','voile-ui','voile-meteo','voile-voyages','voile-academy','voile-performance','voile-coach-draft','voile-boat-master','voile-ocean-life','voile-coach-plan','cb-prototype-v1']);
 let status='initialisation', db, hold=false, failed=false, queue=Promise.resolve(), initial;
 const emit=()=>window.dispatchEvent(new Event('cb-storage-state'));
 const setStatus=s=>{status=s;emit();};
@@ -34,7 +34,7 @@ function validate(bundle){
     if(k==='voile-best'&&(!Number.isFinite(v)||v<0))throw Error('Score invalide');
     if(k==='voile-coach-draft'&&v.mode!==undefined&&!Object.hasOwn(window.CBCoachData.modes,v.mode))throw Error('Spécialité Coach invalide');
     if(k==='voile-coach-draft'&&(typeof v.question!=='string'||v.question.length>500||!(v.module===null||typeof v.module==='string')||!(v.level===null||['debutant','intermediaire','avance'].includes(v.level))))throw Error('Brouillon Coach invalide');
-    if(['voile-boat-master','voile-coach-plan'].includes(k)){const D=window.CBExpeditionData;if(!D)throw Error('Validateur atelier indisponible');({'voile-boat-master':D.validateBoat,'voile-coach-plan':D.validateCoach})[k](v);}
+    if(['voile-boat-master','voile-ocean-life','voile-coach-plan'].includes(k)){const D=window.CBExpeditionData;if(!D)throw Error('Validateur atelier indisponible');({'voile-boat-master':D.validateBoat,'voile-ocean-life':D.validateOcean,'voile-coach-plan':D.validateCoach})[k](v);}
     if(k==='voile-performance'){if(!window.CBPerformanceData)throw Error('Validateur Performance indisponible');window.CBPerformanceData.validate(v);}
     if(k==='voile-academy'){if(!window.CBAcademyData)throw Error('Validateur Academy indisponible');window.CBAcademyData.validate(v);}
     if(k==='voile-voyages'){if(!window.CBVoyageData)throw Error('Validateur traversée indisponible');window.CBVoyageData.validate(v);}
