@@ -63,7 +63,7 @@ const C = {
       ['Appeler le CROSS à la VHF en premier', st => { st.fat += 18; }, 'L’alerte est utile, mais d’abord la bouée et un observateur : chaque seconde éloigne la victime.', 1]] },
   voie: { ev: 1, q: () => 'De l’eau monte dans la cabine : voie d’eau.',
     o: () => [['Pomper, chercher l’origine (passe-coques, presse-étoupe, hublot) et préparer le radeau au cas où', st => { st.coque += 10; st.fat += 8; }, 'Bonne méthode : une voie d’eau se trouve souvent sur un passe-coque ou un tuyau. On prépare l’évacuation sans y aller trop tôt.', 2],
-      ['Lancer un MAYDAY et monter tout de suite dans le radeau', st => { st.fat += 20; st.coque -= 10; }, 'Trop tôt : on ne quitte le bateau que s’il coule vraiment. Un voilier même envahi reste plus sûr qu’un radeau.', 0],
+      ['Lancer un MAYDAY et monter tout de suite dans le radeau', st => { st.fat += 20; st.coque -= 10; }, 'Dans ce scénario, l’abandon immédiat n’est pas justifié. En situation réelle, la décision dépend du danger (incendie, stabilité, voie d’eau…), des procédures de bord et des secours ; ne jamais retarder une alerte de détresse.', 0],
       ['Attendre que ça se calme pour regarder', st => { st.coque -= 25; }, 'L’eau monte vite : les batteries et le moteur noyés, on perd la radio. On agit tout de suite.', 0]] },
   vhf: { ev: 1, q: () => 'Le safran est endommagé : le bateau gouverne mal. Pas de danger immédiat pour l’équipage.',
     o: () => [['Appeler le CROSS sur le canal 16 en « PAN PAN » et décrire la situation', st => { st.alerte = 1; }, 'Exact : PAN PAN signale une urgence sans danger grave et imminent. Le CROSS peut suivre la situation et envoyer de l’aide si besoin.', 2],
@@ -152,7 +152,7 @@ function bilan() {
   if (sc > prev) S.best[s.id] = sc; S.n++; if (ok) S.fini++; save();
   const T = { port: 'À l’abri !', passe: 'La tempête est passée', naufrage: 'Le bateau est perdu', epuise: 'Équipage à bout' }[g.fin];
   const D = { port: `Tu as ramené le bateau et tout l’équipage au port.`, passe: `Le vent mollit, la mer se calme : bateau et équipage ont tenu.`,
-    naufrage: 'Trop de dégâts : le bateau ne flotte plus. Dans la réalité : MAYDAY sur le canal 16 ou par la balise de détresse, gilets capelés, radeau percuté, on n’y monte qu’au dernier moment.',
+    naufrage: 'Trop de dégâts : le bateau ne flotte plus. Dans la réalité : alerter les secours sur VHF canal 16, activer les équipements de détresse appropriés ; suivre les procédures de bord et les instructions des secours pour l’évacuation.',
     epuise: 'L’équipage, épuisé, n’est plus capable de manœuvrer. Dans la réalité : on prend la cape, on se repose par quarts et on prévient le CROSS.' }[g.fin];
   const bons = g.log.filter(l => l[1] === 2).length;
   $('tpBox').innerHTML = `<h3>${T}</h3><p>${D}</p><div class="big">${sc}<span class="small"> / 100</span></div>

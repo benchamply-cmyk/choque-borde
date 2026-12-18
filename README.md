@@ -1,10 +1,10 @@
-# Choque&Borde — V1.0 RC1
+# Choque&Borde — V1.0.1
 
-Application PWA de formation d'équipier voile (mono/cata). **Release candidate privée : à réceptionner, non validée pour la navigation réelle.** Le prototype graphique /v1/ n'est pas l'application réelle.
+Application PWA de formation d'équipier voile (mono/cata). **Version privée de formation : V1.0.1 en recette, non validée pour la navigation réelle.** Le prototype graphique /v1/ n'est pas l'application réelle.
 
 - V0.9 stable : https://choque-borde.netlify.app/ ; branche main, commit 16488fd74aae7111c996b08daafe4791feb995b5.
-- Prototype intégré LOTS 01–02 : https://choquebordev2.netlify.app/ ; NEW-APP, commit 2cbd7794ada545839f15b9900a6be33f59f00cf9.
-- RC : feat/v1-release-candidate, PR draft empilée depuis feat/v1-contextual-coach (#17). Ne pas fusionner avant décision et recette.
+- V1.0 consolidée : https://choquebordev2.netlify.app/ ; NEW-APP, commit 6af36eadb436d1fb5af20adc0bdecd483a5fbd66.
+- V1.0.1 : feat/v1.0.1-reliability, PR draft vers NEW-APP. Voir [audit et recette](docs/V1.0.1-reliability.md).
 - 30 modules réels : 27 historiques + météo, traversée, profil bateau. 5 onglets, recherche locale, favoris, préférences, Coach documentaire et IA facultative.
 - Code : app/ (HTML/CSS/JS), netlify/functions/ (analyse photo, Coach et compteurs IA). Le secours visuel historique ?ui=legacy ne constitue pas un rollback de code.
 - Atelier graphique : /v1/identity.html ; prototype illustratif : /v1/. Voir docs/visuel.md (historique) et docs/REL-01-02-release-candidate.md (état réel).

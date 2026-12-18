@@ -24,7 +24,7 @@ function safe(v,depth=0){
 function validate(bundle){
   if(!isObject(bundle)||bundle.app!=='choque-borde'||bundle.schema!==SCHEMA||!isObject(bundle.records))throw Error('Format ou version non pris en charge');
   const o=Object.create(null);
-  if(JSON.stringify(bundle).length>MAX||Object.keys(bundle.records).length>150)throw Error('Sauvegarde trop volumineuse');
+  if(new TextEncoder().encode(JSON.stringify(bundle)).byteLength>MAX||Object.keys(bundle.records).length>150)throw Error('Sauvegarde trop volumineuse');
   for(const [k,raw] of Object.entries(bundle.records)){
     if(!owned(k)||typeof raw!=='string')throw Error('Enregistrement invalide : '+k);
     let v;try{v=JSON.parse(raw)}catch{throw Error('JSON invalide : '+k);}
@@ -66,10 +66,10 @@ const ready=(async()=>{
   try{
     if(!initial)throw Error('localStorage inaccessible');
     db=await open();
-    const previous=await read('current'), original=await read('legacy-initial'), pendingRecovery=await read('recovery-pending');
+    const previous=await read('current'), original=await read('legacy-initial'), pendingRecovery=await read('recovery-pending'), interruptedRestore=await read('restore-pending');
     if(!original)await put('legacy-initial',bundle(initial));
     // Never silently overwrite a surviving IndexedDB snapshot after localStorage loss.
-    if(pendingRecovery||(!Object.keys(initial).length&&previous&&Object.keys(previous.records||{}).length)){
+    if(pendingRecovery||interruptedRestore||Object.keys(previous?.records||{}).some(k=>!Object.hasOwn(initial,k))){
       hold=true;await put('recovery-pending',true);setStatus('récupération disponible — exporter/restaurer la sauvegarde avant de poursuivre');return;
     }
     if(previous&&JSON.stringify(previous.records)!==JSON.stringify(initial))await put('pre-migration',previous);
@@ -79,7 +79,7 @@ const ready=(async()=>{
 function enqueue(){
   queue=queue.catch(()=>{}).then(async()=>{
     await ready;if(!db||hold)return;
-    try{await put('current',bundle(snapshot()));setStatus(failed?'écriture locale échouée : exporter les données':'sauvegarde IndexedDB active');}
+    try{if(await read('recovery-pending')||await read('restore-pending')){hold=true;setStatus('récupération disponible — exporter/restaurer la sauvegarde avant de poursuivre');return;}await put('current',bundle(snapshot()));setStatus(failed?'écriture locale échouée : exporter les données':'sauvegarde IndexedDB active');}
     catch(e){setStatus('sauvegarde IndexedDB échouée : exporter les données');}
   });
   return queue;
@@ -99,14 +99,14 @@ async function restore(value){
   if(!db)throw Error('Restauration refusée : sauvegarde préalable IndexedDB indisponible');
   const before=snapshot(),oldHold=hold;
   // Save the previous version before mutating localStorage. No unrelated keys touched.
-  await put('pre-restore',bundle(before));
+  await transaction('readwrite',s=>{s.put(bundle(before),'pre-restore');s.put(true,'restore-pending');});
+  hold=true;
   try{
     apply(next);
-    await transaction('readwrite',s=>{s.put(bundle(next),'current');s.delete('recovery-pending');});
+    await transaction('readwrite',s=>{s.put(bundle(next),'current');s.delete('recovery-pending');s.delete('restore-pending');});
     hold=false;failed=false;setStatus('restauration terminée — recharger');
   }catch(e){
-    hold=oldHold;
-    try{apply(before);}catch{setStatus('restauration interrompue — sauvegarde préalable conservée');throw Error('Rollback local incomplet ; sauvegarde IndexedDB conservée');}
+    try{apply(before);await transaction('readwrite',s=>s.delete('restore-pending'));hold=oldHold;}catch{hold=true;setStatus('restauration interrompue — sauvegarde préalable conservée');throw Error('Rollback local incomplet ; sauvegarde IndexedDB conservée');}
     throw e;
   }
 }

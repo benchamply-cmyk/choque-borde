@@ -13,6 +13,7 @@ function show(){
     text(el,checking?'Vérification des ressources locales…':!supported()?'Cache non disponible dans cette vue. Ouvrir la version HTTPS.':registration?.waiting?'Mise à jour prête : fermer tous les onglets et relancer.':!state?'Cache pas encore vérifié.':state.ready?'Cache vérifié : '+state.total+' ressources · version '+state.release:'Cache non prêt : '+[...(state.missing||[]),...(state.corrupt||[])].join(', ')+(state.error?' '+state.error:''));
   }
   for(const el of document.querySelectorAll('[data-cb-storage]'))text(el,'Données : '+(window.CBStorage?.status()||'indisponibles'));
+  const alert=document.getElementById('cb-recovery-alert');if(alert)alert.hidden=!window.CBStorage?.held();
 }
 async function check(repair=false){
   repair=repair===true;
@@ -27,15 +28,15 @@ async function check(repair=false){
       ch.port1.onmessage=e=>{clearTimeout(timer);ch.port1.close();resolve(e.data);};
       c.postMessage({type:repair?'CB_REPAIR':'CB_CHECK'},[ch.port2]);
     });
-    if(id===sequence)cacheState=result.release===window.CB_OFFLINE?.release?result:{ready:false,error:'Version active différente ; fermer les onglets et relancer.'};
+    if(id===sequence)cacheState=registration?.waiting?{ready:false,error:'Mise à jour prête ; fermer tous les onglets et relancer.'}:result.error?{ready:false,error:result.error}:result.release===window.CB_OFFLINE?.release?result:{ready:false,error:'Version active différente ; fermer les onglets et relancer.'};
   }catch(e){if(id===sequence)cacheState={ready:false,error:e.message};}
   finally{if(id===sequence){checking=false;show();window.dispatchEvent(new Event("cb-offline-state"));}}
   return cacheState;
 }
 function download(data){
   if(!data)throw Error('Aucune sauvegarde disponible');
-  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='choque-borde-sauvegarde-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  const blob=new Blob([JSON.stringify(data)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='choque-borde-sauvegarde-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
 function report(panel,s){text(panel.querySelector('[data-cb-message]'),s);}
 async function replace(data,panel){
@@ -63,6 +64,7 @@ function mount(panel){
 }
 async function init(){
   document.querySelectorAll('[data-cb-panel]').forEach(mount);
+  const alert=document.createElement('div');alert.id='cb-recovery-alert';alert.hidden=true;alert.setAttribute('role','alert');alert.style.cssText='max-width:760px;margin:12px auto;padding:12px;border:2px solid currentColor;border-radius:8px';alert.innerHTML='<strong>Récupération de données disponible.</strong> Évite de poursuivre les exercices avant d’avoir exporté puis restauré la sauvegarde. <a href="'+(window.CB_USE_LEGACY?'#offl':'#/profile/offline')+'">Ouvrir les sauvegardes</a>';if(document.getElementById('accueil'))document.body.prepend(alert);show();
   if(supported()){
     try{
       registration=await navigator.serviceWorker.register(new URL('sw.js',root).href,{scope:root.pathname,updateViaCache:'none'});

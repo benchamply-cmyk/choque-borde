@@ -205,7 +205,7 @@ FICHES: [
 <table><tr><th>Élément</th><th>À retenir</th></tr>
 <tr><td>Canal 16</td><td>Veille, détresse, urgence, appel</td></tr>
 <tr><td>Canal 70</td><td>Réservé aux alertes numériques ASN, jamais en phonie</td></tr>
-<tr><td>CROSS</td><td>Centres régionaux opérationnels de surveillance et de sauvetage. Depuis un téléphone : <b>196</b></td></tr>
+<tr><td>CROSS</td><td>Centres régionaux opérationnels de surveillance et de sauvetage. Depuis un téléphone en France (si réseau disponible) : <b>196</b></td></tr>
 <tr><td>MAYDAY</td><td><b>Détresse</b> : danger grave et imminent pour le bateau ou une personne</td></tr>
 <tr><td>PAN PAN</td><td><b>Urgence</b> : problème sérieux sans danger immédiat (avarie, blessé)</td></tr>
 <tr><td>SÉCURITÉ</td><td>Message concernant la sécurité de la navigation ou la météo</td></tr></table>
@@ -442,7 +442,7 @@ QS: [
 ['sec','Un équipier est tombé à l’eau. Quel message radio ?',['MAYDAY','PAN PAN','SÉCURITÉ'],0,'Homme à la mer : danger grave et imminent, c’est une détresse.'],
 ['sec','Moteur en panne, au large, sans danger immédiat. Quel message radio ?',['MAYDAY','PAN PAN','SÉCURITÉ'],1,'Problème sérieux sans danger immédiat : urgence, PAN PAN.'],
 ['sec','Le message « SÉCURITÉ » concerne…',['La sécurité de la navigation ou la météo','Un blessé à bord','Une voie d’eau'],0,'Ex. : un conteneur à la dérive, un avis de coup de vent.'],
-['sec','Quel numéro de téléphone appelle directement le CROSS ?',['112','196','18'],1,'Le 196 joint le CROSS depuis un téléphone.'],
+['sec','Quel numéro de téléphone appelle directement le CROSS ?',['112','196','18'],1,'En France, le 196 joint le CROSS si le réseau téléphonique est disponible ; en mer privilégier la VHF.'],
 ['sec','À quoi sert le canal 70 ?',['Aux alertes numériques ASN','Aux conversations entre plaisanciers','Aux bulletins météo'],0,'Canal 70 : appel sélectif numérique, jamais en phonie.'],
 ['sec','En zone côtière, il faut en plus du matériel basique…',['3 feux rouges automatiques à main','Un radeau de survie','Une balise de détresse'],0,'Côtier : feux rouges à main, bouée de sauvetage, compas, cartes, RIPAM et balisage.'],
 ['sec','Jusqu’à 6 milles d’un abri, le gilet doit offrir au moins…',['50 N','100 N','150 N'],1,'100 N au moins jusqu’à 6 milles ; 150 N au-delà.'],
