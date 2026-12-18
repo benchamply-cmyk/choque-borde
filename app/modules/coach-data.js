@@ -31,9 +31,12 @@ const cards=[
  ['photo','aboard','Analyse photo','photo image accastillage identification','Une identification par image peut être erronée. Ne pas en déduire qu’un équipement est sûr ou en bon état. L’envoi nécessite un consentement distinct.','Quelles sont les limites de l’analyse photo ?'],
  ['traversee','aboard','Mode Traversée','traversée carnet journal quart formation','Le carnet contient des observations déclarées et le programme est pédagogique. Ni ETA, ni routage, ni validation des quarts.','Comment organiser ma formation pendant une traversée ?'],
  ['bateau','profile','Profil bateau','profil modèle constructeur équipement','Le profil est déclaratif. Seul le type de bateau peut être partagé avec le Coach si l’utilisateur le choisit ; aucune limite constructeur n’est déduite.','Pourquoi renseigner mon type de bateau ?'],
+ ['boat-master','aboard','Boat Master','mécanique diesel échangeur électricité puissance énergie batterie maintenance manuel documentation','Dans un modèle continu idéal, P = U × I et E = P × durée. Les pertes et limites réelles dépendent du matériel ; un rappel de maintenance est déclaratif.','Comment distinguer watts et wattheures ?'],
+ ['performance','practice','Sailing Performance','vmg sprint polaire calcul laboratoire','La VMG est une projection de la vitesse vers un objectif dans le modèle fictif. Elle ne donne aucun réglage réel.','Que signifie VMG ?'],
  ['livret','profile','Livret','livret progression badge xp compétence','La consultation des cours, les XP et les activités cochées ne constituent pas une certification de maîtrise.','Comment interpréter ma progression ?']
 ].map(([id,group,title,keywords,text,suggestion])=>Object.freeze({id,group,title,keywords,text,suggestion,href:'#/'+group+'/'+id}));
 const byId=Object.freeze(Object.fromEntries(cards.map(c=>[c.id,c])));
+const modes=Object.freeze({general:'Explication générale, avec exemple pédagogique.',boat:'Concepts de mécanique et électricité, documentation du modèle et limites, aucun diagnostic ni prescription.',sailing:'Calcul ou simulation fictive, sans réglage réel.',weather:'Compréhension des notions météo et traversée, jamais de prévision, ETA ou route.',culture:'Culture, découvertes et nature, distinguer observation et identification.',revision:'Proposer une question de révision et une correction explicative séparée.'});
 const levels=Object.freeze(['debutant','intermediaire','avance']);
 const normalize=s=>String(s??'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/œ/g,'oe').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
 const stop=new Set('que quel quelle quels quelles quoi comment pourquoi dans pour avec les des une est sont mon mes ton sur par pas ces aux suis peut dois faire cette ceci cela'.split(' '));
@@ -45,6 +48,6 @@ function find(q,module=null){
 }
 const emergency=q=>/(?:homme a la mer|personne a la mer|tombe a la mer|tomb[eé]e? a l eau|mayday|incendie|voie d eau|coule|naufrage|detresse|urgence|inconscient|blessure grave)/.test(normalize(q))&&/(?:maintenant|en ce moment|a l aide|urgent|urgence|secours|nous|notre|mon bateau|je suis|vient de|que faire|quoi faire)/.test(normalize(q));
 const urgentText='Si la situation est réelle ou immédiate, alertez le chef de bord et contactez les secours maritimes compétents sans attendre une réponse du Coach. En mer, la VHF canal 16 est un moyen de contact de détresse lorsque disponible. Suivez les procédures de bord et les instructions des secours. Le Coach ne peut ni évaluer la situation ni coordonner une intervention.';
-const data=Object.freeze({cards:Object.freeze(cards),byId,levels,find,emergency,urgentText});
+const data=Object.freeze({cards:Object.freeze(cards),byId,levels,modes,find,emergency,urgentText});
 if(typeof module==='object'&&module.exports)module.exports=data;else root.CBCoachData=data;
 })(globalThis);
