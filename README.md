@@ -16,7 +16,7 @@ Application PWA de formation d'équipier voile (mono/cata). **Version privée de
 ## V2.1 (branche de recette uniquement)
 
 - Direction Ocean Academy × Performance, six univers, navigation historique à cinq onglets.
-- Atelier graphique : quatre pistes historiques et quatre études voilier + cordage noué, comparaison en plusieurs tailles et export SVG. Logo d’accueil Sail & Flow provisoire ; icône PWA historique conservée jusqu’au choix final.
+- Atelier graphique : quatre pistes historiques et quatre études voilier + cordage noué, comparaison en plusieurs tailles et export SVG. Logo Rope Horizon (variante 2) retenu ; extraction exacte de la planche originale, en-tête, favicon et icônes PWA/iPhone adaptés. L’ancien SVG reste dans le dépôt à titre historique.
 - Aucune modification des moteurs, des clés de stockage, des fonctions IA ou des réglages Netlify.
 - Recette à terminer et aperçu à valider avant fusion dans NEW-APP. Voir [détails de la recette](docs/V2.1-visual-redesign.md).
 

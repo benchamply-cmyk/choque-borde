@@ -29,6 +29,8 @@ try{
    }
    await p.goto(base+'/v1/identity.html');await noOverflow(p,width+' brand lab');
    assert.equal(await p.locator('[data-mark]').count(),8);assert.equal(await p.locator('[data-pal]').count(),4);
+   assert.equal(await p.locator('[data-mark="5"]').getAttribute('aria-pressed'),'true');assert(await p.locator('#sampleMark img').isVisible());
+   const [original]=await Promise.all([p.waitForEvent('download'),p.locator('[data-download="5"]').click()]);assert.equal(original.suggestedFilename(),'rope-horizon-original.png');
    for(let i=0;i<8;i++){await p.locator('[data-mark="'+i+'"]').click();assert.equal(await p.locator('[data-mark="'+i+'"]').getAttribute('aria-pressed'),'true');}
    for(let i=0;i<4;i++){await p.locator('[data-pal="'+i+'"]').click();assert.equal(await p.locator('[data-pal="'+i+'"]').getAttribute('aria-pressed'),'true');}
    const [download]=await Promise.all([p.waitForEvent('download'),p.locator('[data-download="7"]').click()]);assert.equal(download.suggestedFilename(),'choque-borde-logo-8.svg');
