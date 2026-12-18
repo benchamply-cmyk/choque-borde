@@ -19,8 +19,8 @@ const version=JSON.parse(readFileSync(new URL('../package.json',import.meta.url)
 const lock=JSON.parse(readFileSync(new URL('../package-lock.json',import.meta.url)));
 const inventory=JSON.parse(readFileSync(RC+'offline-manifest.js','utf8').replace(/^globalThis.CB_OFFLINE=/,'').trim().replace(/;$/,''));
 await check('Version RC cohérente (package, lock, affichage, manifeste)',()=>{
- assert.equal(version.version,'1.2.0');assert.equal(lock.version,version.version);assert.equal(lock.packages[''].version,version.version);
- assert.match(readFileSync(RC+'index.html','utf8'),/V1\.2\.0/);assert.match(readFileSync(RC+'core/shell.js','utf8'),/Version 1\.2\.0/);
+ assert.equal(version.version,'1.3.0');assert.equal(lock.version,version.version);assert.equal(lock.packages[''].version,version.version);
+ assert.match(readFileSync(RC+'index.html','utf8'),/V1\.3\.0/);assert.match(readFileSync(RC+'core/shell.js','utf8'),/Version 1\.3\.0/);
  assert.equal(JSON.parse(readFileSync(RC+'manifest.webmanifest','utf8')).start_url,'./index.html');
 });
 const env=process.env.CB_PREVIEW_AI_ENABLED;delete process.env.CB_PREVIEW_AI_ENABLED;
@@ -126,13 +126,13 @@ try{
  });
  await check('Aucune erreur JavaScript sur le parcours V0.9 → RC',()=>assert.deepEqual(errors,[]));
  await ctx.close();
- await check('Mise à jour V1.1 → V1.2 : progression et cache conservés',async()=>{
-  const deployed='165bd63633b7b9efaed57bc43d05e730b515cc87';
+ await check('Mise à jour V1.2 → V1.3 : progression et cache conservés',async()=>{
+  const deployed='391ee9ad0fe20e42c28cea5d258299bdee39d060';
   const dir=resolve(tmp,'v1');execFileSync('mkdir',['-p',dir]);execFileSync('tar',['-xf','-','-C',dir],{input:execFileSync('git',['archive',deployed,'app'],{maxBuffer:20*1024*1024})});
   root=resolve(dir,'app');const c=await b.newContext({viewport:{width:390,height:844}});let page=await c.newPage();
   try{
    await page.goto(base+'/');await page.waitForFunction(()=>window.CBOffline?.status()?.ready===true,null,{timeout:30000});
-   const previous=await page.evaluate(async()=>{await CBStorage.ready;CBStorage.writeRaw('voile-best','73');CBStorage.writeRaw('voile-type','"cata"');const academy=CBAcademyData.empty();academy.skills.amures=2;CBStorage.writeRaw('voile-academy',JSON.stringify(academy));const v=CBVoyageData.empty();v.passages.push({id:'migration',name:'Carnet V1.1',from:'',to:'',start:'2026-12-17',days:10,minutes:20,level:'debutant',goals:['bases'],status:'active',closed:null,boat:null,done:{},entries:[{id:'a',at:'2026-12-17T10:00',zone:'UTC',lat:null,lon:null,pressure:null,course:null,wind:null,weather:'',sea:'',sails:'',manoeuvre:'',notes:'Historique',photo:null}],watches:[]});v.selected='migration';CBVoyageData.validate(v);CBStorage.writeRaw('voile-voyages',JSON.stringify(v));await CBStorage.flush();return CBOffline.status().release;});
+   const previous=await page.evaluate(async()=>{await CBStorage.ready;CBStorage.writeRaw('voile-best','73');CBStorage.writeRaw('voile-type','"cata"');const academy=CBAcademyData.empty();academy.skills.amures=2;CBStorage.writeRaw('voile-academy',JSON.stringify(academy));const v=CBVoyageData.empty();v.passages.push({id:'migration',name:'Carnet V1.2',from:'',to:'',start:'2026-12-17',days:10,minutes:20,level:'debutant',goals:['bases'],status:'active',closed:null,boat:null,done:{},entries:[{id:'a',at:'2026-12-17T10:00',zone:'UTC',lat:null,lon:null,pressure:null,course:null,wind:null,weather:'',sea:'',sails:'',manoeuvre:'',notes:'Historique',photo:null,kind:'faune',distance:12.5,highlight:true}],watches:[]});v.selected='migration';CBVoyageData.validate(v);CBStorage.writeRaw('voile-voyages',JSON.stringify(v));await CBStorage.flush();return CBOffline.status().release;});
    assert.notEqual(previous,inventory.release);
    root=RC;
    await page.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();await r.update();});
@@ -140,7 +140,7 @@ try{
    await page.close();await new Promise(r=>setTimeout(r,2000));page=await c.newPage();
    await page.goto(base+'/');await page.waitForFunction(()=>window.CBOffline?.status()?.ready===true,null,{timeout:30000});
    const result=await page.evaluate(async()=>{await CBStorage.ready;await CBStorage.flush();return {cache:CBOffline.status().release,held:CBStorage.held(),local:CBStorage.snapshot(),saved:(await CBStorage.saved()).records};});
-   assert.equal(result.cache,inventory.release);assert.equal(result.held,false);assert.equal(result.local['voile-best'],'73');assert.equal(result.saved['voile-best'],'73');assert.equal(result.local['voile-type'],'"cata"');assert.equal(JSON.parse(result.local['voile-academy']).skills.amures,2);assert.equal(JSON.parse(result.local['voile-voyages']).passages[0].entries[0].notes,'Historique');assert.equal(result.saved['voile-voyages'],result.local['voile-voyages']);
+   assert.equal(result.cache,inventory.release);assert.equal(result.held,false);assert.equal(result.local['voile-best'],'73');assert.equal(result.saved['voile-best'],'73');assert.equal(result.local['voile-type'],'"cata"');assert.equal(JSON.parse(result.local['voile-academy']).skills.amures,2);assert.equal(JSON.parse(result.local['voile-voyages']).passages[0].entries[0].notes,'Historique');assert.equal(result.saved['voile-voyages'],result.local['voile-voyages']);assert.equal(JSON.parse(result.local['voile-voyages']).passages[0].entries[0].distance,12.5);
    await c.setOffline(true);await page.close();page=await c.newPage();await page.goto(base+'/#/learn/meteo');await page.waitForFunction(()=>window.CBShell?.active()==='meteo');assert(await page.locator('#meteo').isVisible());assert.equal(paid,0);
   }finally{await c.close();}
  });

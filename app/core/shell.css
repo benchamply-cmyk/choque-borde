@@ -110,3 +110,26 @@
 .cb-ocean-tags span{border:1px solid var(--line);border-radius:8px;padding:3px 8px;font-size:13px;color:var(--mut)}
 .cb-ocean-panel summary{min-height:44px}
 @media(min-width:650px){.cb-ocean-stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* Sailing Performance: a compact, touch-friendly virtual workshop. */
+.cb-perf-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:16px 0}
+.cb-perf-tabs button{min-height:44px;white-space:normal;min-width:0;padding:8px 4px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;font-weight:600;overflow-wrap:anywhere}
+.cb-perf-tabs button[aria-pressed=true]{background:var(--sea2);color:var(--cb-accent);border-color:var(--cb-accent)}
+.cb-perf-fields,.cb-perf-compare{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px;margin:12px 0}
+.cb-perf-setting,.cb-perf-question{display:block;min-width:0}
+.cb-perf-fields label,.cb-perf-setting label{display:grid;gap:6px;margin:10px 0;min-width:0}
+.cb-perf-fields label span,.cb-perf-setting label span{font-weight:700;color:var(--cb-accent)}
+.cb-perf-fields input,.cb-perf-setting input,.cb-perf-fields select,.cb-perf-setting select{width:100%;max-width:100%;min-width:0;min-height:44px;font-size:16px}
+.cb-perf-bar{padding:10px 0}
+.cb-perf-bar>div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px}
+.cb-perf-bar meter{width:100%;height:17px}
+.cb-perf-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.cb-perf-stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 8px;display:grid;gap:4px;min-width:0}
+.cb-perf-stat strong{font-size:clamp(20px,3vw,30px);color:var(--cb-accent);overflow-wrap:anywhere}
+.cb-perf-stat span{font-size:13px;color:var(--mut);overflow-wrap:anywhere}
+.cb-perf-options{display:grid;gap:8px;margin:12px 0}
+.cb-perf-options button{display:grid;gap:4px;text-align:left;justify-content:stretch;white-space:normal;padding:12px;min-width:0}
+.cb-perf-options button span{font-size:14px}
+.cb-perf-options button.perf-correct{border:3px solid #269b64}
+.cb-perf-options button.perf-wrong{border:3px solid #c64d58}
+#cbPerfTrack{display:block;width:min(100%,460px);height:auto;margin:12px auto;border:1px solid var(--line);border-radius:12px}
