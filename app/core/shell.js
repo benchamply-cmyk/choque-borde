@@ -104,12 +104,13 @@ function voyageCard(){
 }
 function home(){
  const s=snapshot(),next=byId.get(prefs.last)||catalog.find(m=>m.group==='learn'&&!read('vus',{})[m.id])||catalog[0];
- return '<div class="cb-eyebrow">Mon espace de formation</div><h1>À ton rythme, à bord.</h1><div class="cb-hero"><div class="cb-eyebrow">'+(prefs.last?'Reprendre ma formation':'Commencer ma formation')+'</div><h2>'+esc(next.title)+'</h2><p>'+esc(next.objective)+'</p><div class="cb-progress" role="progressbar" aria-label="Modules consultés" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+s.pct+'"><i style="width:'+s.pct+'%"></i></div><p>'+s.count+' / '+s.total+' modules consultés · '+s.pct+' %</p><p><small>La consultation ne constitue pas une compétence acquise.</small></p><a class="cb-primary" href="'+path(next.id)+'">'+(prefs.last?'Reprendre':'Commencer')+'</a></div><div class="cb-grid">'+CBAcademy.tile()+CBPerformance.tile()+'<article class="cb-card"><a class="cb-card-link" href="#/practice"><small>Entraînement</small><h3>Pratiquer</h3><p>'+s.mastered+(s.questions?'/'+s.questions:'')+' questions maîtrisées</p></a></article><article class="cb-card"><a class="cb-card-link" href="#/aboard"><small>Outils</small><h3>À bord</h3><p>Compas, chrono, fiches et sécurité</p></a></article><article class="cb-card"><a class="cb-card-link" href="#/profile/livret"><small>Livret</small><h3>'+s.badges+' badges · '+s.xp+' XP</h3><p>Résultats historiques, distincts de la maîtrise.</p></a></article><article class="cb-card"><a class="cb-card-link" href="#/profile/offline"><small>Préparation</small><h3>Hors ligne</h3><p id="cb-cache-summary">État du cache à vérifier</p></a></article></div>'+voyageCard()+(prefs.favorites.length?'<h2>Mes favoris</h2>'+grid(prefs.favorites.map(id=>byId.get(id))):'')+'<h2>Défi du jour</h2>';
+ return '<div class="cb-eyebrow">Mon espace de formation</div><h1>À ton rythme, à bord.</h1><div class="cb-hero"><div class="cb-eyebrow">'+(prefs.last?'Reprendre ma formation':'Commencer ma formation')+'</div><h2>'+esc(next.title)+'</h2><p>'+esc(next.objective)+'</p><div class="cb-progress" role="progressbar" aria-label="Modules consultés" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+s.pct+'"><i style="width:'+s.pct+'%"></i></div><p>'+s.count+' / '+s.total+' modules consultés · '+s.pct+' %</p><p><small>La consultation ne constitue pas une compétence acquise.</small></p><a class="cb-primary" href="'+path(next.id)+'">'+(prefs.last?'Reprendre':'Commencer')+'</a></div><div class="cb-grid">'+CBAcademy.tile()+CBPerformance.tile()+CBExpedition.tile('boat')+'<article class="cb-card"><a class="cb-card-link" href="#/practice"><small>Entraînement</small><h3>Pratiquer</h3><p>'+s.mastered+(s.questions?'/'+s.questions:'')+' questions maîtrisées</p></a></article><article class="cb-card"><a class="cb-card-link" href="#/aboard"><small>Outils</small><h3>À bord</h3><p>Compas, chrono, fiches et sécurité</p></a></article><article class="cb-card"><a class="cb-card-link" href="#/profile/livret"><small>Livret</small><h3>'+s.badges+' badges · '+s.xp+' XP</h3><p>Résultats historiques, distincts de la maîtrise.</p></a></article><article class="cb-card"><a class="cb-card-link" href="#/profile/offline"><small>Préparation</small><h3>Hors ligne</h3><p id="cb-cache-summary">État du cache à vérifier</p></a></article></div>'+voyageCard()+(prefs.favorites.length?'<h2>Mes favoris</h2>'+grid(prefs.favorites.map(id=>byId.get(id))):'')+'<h2>Défi du jour</h2>';
 }
 function groupPage(id){
  const g=groups.find(g=>g.id===id);
  let result='<div class="cb-eyebrow">Bibliothèque</div><h1>'+g.label+'</h1><p class="mut">'+g.desc+'</p>';
  if(id==='learn'||id==='profile')result+='<div class="cb-grid">'+CBAcademy.tile()+'</div>';
+ if(id==='aboard')result+='<div class="cb-grid">'+CBExpedition.tile('boat')+'</div>';
  if(id==='practice')result+='<div class="cb-grid">'+CBPerformance.tile()+'</div>';
  if(id==='profile')result+='<div class="cb-grid"><article class="cb-card"><a class="cb-card-link" href="#/profile/favorites"><h3>Mes favoris</h3><p>'+prefs.favorites.length+' modules enregistrés</p></a></article><article class="cb-card"><a class="cb-card-link" href="#/profile/settings"><h3>Réglages</h3><p>Thème, type de bateau</p></a></article><article class="cb-card"><a class="cb-card-link" href="#/profile/offline"><h3>Hors ligne et sauvegardes</h3><p>Préparer le cache, exporter ou restaurer</p></a></article></div>';
  const items=catalog.filter(m=>m.group===id);
@@ -126,7 +127,7 @@ function results(){
  $('cb-results').innerHTML=matches.length?grid(matches):'<p>Aucun résultat. Essaie un terme plus court ou modifie les filtres.</p>';
 }
 function settings(){
- return '<div class="cb-settings"><h1>Réglages</h1><label for="cb-theme">Apparence</label><select id="cb-theme">'+[['auto','Système'],['light','Clair'],['dark','Sombre'],['cockpit','Cockpit contrasté']].map(([id,t])=>'<option value="'+id+'"'+(prefs.theme===id?' selected':'')+'>'+t+'</option>').join('')+'</select><h2 style="margin-top:24px">Type de bateau</h2><div id="cb-boat-slot"></div><p class="mut">Le type de bateau est partagé avec les modules historiques. Le cockpit instrumental reste accessible depuis À bord.</p><p><a class="cb-secondary" href="#/profile/bateau">Ouvrir le profil bateau</a></p><h2>Version 1.3.0 · usage personnel</h2><p class="mut">Support pédagogique, non validé pour la navigation réelle.</p><p><a class="cb-secondary" href="?ui=legacy">Ouvrir l’interface historique</a></p><p><a href="/v1/">Consulter le prototype initial (illustratif)</a> · <a href="/v1/identity.html">Atelier graphique</a></p></div>';
+ return '<div class="cb-settings"><h1>Réglages</h1><label for="cb-theme">Apparence</label><select id="cb-theme">'+[['auto','Système'],['light','Clair'],['dark','Sombre'],['cockpit','Cockpit contrasté']].map(([id,t])=>'<option value="'+id+'"'+(prefs.theme===id?' selected':'')+'>'+t+'</option>').join('')+'</select><h2 style="margin-top:24px">Type de bateau</h2><div id="cb-boat-slot"></div><p class="mut">Le type de bateau est partagé avec les modules historiques. Le cockpit instrumental reste accessible depuis À bord.</p><p><a class="cb-secondary" href="#/profile/bateau">Ouvrir le profil bateau</a></p><h2>Version 1.4.0 · usage personnel</h2><p class="mut">Support pédagogique, non validé pour la navigation réelle.</p><p><a class="cb-secondary" href="?ui=legacy">Ouvrir l’interface historique</a></p><p><a href="/v1/">Consulter le prototype initial (illustratif)</a> · <a href="/v1/identity.html">Atelier graphique</a></p></div>';
 }
 const originalSeg=$('nav').querySelector('.seg');
 function cacheSummary(){
@@ -137,7 +138,7 @@ function parse(){
  const h=location.hash.slice(1).replace(/^\/+/,'');
  if(!h||h==='accueil'||h==='home')return 'home';
  if(byId.has(h))return byId.get(h).group+'/'+h;
- if(['learn','practice','aboard','profile','search','profile/favorites','profile/settings','profile/offline','learn/academy','practice/performance'].includes(h))return h;
+ if(['learn','practice','aboard','profile','search','profile/favorites','profile/settings','profile/offline','learn/academy','practice/performance','aboard/boat-master'].includes(h))return h;
  const [g,id]=h.split('/');
  if(h.split('/').length===2&&byId.get(id)?.group===g)return h;
  return 'not-found';
@@ -162,13 +163,14 @@ function render({focus=true}={}){
  }else if(next==='home')page.innerHTML=home();
  else if(next==='learn/academy')CBAcademy.mount(page);
  else if(next==='practice/performance')CBPerformance.mount(page);
+ else if(next==='aboard/boat-master')CBExpedition.mount(page,'boat');
  else if(next==='search'){page.innerHTML=searchPage();results();}
  else if(groups.some(g=>g.id===next))page.innerHTML=groupPage(next);
  else if(next==='profile/favorites')page.innerHTML='<h1>Mes favoris</h1>'+(prefs.favorites.length?grid(prefs.favorites.map(id=>byId.get(id))):'<p>Aucun favori. Utilise l’étoile d’un module pour le retrouver ici.</p>');
  else if(next==='profile/settings'){page.innerHTML=settings();$('cb-boat-slot').append(originalSeg);$('cb-theme').onchange=e=>theme(e.target.value);}
  else if(next==='profile/offline'){page.innerHTML='<h1>Préparation hors ligne</h1><p>Contrôler le cache et sauvegarder les données avant un départ.</p>';}
  else page.innerHTML='<h1>Page introuvable</h1><p>Ce lien ne correspond à aucun module.</p><a class="cb-primary" href="#/home">Retour à l’accueil</a>';
- document.title=(m?.title||(next==='learn/academy'?'Academy':next==='practice/performance'?'Sailing Performance':null)||navs.find(n=>n[0]===next)?.[1]||'Choque&Borde')+' — Choque&Borde';
+ document.title=(m?.title||(next==='learn/academy'?'Academy':next==='practice/performance'?'Sailing Performance':next==='aboard/boat-master'?'Boat Master':null)||navs.find(n=>n[0]===next)?.[1]||'Choque&Borde')+' — Choque&Borde';
  cacheSummary();drawDebrief();
  if(focus){window.scrollTo(0,0);const h=(m?$(m.id):page).querySelector('h1,h2');if(h){h.tabIndex=-1;h.focus({preventScroll:true});}}
 }
