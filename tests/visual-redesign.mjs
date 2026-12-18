@@ -30,7 +30,8 @@ try{
    await p.goto(base+'/v1/identity.html');await noOverflow(p,width+' brand lab');
    assert.equal(await p.locator('[data-mark]').count(),8);assert.equal(await p.locator('[data-pal]').count(),4);
    assert.equal(await p.locator('[data-mark="5"]').getAttribute('aria-pressed'),'true');assert(await p.locator('#sampleMark img').isVisible());
-   const [original]=await Promise.all([p.waitForEvent('download'),p.locator('[data-download="5"]').click()]);assert.equal(original.suggestedFilename(),'rope-horizon-original.png');
+   const rgba=await p.locator('#sampleMark img').evaluate(async img=>{await img.decode();const canvas=document.createElement('canvas');canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0);return {corner:ctx.getImageData(0,0,1,1).data[3],center:ctx.getImageData(268,268,1,1).data[3]};});assert.deepEqual(rgba,{corner:0,center:255});
+   const [original]=await Promise.all([p.waitForEvent('download'),p.locator('[data-download="5"]').click()]);assert.equal(original.suggestedFilename(),'rope-horizon-transparent.png');
    for(let i=0;i<8;i++){await p.locator('[data-mark="'+i+'"]').click();assert.equal(await p.locator('[data-mark="'+i+'"]').getAttribute('aria-pressed'),'true');}
    for(let i=0;i<4;i++){await p.locator('[data-pal="'+i+'"]').click();assert.equal(await p.locator('[data-pal="'+i+'"]').getAttribute('aria-pressed'),'true');}
    const [download]=await Promise.all([p.waitForEvent('download'),p.locator('[data-download="7"]').click()]);assert.equal(download.suggestedFilename(),'choque-borde-logo-8.svg');
