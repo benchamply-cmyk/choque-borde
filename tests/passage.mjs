@@ -29,7 +29,7 @@ try{
  await p.goto(base+'/manifest.webmanifest');await p.evaluate(()=>{localStorage.setItem('voile-type','"cata"');localStorage.setItem('voile-best','7');localStorage.setItem('unrelated','keep');});
  await p.goto(base+'/');await ready(p);
  await check('30 modules et absence du widget sans traversée',async()=>{
-   assert.equal(await p.evaluate(()=>CBShell.catalog.length),30);assert.equal(await p.locator('#cb-page a[href="#/aboard/traversee"]').count(),0);
+   assert.equal(await p.evaluate(()=>CBShell.catalog.length),30);assert.equal(await p.locator('#cb-page [data-voyage-active] a[href="#/aboard/traversee"]').count(),0);
  });
  await check('Profil : reprise mono/cata historique, champs déclaratifs et cohérence modules',async()=>{
    await go(p,'profile/bateau');assert.equal(await p.locator('#cbBoatForm [name=type]').inputValue(),'cata');
@@ -46,7 +46,7 @@ try{
    await submit(p,'cbTripForm');await p.waitForFunction(()=>!!CBVoyage.summary());const trip=await sel(p);assert.equal(trip.boat.name,'Étoile test');assert.equal(trip.boat.type,'cata');
    const result=await p.evaluate(x=>({plan:CBVoyageData.plan(x,1),same:JSON.stringify(CBVoyageData.plan(x,1))===JSON.stringify(CBVoyageData.plan(x,1)),day:CBVoyageData.calendarDay('2026-12-17','2026-12-19')}),trip);
    assert(result.same);assert.equal(result.day,3);assert.equal(result.plan.reduce((n,a)=>n+a.minutes,0),25);assert(result.plan.some(x=>x.href==='#/learn/meteo'));
-   await go(p,'home');assert(await p.locator('#cb-page a[href="#/aboard/traversee"]').isVisible());assert((await p.locator('#cb-page a[href="#/aboard/traversee"]').textContent()).includes('aucune ETA'));await go(p,'aboard/traversee');
+   await go(p,'home');assert(await p.locator('#cb-page [data-voyage-active] a[href="#/aboard/traversee"]').isVisible());assert((await p.locator('#cb-page [data-voyage-active] a[href="#/aboard/traversee"]').textContent()).includes('aucune ETA'));await go(p,'aboard/traversee');
  });
  await check('Cocher tâche et modifier durée sans perdre les réalisations',async()=>{
    await p.locator('#cbPlanDay').fill('1');await p.locator('#cbPlanDay').dispatchEvent('change');
@@ -87,7 +87,7 @@ try{
  });
  await check('Clôturer et rouvrir sans suppression, widget conditionnel',async()=>{
    await act(p,'close-trip');assert.equal((await sel(p)).status,'closed');assert.equal(await p.locator('[data-v-act=new-entry]').count(),0);
-   await go(p,'home');assert.equal(await p.locator('#cb-page a[href="#/aboard/traversee"]').count(),0);await go(p,'aboard/traversee');await act(p,'reopen-trip');assert.equal((await sel(p)).status,'active');assert.equal((await sel(p)).entries.length,1);
+   await go(p,'home');assert.equal(await p.locator('#cb-page [data-voyage-active] a[href="#/aboard/traversee"]').count(),0);await go(p,'aboard/traversee');await act(p,'reopen-trip');assert.equal((await sel(p)).status,'active');assert.equal((await sel(p)).entries.length,1);
  });
  await check('Relance froide hors ligne, création et recherche',async()=>{
    await ctx.setOffline(true);await p.close();const q=await ctx.newPage();q.on('pageerror',e=>errs.push(e.message));q.on('dialog',d=>d.accept());await q.goto(base+'/#/aboard/traversee');await ready(q);assert.equal((await sel(q)).entries.length,1);

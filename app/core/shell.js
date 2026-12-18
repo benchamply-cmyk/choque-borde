@@ -62,7 +62,7 @@ prefs={theme:['auto','light','dark','cockpit'].includes(prefs.theme)?prefs.theme
 let active=null,route='home',lastMain='home',query='',filter='all',onlyFavorites=false;
 let activity=read('activity',[]);if(!Array.isArray(activity))activity=[];
 const root=document.documentElement;
-const head=document.createElement('header');head.className='cb-head';head.innerHTML='<a class="cb-brand" href="#/home"><img src="icon-192.png" alt=""><strong>CHOQUE&amp;BORDE</strong></a><span class="cb-spacer"></span><a class="cb-action" href="#/search" aria-label="Recherche globale">⌕ Recherche</a><a class="cb-action" href="#/aboard/securite">Sécurité</a>';
+const head=document.createElement('header');head.className='cb-head';head.innerHTML='<a class="cb-brand" href="#/home"><img src="brand/rope-horizon.png" alt=""><strong>CHOQUE&amp;BORDE</strong></a><span class="cb-spacer"></span><a class="cb-action" href="#/search" aria-label="Recherche globale"><svg class="cb-search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><span class="cb-search-label">Recherche</span></a><a class="cb-action" href="#/aboard/securite">Sécurité</a>';
 const nav=document.createElement('nav');nav.className='cb-tabs';nav.setAttribute('aria-label','Navigation principale');nav.innerHTML=navs.map(([id,n,svg])=>'<a href="#/'+id+'" data-cb-tab="'+id+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+svg+'</svg>'+n+'</a>').join('');
 const page=document.createElement('main');page.className='cb-page';page.id='cb-page';
 const context=document.createElement('div');context.className='cb-page cb-context';context.id='cb-context';context.hidden=true;
@@ -73,6 +73,19 @@ const save=()=>write('ui',prefs);
 function theme(t){prefs.theme=t;if(t==='auto')delete root.dataset.theme;else root.dataset.theme=t;save();}
 if(prefs.theme!=='auto')root.dataset.theme=prefs.theme;else delete root.dataset.theme;
 const tile=(m)=>'<article class="cb-card"><a class="cb-card-link" href="'+path(m.id)+'"><small>'+esc(m.category)+' · '+esc(m.level)+'</small><h3>'+esc(m.title)+'</h3><p>'+esc(m.objective)+'</p><small>'+((read('vus',{})||{})[m.id]?'Consulté':'À découvrir')+'</small></a><button type="button" class="cb-star" data-fav="'+m.id+'" aria-pressed="'+prefs.favorites.includes(m.id)+'" aria-label="'+(prefs.favorites.includes(m.id)?'Retirer des favoris : ':'Ajouter aux favoris : ')+esc(m.title)+'">'+(prefs.favorites.includes(m.id)?'★':'☆')+'</button></article>';
+const universeIcon=(name)=>{
+ const shapes={
+ academy:'<path d="M3 5h7l2 2 2-2h7v15h-7l-2 2-2-2H3zM12 7v15"/>',
+ performance:'<path d="M3 7h12a3 3 0 1 0-3-3M3 12h16a3 3 0 1 1-3 3M3 17h8"/>',
+ boat:'<path d="M12 2v17M8 5h8M3 12v4c0 3 4 5 9 5s9-2 9-5v-4M3 12l-2 2m20-2 2 2"/><circle cx="12" cy="3" r="2"/>',
+ coach:'<path d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H10l-6 4v-4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM7 8h10M7 12h7"/>',
+ explorer:'<circle cx="12" cy="12" r="10"/><path d="m16 8-2 6-6 2 2-6z"/>',
+ ocean:'<path d="M2 7q5-4 10 0t10 0M2 12q5-4 10 0t10 0M2 17q5-4 10 0t10 0"/>'
+ };
+ return '<span class="cb-universe-icon" aria-hidden="true"><svg viewBox="0 0 24 24">'+shapes[name]+'</svg></span>';
+};
+const universeTile=(html,key)=>html.replace('<article class="cb-card','<article data-universe="'+key+'" class="cb-card').replace('<small>',universeIcon(key)+'<small>');
+const explorerTile=()=>universeTile('<article class="cb-card"><a class="cb-card-link" href="#/aboard/traversee"><small>Traversée & journal</small><h3>Ocean Explorer</h3><p>Préparer ton parcours et ton carnet de bord</p></a></article>','explorer');
 const grid=ms=>'<div class="cb-grid">'+ms.map(tile).join('')+'</div>';
 function drawDebrief(){
  const m=byId.get(active);
@@ -100,19 +113,19 @@ function snapshot(){
 function voyageCard(){
  const v=window.CBVoyage?.summary();if(!v)return '';
  const timing=v.day<1?'Avant le départ prévu':v.day>v.days?'Durée prévue dépassée':'Jour '+v.day+' / '+v.days+' prévu';
- return '<article class="cb-card"><a class="cb-card-link" href="#/aboard/traversee"><small>Traversée active · '+esc(timing)+'</small><h3>'+esc(v.name)+'</h3><p>'+v.done+' / '+v.total+' activités cochées · aucune ETA</p></a></article>';
+ return '<article class="cb-card" data-voyage-active><a class="cb-card-link" href="#/aboard/traversee"><small>Traversée active · '+esc(timing)+'</small><h3>'+esc(v.name)+'</h3><p>'+v.done+' / '+v.total+' activités cochées · aucune ETA</p></a></article>';
 }
 function home(){
  const s=snapshot(),next=byId.get(prefs.last)||catalog.find(m=>m.group==='learn'&&!read('vus',{})[m.id])||catalog[0];
- return '<div class="cb-eyebrow">Mon espace de formation</div><h1>À ton rythme, à bord.</h1><div class="cb-hero"><div class="cb-eyebrow">'+(prefs.last?'Reprendre ma formation':'Commencer ma formation')+'</div><h2>'+esc(next.title)+'</h2><p>'+esc(next.objective)+'</p><div class="cb-progress" role="progressbar" aria-label="Modules consultés" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+s.pct+'"><i style="width:'+s.pct+'%"></i></div><p>'+s.count+' / '+s.total+' modules consultés · '+s.pct+' %</p><p><small>La consultation ne constitue pas une compétence acquise.</small></p><a class="cb-primary" href="'+path(next.id)+'">'+(prefs.last?'Reprendre':'Commencer')+'</a></div><div class="cb-grid">'+CBAcademy.tile()+CBPerformance.tile()+CBExpedition.tile('boat')+CBExpedition.tile('coach')+CBExpedition.tile('ocean')+'<article class="cb-card"><a class="cb-card-link" href="#/practice"><small>Entraînement</small><h3>Pratiquer</h3><p>'+s.mastered+(s.questions?'/'+s.questions:'')+' questions maîtrisées</p></a></article><article class="cb-card"><a class="cb-card-link" href="#/aboard"><small>Outils</small><h3>À bord</h3><p>Compas, chrono, fiches et sécurité</p></a></article><article class="cb-card"><a class="cb-card-link" href="#/profile/livret"><small>Livret</small><h3>'+s.badges+' badges · '+s.xp+' XP</h3><p>Résultats historiques, distincts de la maîtrise.</p></a></article><article class="cb-card"><a class="cb-card-link" href="#/profile/offline"><small>Préparation</small><h3>Hors ligne</h3><p id="cb-cache-summary">État du cache à vérifier</p></a></article></div>'+voyageCard()+(prefs.favorites.length?'<h2>Mes favoris</h2>'+grid(prefs.favorites.map(id=>byId.get(id))):'')+'<h2>Défi du jour</h2>';
+ return '<div class="cb-eyebrow">Mon espace de formation</div><h1>À ton rythme, à bord.</h1><div class="cb-hero cb-home-hero"><div class="cb-hero-content"><div class="cb-eyebrow">'+(prefs.last?'Reprendre ma formation':'Commencer ma formation')+'</div><h2>'+esc(next.title)+'</h2><p>'+esc(next.objective)+'</p><div class="cb-progress" role="progressbar" aria-label="Modules consultés" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+s.pct+'"><i style="width:'+s.pct+'%"></i></div><p>'+s.count+' / '+s.total+' modules consultés · '+s.pct+' %</p><p><small>La consultation ne constitue pas une compétence acquise.</small></p><a class="cb-primary" href="'+path(next.id)+'">'+(prefs.last?'Reprendre':'Commencer')+'</a></div><div class="cb-hero-art" aria-hidden="true"></div></div><h2 class="cb-home-heading">Mes univers</h2><div class="cb-grid cb-universes">'+universeTile(CBAcademy.tile(),'academy')+universeTile(CBPerformance.tile(),'performance')+universeTile(CBExpedition.tile('boat'),'boat')+universeTile(CBExpedition.tile('coach'),'coach')+explorerTile()+universeTile(CBExpedition.tile('ocean'),'ocean')+'</div><h2 class="cb-home-heading">Accès rapides</h2><div class="cb-grid cb-quick-grid"><article class="cb-card"><a class="cb-card-link" href="#/practice"><small>Entraînement</small><h3>Pratiquer</h3><p>'+s.mastered+(s.questions?'/'+s.questions:'')+' questions maîtrisées</p></a></article><article class="cb-card"><a class="cb-card-link" href="#/aboard"><small>Outils</small><h3>À bord</h3><p>Compas, chrono, fiches et sécurité</p></a></article><article class="cb-card"><a class="cb-card-link" href="#/profile/livret"><small>Livret</small><h3>'+s.badges+' badges · '+s.xp+' XP</h3><p>Résultats historiques, distincts de la maîtrise.</p></a></article><article class="cb-card"><a class="cb-card-link" href="#/profile/offline"><small>Préparation</small><h3>Hors ligne</h3><p id="cb-cache-summary">État du cache à vérifier</p></a></article></div>'+voyageCard()+(prefs.favorites.length?'<h2>Mes favoris</h2>'+grid(prefs.favorites.map(id=>byId.get(id))):'');
 }
 function groupPage(id){
  const g=groups.find(g=>g.id===id);
  let result='<div class="cb-eyebrow">Bibliothèque</div><h1>'+g.label+'</h1><p class="mut">'+g.desc+'</p>';
- if(id==='learn'||id==='profile')result+='<div class="cb-grid">'+CBAcademy.tile()+'</div>';
- if(id==='aboard')result+='<div class="cb-grid">'+CBExpedition.tile('boat')+CBExpedition.tile('coach')+'</div>';
- if(id==='learn')result+='<div class="cb-grid">'+CBExpedition.tile('ocean')+'</div>';
- if(id==='practice')result+='<div class="cb-grid">'+CBPerformance.tile()+'</div>';
+ if(id==='learn'||id==='profile')result+='<div class="cb-grid">'+universeTile(CBAcademy.tile(),'academy')+'</div>';
+ if(id==='aboard')result+='<div class="cb-grid">'+universeTile(CBExpedition.tile('boat'),'boat')+universeTile(CBExpedition.tile('coach'),'coach')+explorerTile()+'</div>';
+ if(id==='learn')result+='<div class="cb-grid">'+universeTile(CBExpedition.tile('ocean'),'ocean')+'</div>';
+ if(id==='practice')result+='<div class="cb-grid">'+universeTile(CBPerformance.tile(),'performance')+'</div>';
  if(id==='profile')result+='<div class="cb-grid"><article class="cb-card"><a class="cb-card-link" href="#/profile/favorites"><h3>Mes favoris</h3><p>'+prefs.favorites.length+' modules enregistrés</p></a></article><article class="cb-card"><a class="cb-card-link" href="#/profile/settings"><h3>Réglages</h3><p>Thème, type de bateau</p></a></article><article class="cb-card"><a class="cb-card-link" href="#/profile/offline"><h3>Hors ligne et sauvegardes</h3><p>Préparer le cache, exporter ou restaurer</p></a></article></div>';
  const items=catalog.filter(m=>m.group===id);
  for(const cat of [...new Set(items.map(m=>m.category))])result+='<h2>'+esc(cat)+'</h2>'+grid(items.filter(m=>m.category===cat));
@@ -128,7 +141,7 @@ function results(){
  $('cb-results').innerHTML=matches.length?grid(matches):'<p>Aucun résultat. Essaie un terme plus court ou modifie les filtres.</p>';
 }
 function settings(){
- return '<div class="cb-settings"><h1>Réglages</h1><label for="cb-theme">Apparence</label><select id="cb-theme">'+[['auto','Système'],['light','Clair'],['dark','Sombre'],['cockpit','Cockpit contrasté']].map(([id,t])=>'<option value="'+id+'"'+(prefs.theme===id?' selected':'')+'>'+t+'</option>').join('')+'</select><h2 style="margin-top:24px">Type de bateau</h2><div id="cb-boat-slot"></div><p class="mut">Le type de bateau est partagé avec les modules historiques. Le cockpit instrumental reste accessible depuis À bord.</p><p><a class="cb-secondary" href="#/profile/bateau">Ouvrir le profil bateau</a></p><h2>Version 2.0.0 · usage personnel</h2><p class="mut">Support pédagogique, non validé pour la navigation réelle.</p><p><a class="cb-secondary" href="?ui=legacy">Ouvrir l’interface historique</a></p><p><a href="/v1/">Consulter le prototype initial (illustratif)</a> · <a href="/v1/identity.html">Atelier graphique</a></p></div>';
+ return '<div class="cb-settings"><h1>Réglages</h1><label for="cb-theme">Apparence</label><select id="cb-theme">'+[['auto','Système'],['light','Clair'],['dark','Sombre'],['cockpit','Cockpit contrasté']].map(([id,t])=>'<option value="'+id+'"'+(prefs.theme===id?' selected':'')+'>'+t+'</option>').join('')+'</select><h2 style="margin-top:24px">Type de bateau</h2><div id="cb-boat-slot"></div><p class="mut">Le type de bateau est partagé avec les modules historiques. Le cockpit instrumental reste accessible depuis À bord.</p><p><a class="cb-secondary" href="#/profile/bateau">Ouvrir le profil bateau</a></p><h2>Version 2.1.0 · recette visuelle</h2><p class="mut">Support pédagogique, non validé pour la navigation réelle.</p><p><a class="cb-secondary" href="?ui=legacy">Ouvrir l’interface historique</a></p><p><a href="/v1/">Consulter le prototype initial (illustratif)</a> · <a href="/v1/identity.html">Atelier graphique</a></p></div>';
 }
 const originalSeg=$('nav').querySelector('.seg');
 function cacheSummary(){
@@ -149,7 +162,7 @@ function render({focus=true}={}){
  const next=parse(),id=next.split('/')[1],m=byId.get(id);
  if(active&&active!==m?.id)stop(active);
  if(originalSeg.parentElement!==$('nav'))$('nav').append(originalSeg);
- active=m?.id||null;route=next;
+ active=m?.id||null;route=next;page.dataset.route=next;
  const tab=next.split('/')[0];
  if(navs.some(n=>n[0]===tab))lastMain=tab;
  for(const a of nav.querySelectorAll('a')){if(a.dataset.cbTab===(tab==='search'?lastMain:tab))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');}

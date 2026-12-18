@@ -1,6 +1,6 @@
-# Choque&Borde — V2.0 — Consolidation
+# Choque&Borde — V2.1 — Recette visuelle
 
-Application PWA de formation d'équipier voile (mono/cata). **Version privée de formation : V2.0 en recette, non validée pour la navigation réelle.** Le prototype graphique /v1/ n'est pas l'application réelle.
+Application PWA de formation d'équipier voile (mono/cata). **Version privée de formation : V2.1 en recette, non validée pour la navigation réelle.** Le prototype graphique /v1/ n'est pas l'application réelle.
 
 - V0.9 stable : https://choque-borde.netlify.app/ ; branche main, commit 16488fd74aae7111c996b08daafe4791feb995b5.
 - V1.0 consolidée : https://choquebordev2.netlify.app/ ; NEW-APP, commit 6af36eadb436d1fb5af20adc0bdecd483a5fbd66.
@@ -12,6 +12,13 @@ Application PWA de formation d'équipier voile (mono/cata). **Version privée de
 - 30 modules réels + espaces Academy et Performance : 27 historiques + météo, traversée, profil bateau. 5 onglets, recherche locale, favoris, préférences, Coach documentaire et IA facultative.
 - Code : app/ (HTML/CSS/JS), netlify/functions/ (analyse photo, Coach et compteurs IA). Le secours visuel historique ?ui=legacy ne constitue pas un rollback de code.
 - Atelier graphique : /v1/identity.html ; prototype illustratif : /v1/. Voir docs/visuel.md (historique) et docs/REL-01-02-release-candidate.md (état réel).
+
+## V2.1 (branche de recette uniquement)
+
+- Direction Ocean Academy × Performance, six univers, navigation historique à cinq onglets.
+- Atelier graphique : quatre pistes historiques et quatre études voilier + cordage noué, comparaison en plusieurs tailles et export SVG. Logo Rope Horizon (variante 2) retenu ; extraction de la planche originale avec coins extérieurs transparents, sans changement des pixels opaques ; favicon transparent et icônes PWA/iPhone opaques bleu océan, sans coins noirs. L’ancien SVG reste dans le dépôt à titre historique.
+- Aucune modification des moteurs, des clés de stockage, des fonctions IA ou des réglages Netlify.
+- Recette à terminer et aperçu à valider avant fusion dans NEW-APP. Voir [détails de la recette](docs/V2.1-visual-redesign.md).
 
 ## Développer et vérifier
 
@@ -32,6 +39,7 @@ npm run test:academy
 npm run test:explorer
 npm run test:performance
 npm run test:expedition
+npm run test:visual
 ```
 
 Le test release extrait la V0.9 originale depuis Git : conserver son commit accessible (clone avec historique). Les tests navigateur sont Chromium, pas Safari iPhone. Les API IA sont simulées ou refusées sans appel fournisseur. En cas de changement app/, exécuter npm run offline:manifest puis node tools/offline-manifest.mjs --check. Netlify publie app/ et vérifie le manifeste au build. Aucun changement de nom de cache manuel : empreinte calculée à partir des assets et du worker. Les origines de preview, prototype et production ont des stockages distincts.
