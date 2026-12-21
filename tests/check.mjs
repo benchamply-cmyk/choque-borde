@@ -18,6 +18,13 @@ scripts.forEach((s, i) => {
 });
 for (const f of ['sw.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'permis-data.js', 'permis.js', 'regate.js', 'vr.js', 'culture-data.js', 'culture.js', 'ouvent.js', 'escape.js', 'bord.js', 'armateur.js', 'tempete.js']) ok(existsSync(join(dir, f)), `${f} présent`);
 try { const m = JSON.parse(readFileSync(join(dir, 'manifest.webmanifest'), 'utf8')); ok(m.name && m.icons?.length, 'manifest JSON valide'); } catch { ok(false, 'manifest JSON valide'); }
+for (const [file,n,color] of [['icon-32.png',32,6],['icon-180.png',180,2],['icon-192.png',192,2],['icon-512.png',512,2],['icon-maskable.png',512,2],['brand/rope-horizon.png',536,6]]) {
+ const p=readFileSync(join(dir,file));ok(p.readUInt32BE(16)===n&&p.readUInt32BE(20)===n&&p[25]===color,file+' : dimensions et canal alpha conformes');
+}
+const iconMarkup=readFileSync(join(dir,'index.html'),'utf8');
+ok(iconMarkup.includes('rel="apple-touch-icon" href="icon-180.png" sizes="180x180"'),'icône Apple Touch 180 × 180 explicitement déclarée');
+ok(iconMarkup.includes('rel="icon" href="icon-512.png" type="image/png" sizes="512x512"'),'icône haute résolution 512 × 512 déclarée');
+
 try { execFileSync(process.execPath, ['--check', join(dir, 'sw.js')]); ok(true, 'sw.js : syntaxe valide'); } catch (e) { ok(false, 'sw.js : ' + e.stderr); }
 const body = html.replace(/<script>[\s\S]*?<\/script>/g, '');
 const ids = [...body.matchAll(/\sid="([^"]+)"/g)].map(m => m[1]);
@@ -26,7 +33,9 @@ ok(dup.length === 0, 'aucun id en double' + (dup.length ? ' : ' + dup.join(', ')
 // Module Permis : syntaxe, mise en cache, données cohérentes
 for (const f of ['permis-data.js', 'permis.js']) { try { execFileSync(process.execPath, ['--check', join(dir, f)]); ok(true, `${f} : syntaxe valide`); } catch (e) { ok(false, `${f} : ${e.stderr}`); } }
 const sw = readFileSync(join(dir, 'sw.js'), 'utf8');
-ok(sw.includes("'permis-data.js'") && sw.includes("'permis.js'"), 'sw.js met en cache le module Permis');
+const offlineManifest = JSON.parse(readFileSync(join(dir, 'offline-manifest.js'), 'utf8').replace(/^globalThis.CB_OFFLINE=/,'').trim().replace(/;$/,''));
+const cached = name => offlineManifest.assets.some(a => a.path === name);
+ok(cached('permis-data.js') && cached('permis.js'), 'sw.js met en cache le module Permis');
 {
   const g = { window: {} }; new Function('window', readFileSync(join(dir, 'permis-data.js'), 'utf8'))(g.window);
   const P = g.window.PERMIS, ths = new Set(P.FICHES.map(f => f.id));
@@ -40,7 +49,7 @@ ok(sw.includes("'permis-data.js'") && sw.includes("'permis.js'"), 'sw.js met en 
 }
 // Régate et module Virtual Regatta : syntaxe, cache, simulation déterministe, codage du fantôme
 for (const f of ['regate.js', 'vr.js']) { try { execFileSync(process.execPath, ['--check', join(dir, f)]); ok(true, `${f} : syntaxe valide`); } catch (e) { ok(false, `${f} : ${e.stderr}`); } }
-ok(sw.includes("'regate.js'") && sw.includes("'vr.js'"), 'sw.js met en cache la régate et le module Virtual Regatta');
+ok(cached('regate.js') && cached('vr.js'), 'sw.js met en cache la régate et le module Virtual Regatta');
 {
   const w = {}; new Function('window', 'document', 'location', 'history', readFileSync(join(dir, 'regate.js'), 'utf8'))(w, { getElementById: () => null }, {}, {});
   const G = w.Regate, seeds = [20261215, 123456, 42, 987654, 20270101];
@@ -55,10 +64,10 @@ ok(sw.includes("'regate.js'") && sw.includes("'vr.js'"), 'sw.js met en cache la 
   ok(G.dec('*!') === null, 'régate : fantôme invalide refusé');
 }
 // v0.7 : culture marine, Où est le vent, escape game, mode à bord
-for (const f of ['culture-data.js', 'culture.js', 'ouvent.js', 'escape.js', 'bord.js']) { try { execFileSync(process.execPath, ['--check', join(dir, f)]); ok(true, `${f} : syntaxe valide`); } catch (e) { ok(false, `${f} : ${e.stderr}`); } ok(sw.includes(`'${f}'`), `sw.js met en cache ${f}`); ok(html.includes(`<script src="${f}"></script>`), `index.html charge ${f}`); }
-ok(/const V='choque-borde-v0\.9'/.test(sw), 'cache du service worker en v0.9');
+for (const f of ['culture-data.js', 'culture.js', 'ouvent.js', 'escape.js', 'bord.js']) { try { execFileSync(process.execPath, ['--check', join(dir, f)]); ok(true, `${f} : syntaxe valide`); } catch (e) { ok(false, `${f} : ${e.stderr}`); } ok(cached(f), `sw.js met en cache ${f}`); ok(html.includes(`<script src="${f}"></script>`), `index.html charge ${f}`); }
+ok(sw.includes("const V='cb-offline-'+M.release") && offlineManifest.schema===1, 'cache versionné par empreinte de release');
 // v0.9 : jeux Armateur et Tempête
-for (const f of ['armateur.js', 'tempete.js']) { try { execFileSync(process.execPath, ['--check', join(dir, f)]); ok(true, `${f} : syntaxe valide`); } catch (e) { ok(false, `${f} : ${e.stderr}`); } ok(sw.includes(`'${f}'`), `sw.js met en cache ${f}`); ok(html.includes(`<script src="${f}"></script>`), `index.html charge ${f}`); }
+for (const f of ['armateur.js', 'tempete.js']) { try { execFileSync(process.execPath, ['--check', join(dir, f)]); ok(true, `${f} : syntaxe valide`); } catch (e) { ok(false, `${f} : ${e.stderr}`); } ok(cached(f), `sw.js met en cache ${f}`); ok(html.includes(`<script src="${f}"></script>`), `index.html charge ${f}`); }
 {
   const w = {}; new Function('window', 'document', readFileSync(join(dir, 'regate.js'), 'utf8') + '\n' + readFileSync(join(dir, 'armateur.js'), 'utf8'))(w, { getElementById: () => null });
   const A = w.Armateur, res = [];
@@ -101,9 +110,9 @@ const post = (u, body, headers = {}) => new Request('https://x.test' + u, { meth
 const fa = (await import(join(fdir, 'analyse.mjs'))).default, fb = (await import(join(fdir, 'assistant.mjs'))).default;
 ok((await fa(post('/api/analyse', {}))).status === 400, 'analyse : refuse une requête sans photo');
 ok((await fa(post('/api/analyse', { image: 'x'.repeat(3_000_001) }))).status === 413, 'analyse : refuse une photo trop lourde');
-ok((await fa(post('/api/analyse', { image: 'abc' }))).status === 503, 'analyse : message clair sans clé API');
+ok((await fa(post('/api/analyse', { image: 'abc', bateau:'mono', consent:true }))).status === 503, 'analyse : message clair sans clé API');
 ok((await fb(post('/api/assistant', { messages: [] }))).status === 400, 'assistant : refuse une conversation vide');
-ok((await fb(post('/api/assistant', { messages: [{ role: 'user', content: 'Bonjour' }] }))).status === 503, 'assistant : message clair sans clé API');
+ok((await fb(post('/api/assistant', { consent:true, history:false, context:{module:null,level:null,bateau:null,revision:false}, messages: [{ role: 'user', content: 'Bonjour' }] }))).status === 503, 'assistant : message clair sans clé API');
 ok((await fb(post('/api/assistant', {}, { origin: 'https://autre.test' }))).status === 403, 'assistant : refuse une autre origine');
 ok((await fa(new Request('https://x.test/api/analyse'))).status === 405, 'analyse : refuse GET');
 // Quotas IA côté serveur (magasin en mémoire, sans Netlify)
@@ -123,7 +132,7 @@ ok((await fa(new Request('https://x.test/api/analyse'))).status === 405, 'analys
   const b2 = await Q.check('question', req('8.8.8.8'));
   ok(!b2.ok && /budget IA du (jour|mois)/.test(b2.error), 'quota : budget global épuisé, tout le monde est bloqué');
   // Fonction complète : refus 429 avant tout appel à l'API
-  ok((await fb(post('/api/assistant', { messages: [{ role: 'user', content: 'Bonjour' }] }, { 'x-nf-client-connection-ip': '1.2.3.4' }))).status === 429, 'assistant : quota atteint → 429 sans appel à l\'API');
+  ok((await fb(post('/api/assistant', { consent:true, history:false, context:{module:null,level:null,bateau:null,revision:false}, messages: [{ role: 'user', content: 'Bonjour' }] }, { 'x-nf-client-connection-ip': '1.2.3.4' }))).status === 429, 'assistant : quota atteint → 429 sans appel à l\'API');
   // Tableau de suivi : lecture seule, compteurs de la personne, aucune IP renvoyée
   const fc = (await import(join(fdir, 'conso.mjs'))).default;
   const get = (ip, h = {}) => new Request('https://x.test/api/conso', { headers: { 'x-nf-client-connection-ip': ip, ...h } });

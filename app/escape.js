@@ -5,7 +5,7 @@ if (!$('escape')) return;
 const KEY = 'voile-escape', WORD = 'ESCALE';
 const blank = () => ({ on: false, k: 0, t0: 0, pen: 0, hints: 0, light: 0, best: 0, done: 0 });
 const S = (() => { try { return Object.assign(blank(), JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) { return blank(); } })();
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const save = () => { try { window.CBStorage.writeRaw(KEY, JSON.stringify(S)); } catch (e) {} };
 const CB = () => window.CB || { gain() {}, check() {} };
 const LIGHTS = [{ n: 3, p: 12, c: 'Fl(3) 12s' }, { n: 2, p: 6, c: 'Fl(2) 6s' }, { n: 4, p: 15, c: 'Fl(4) 15s' }];
 const LNAMES = ['Phare de la Pointe du Gouet', 'Feu du Môle Nord', 'Phare de l’Île aux Sternes'];
@@ -75,7 +75,10 @@ function win() { const t = elapsed(); S.on = false; S.done++; S.best = S.best ? 
   CB().gain(S.hints ? 25 : 35, 'Escape game réussi'); CB().check();
   $('esBox').innerHTML = `<h3>Au port !</h3><p>Le gardien t’accueille avec un thé chaud. Mistigri est amarré au ponton <b>${WORD}</b>.</p><p class="big">${fmt(t)}</p><p class="small">${S.hints ? S.hints + ' indice' + (S.hints > 1 ? 's' : '') + ' utilisé' + (S.hints > 1 ? 's' : '') : 'Sans indice, bravo !'} · Meilleur temps : ${fmt(S.best)}</p><div class="row"><button class="p" id="esGo">Rejouer</button></div>`;
   $('esGo').onclick = go; clock(); }
-tick = setInterval(clock, 1000);
+if(window.CB_USE_LEGACY)tick=setInterval(clock,1000);
 draw();
+if(!window.CB_USE_LEGACY)stopLight();
+document.addEventListener("cb-view-leave",e=>{if(e.detail.id==="escape"){clearInterval(tick);tick=null;stopLight();}});
+document.addEventListener("cb-view-enter",e=>{if(e.detail.id==="escape"){clock();if(!tick)tick=setInterval(clock,1000);if($("esL"))runLight();}});
 window.Escape = { S, STEPS, LIGHTS, WORD };
 })();

@@ -1,16 +1,27 @@
 // Test de bout en bout : charge l'app, parcourt les onglets en monocoque et catamaran,
 // termine le quiz, vérifie l'absence d'erreur JS, puis le fonctionnement hors ligne.
 import { chromium } from 'playwright';
-import { spawn } from 'node:child_process';
-const port = 8766, url = `http://localhost:${port}/index.html`;
-const srv = spawn('npx', ['--yes', 'http-server', 'app', '-p', String(port), '-s', '-c-1'], { stdio: 'ignore' });
-await new Promise(r => setTimeout(r, 2500));
+import {createServer} from 'node:http';
+import {readFileSync,existsSync,statSync} from 'node:fs';
+import {resolve,extname,sep} from 'node:path';
+import {fileURLToPath} from 'node:url';
+const root=fileURLToPath(new URL('../app/',import.meta.url));
+const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css','.json':'application/json','.webmanifest':'application/manifest+json','.png':'image/png','.svg':'image/svg+xml','.ttf':'font/ttf','.txt':'text/plain'};
+const srv=createServer((req,res)=>{
+ let path=new URL(req.url,'http://localhost').pathname;if(path.endsWith('/'))path+='index.html';
+ const file=resolve(root,'.'+path);
+ if(!file.startsWith(resolve(root)+sep)||!existsSync(file)||!statSync(file).isFile()){res.writeHead(404);res.end();return;}
+ res.writeHead(200,{'Content-Type':types[extname(file)]||'application/octet-stream','Cache-Control':'no-store'});res.end(readFileSync(file));
+});
+await new Promise(r=>srv.listen(0,'127.0.0.1',r));
+const port=srv.address().port, url='http://127.0.0.1:'+port+'/index.html';
 const errs = []; let fail = 0;
 const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c) fail++; };
 const b = await chromium.launch();
+const legacyPage=async opts=>{const p=await b.newPage(opts);await p.addInitScript(()=>{window.__CB_LEGACY=true;});return p;};
 try {
   for (const [w, h, name] of [[1280, 900, 'bureau'], [390, 844, 'mobile']]) {
-    const p = await b.newPage({ viewport: { width: w, height: h } });
+    const p = await legacyPage({ viewport: { width: w, height: h } });
     p.on('pageerror', e => errs.push(`${name}: ${e.message}`));
     await p.goto(url); await p.waitForTimeout(600);
     for (const t of ['mono', 'cata']) {
@@ -27,7 +38,7 @@ try {
   }
   // Mini-jeux et situations : parties complètes
   {
-    const p = await b.newPage({ viewport: { width: 1280, height: 900 } });
+    const p = await legacyPage({ viewport: { width: 1280, height: 900 } });
     p.on('pageerror', e => errs.push(`jeux: ${e.message}`));
     await p.goto(url); await p.waitForTimeout(500);
     await p.click('[data-game=piece]');
@@ -51,7 +62,7 @@ try {
   }
   // Accueil tableau de bord (v0.8)
   {
-    const p = await b.newPage({ viewport: { width: 390, height: 844 } });
+    const p = await legacyPage({ viewport: { width: 390, height: 844 } });
     p.on('pageerror', e => errs.push(`accueil: ${e.message}`));
     await p.goto(url); await p.waitForTimeout(500);
     ok(await p.evaluate(() => document.querySelector('section[id]').id === 'accueil' && !!document.querySelector('#accueil #dfC') && !!document.querySelector('#accueil h1')), 'accueil : première section, titre et défi du jour');
@@ -70,7 +81,7 @@ try {
   }
   // Défi du jour, analyse photo et assistant (appels IA simulés)
   {
-    const p = await b.newPage({ viewport: { width: 390, height: 844 } });
+    const p = await legacyPage({ viewport: { width: 390, height: 844 } });
     p.on('pageerror', e => errs.push(`ia: ${e.message}`));
     let sent = null;
     await p.route('**/api/analyse', async r => { sent = r.request().postDataJSON(); await r.fulfill({ json: { vue: 'Pied de mât', elements: [{ nom: 'Winch <b>', role: 'Démultiplie l\'effort', a_verifier: 'Doigts loin du tambour', certitude: 'sûr' }], securite: ['Manivelle retirée'], question: 'Combien de tours ?' } }); });
@@ -79,18 +90,18 @@ try {
     await p.locator('#dfO button').first().click();
     ok(/demain/.test(await p.textContent('#dfE')), 'défi du jour : réponse enregistrée');
     ok(/1 jour/.test(await p.textContent('#dfS')), 'défi du jour : série à 1 jour');
-    await p.setInputFiles('#phF', 'app/icon-192.png');
+    await p.setInputFiles('#phF', 'app/icon-192.png'); await p.waitForSelector('#phRetry'); await p.check('#phConsent'); await p.click('#phRetry');
     await p.waitForSelector('#phR .note', { timeout: 5000 });
     ok(sent && /^data:image\/jpeg/.test(sent.image) && sent.bateau === 'mono', 'photo : réduite en JPEG et envoyée');
     ok((await p.innerHTML('#phR')).includes('Winch &lt;b&gt;'), 'photo : résultat affiché et échappé');
-    await p.locator('#chSug button').first().click();
+    await p.locator('#chSug button').first().click(); await p.check('#chConsent'); await p.click('#chB');
     await p.waitForSelector('.msg.cb', { timeout: 5000 });
     ok((await p.locator('.msg').count()) === 2, 'assistant : question et réponse affichées');
-    await p.fill('#chI', 'Et en catamaran ?'); await p.click('#chB');
+    await p.fill('#chI', 'Et en catamaran ?'); await p.check('#chHistory'); await p.check('#chConsent'); await p.click('#chB');
     await p.waitForFunction(() => document.querySelectorAll('.msg').length === 4);
     ok(true, 'assistant : conversation sur deux tours');
     await p.unroute('**/api/assistant'); await p.route('**/api/assistant', r => r.fulfill({ status: 503, json: { error: 'La clé API n\'est pas configurée sur Netlify (ANTHROPIC_API_KEY).' } }));
-    await p.fill('#chI', 'Test erreur'); await p.click('#chB');
+    await p.fill('#chI', 'Test erreur'); await p.check('#chConsent'); await p.click('#chB');
     await p.waitForFunction(() => /clé API/.test(document.getElementById('chS').textContent));
     ok((await p.inputValue('#chI')) === 'Test erreur', 'assistant : erreur affichée, question conservée');
     // Suivi de la conso IA
@@ -106,7 +117,7 @@ try {
   }
   // Module Permis : fiches, entraînement, examen blanc, calculs
   {
-    const p = await b.newPage({ viewport: { width: 390, height: 844 } });
+    const p = await legacyPage({ viewport: { width: 390, height: 844 } });
     p.on('pageerror', e => errs.push(`permis: ${e.message}`));
     await p.goto(url); await p.waitForTimeout(500);
     const nf = await p.locator('#pfThs button').count();
@@ -154,7 +165,7 @@ try {
   }
   // Simulateur de régate : course complète (pilote automatique accéléré), défi par lien, fantôme
   {
-    const p = await b.newPage({ viewport: { width: 390, height: 844 } });
+    const p = await legacyPage({ viewport: { width: 390, height: 844 } });
     p.on('pageerror', e => errs.push(`régate: ${e.message}`));
     await p.goto(url); await p.waitForTimeout(500);
     await p.fill('#rgNom', 'Ben'); await p.locator('#rgNom').dispatchEvent('change');
@@ -174,9 +185,9 @@ try {
     ok(/\?r=\d+&n=Ben&t=\d+&x=20&g=[\w-]+#regate$/.test(link), 'régate : lien de défi généré');
     ok((await p.evaluate(() => JSON.parse(localStorage.getItem('voile-prog')).b)).regatier, 'régate : badge Régatier');
     ok(await p.evaluate(() => document.documentElement.scrollWidth) <= 390, 'régate : pas de débordement');
-    const q = await b.newContext({ viewport: { width: 390, height: 844 } }); const p2 = await q.newPage();
+    const q = await b.newContext({ viewport: { width: 390, height: 844 } }); const p2 = await q.newPage(); await p2.addInitScript(()=>{window.__CB_LEGACY=true;});
     p2.on('pageerror', e => errs.push(`défi: ${e.message}`));
-    await p2.goto(link.replace(/^https?:\/\/[^/]+/, `http://localhost:${port}`).replace('Ben', 'Ami%20%3Cb%3E')); await p2.waitForTimeout(700);
+    await p2.goto(link.replace(/^https?:\/\/[^/]+/, `http://127.0.0.1:${port}`).replace('Ben', 'Ami%20%3Cb%3E')); await p2.waitForTimeout(700);
     ok(/joué en temps ×20/.test(await p2.textContent('#rgDefi')), 'défi : vitesse de l\'ami indiquée');
     ok(/Défi reçu/.test(await p2.textContent('#rgDefi')) && (await p2.innerHTML('#rgDefi')).includes('Ami &lt;b&gt;'), 'défi : bandeau affiché et échappé');
     ok(!/\?r=/.test(p2.url()), 'défi : adresse nettoyée');
@@ -212,7 +223,7 @@ try {
   }
   // v0.7 : Où est le vent, escape game, culture marine, mode à bord
   {
-    const p = await b.newPage({ viewport: { width: 390, height: 844 } });
+    const p = await legacyPage({ viewport: { width: 390, height: 844 } });
     p.on('pageerror', e => errs.push(`v0.7: ${e.message}`));
     await p.goto(url); await p.waitForTimeout(500);
     const dirs = [0, 45, 90, 135, 180, 225, 270, 315];
@@ -288,7 +299,7 @@ try {
   }
   // v0.9 : jeux Armateur et Tempête (iPhone)
   {
-    const p = await b.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true });
+    const p = await legacyPage({ viewport: { width: 390, height: 844 }, hasTouch: true });
     p.on('pageerror', e => errs.push(`v0.9: ${e.message}`));
     await p.goto(url + '#armateur'); await p.waitForTimeout(700);
     ok(await p.locator('#arOf .ar-o').count() >= 3, 'armateur : offres au port');
@@ -331,11 +342,11 @@ try {
     ok(await p.evaluate(() => document.documentElement.scrollWidth) <= 390, 'v0.9 : pas de débordement');
     await p.close();
   }
-  const ctx = await b.newContext(); const p = await ctx.newPage();
+  const ctx = await b.newContext(); const p = await ctx.newPage(); await p.addInitScript(()=>{window.__CB_LEGACY=true;});
   await p.goto(url); await p.waitForTimeout(1500); await p.reload(); await p.waitForTimeout(800);
   ok(await p.evaluate(() => navigator.serviceWorker.getRegistration().then(r => !!r?.active)), 'service worker actif');
   await ctx.setOffline(true); await p.reload();
   ok((await p.textContent('h1'))?.length > 0, 'page servie hors ligne');
-} finally { await b.close(); srv.kill(); }
+} finally { await b.close(); await new Promise(r=>srv.close(r)); }
 ok(errs.length === 0, 'aucune erreur JavaScript' + (errs.length ? ' : ' + errs.join(' | ') : ''));
 process.exit(fail ? 1 : 0);

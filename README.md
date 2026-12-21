@@ -1,43 +1,60 @@
-# Choque&Borde
+# Choque&Borde — V2.1 — Recette visuelle
 
-Application de formation pour **équipier de voilier** (monocoque et catamaran) : allures, vocabulaire, réglages aux penons, vent apparent, cap, manœuvres, voilure, mouillage, port et amarrage, nœuds, quiz. Web app installable (PWA) qui fonctionne hors ligne.
+Application PWA de formation d'équipier voile (mono/cata). **Version privée de formation : V2.1 en recette, non validée pour la navigation réelle.** Le prototype graphique /v1/ n'est pas l'application réelle.
 
-- En ligne : https://choque-borde.netlify.app (accès réservé à l'équipe Netlify)
-- Code de l'app : `app/` (HTML/CSS/JS sans dépendance, un seul `index.html`, `sw.js` pour le hors ligne)
-- Fonctions serveur : `netlify/functions/` (`/api/analyse` pour l'analyse photo, `/api/assistant` pour le chef de bord), qui appellent Claude (`claude-opus-5-5`) via le SDK Anthropic
-- Anciennes versions : `archive/`
+- V0.9 stable : https://choque-borde.netlify.app/ ; branche main, commit 16488fd74aae7111c996b08daafe4791feb995b5.
+- V1.0 consolidée : https://choquebordev2.netlify.app/ ; NEW-APP, commit 6af36eadb436d1fb5af20adc0bdecd483a5fbd66.
+- V1.0.1 : feat/v1.0.1-reliability, PR draft vers NEW-APP. Voir [audit et recette](docs/V1.0.1-reliability.md).
+- V1.1 : feat/v1.1-academy, dépend de la PR #20 (V1.0.1). [Academy : fonctionnement et recette](docs/V1.1-academy.md).
+- V1.2 : feat/v1.2-ocean-explorer, cumul des PR #20 et #21. [Ocean Explorer : fonctionnement et recette](docs/V1.2-ocean-explorer.md).
+- V1.3 : feat/v1.3-sailing-performance, cumul des PR #20 à #22. [Sailing Performance : fonctionnement et recette](docs/V1.3-sailing-performance.md).
+- V2.0 : Boat Master, AI Coach et Ocean Life, voir [recette et périmètre](docs/V2.0-consolidation.md).
+- 30 modules réels + espaces Academy et Performance : 27 historiques + météo, traversée, profil bateau. 5 onglets, recherche locale, favoris, préférences, Coach documentaire et IA facultative.
+- Code : app/ (HTML/CSS/JS), netlify/functions/ (analyse photo, Coach et compteurs IA). Le secours visuel historique ?ui=legacy ne constitue pas un rollback de code.
+- Atelier graphique : /v1/identity.html ; prototype illustratif : /v1/. Voir docs/visuel.md (historique) et docs/REL-01-02-release-candidate.md (état réel).
 
-## Développer
+## V2.1 (branche de recette uniquement)
+
+- Direction Ocean Academy × Performance, six univers, navigation historique à cinq onglets.
+- Atelier graphique : quatre pistes historiques et quatre études voilier + cordage noué, comparaison en plusieurs tailles et export SVG. Logo Rope Horizon (variante 2) retenu ; extraction de la planche originale avec coins extérieurs transparents, sans changement des pixels opaques ; favicon transparent et icônes PWA/iPhone opaques bleu océan, sans coins noirs. L’ancien SVG reste dans le dépôt à titre historique.
+- Aucune modification des moteurs, des clés de stockage, des fonctions IA ou des réglages Netlify.
+- Recette à terminer et aperçu à valider avant fusion dans NEW-APP. Voir [détails de la recette](docs/V2.1-visual-redesign.md).
+
+## Développer et vérifier
 
 ```bash
-npm install          # Playwright pour les tests de bout en bout
-npm run serve        # http://localhost:8765
-npm test             # vérifications statiques (syntaxe, fichiers PWA, ids)
-npm run test:e2e     # parcours complet en navigateur + test hors ligne
+npm ci
+npx playwright install chromium
+npm run serve
+npm test
+npm run test:offline
+npm run test:shell
+npm run test:weather
+npm run test:passage
+npm run test:coach
+npm run test:apercu
+npm run test:e2e
+npm run test:release
+npm run test:academy
+npm run test:explorer
+npm run test:performance
+npm run test:expedition
+npm run test:visual
 ```
 
-Pas d'étape de build : le dossier `app/` est publié tel quel (voir `netlify.toml`).
+Le test release extrait la V0.9 originale depuis Git : conserver son commit accessible (clone avec historique). Les tests navigateur sont Chromium, pas Safari iPhone. Les API IA sont simulées ou refusées sans appel fournisseur. En cas de changement app/, exécuter npm run offline:manifest puis node tools/offline-manifest.mjs --check. Netlify publie app/ et vérifie le manifeste au build. Aucun changement de nom de cache manuel : empreinte calculée à partir des assets et du worker. Les origines de preview, prototype et production ont des stockages distincts.
 
-À chaque version, changer le nom du cache dans `app/sw.js` (`const V=...`), sinon les appareils gardent l'ancienne version.
+## Données, sécurité et IA
 
-## Configuration de l'IA (photo et assistant)
+Stockage localStorage historique avec miroir IndexedDB versionné ; pas de stockage permanent garanti ni de synchronisation automatique. Sauvegarder/exporter JSON avant départ, mise à jour ou changement de site. Si récupération disponible : exporter la sauvegarde IndexedDB, fermer les autres onglets puis restaurer explicitement. Les exports peuvent contenir des photos et conversations sensibles.
 
-1. Créer une clé API sur https://platform.claude.com (compte Anthropic Console).
-2. Dans Netlify : *Project configuration › Environment variables*, ajouter `ANTHROPIC_API_KEY` (marquée secrète), puis redéployer.
-3. Sans clé, l'app fonctionne normalement ; seules ces deux fonctions affichent « La clé API n'est pas configurée ».
+Coach local disponible hors ligne ; les appels réseau avec consentement sont destinés à la formation, sans décision de navigation réelle. Les previews bloquent les appels payants par défaut via le contexte runtime Netlify ; ne pas activer CB_PREVIEW_AI_ENABLED sans autorisation explicite. L'orientation de sécurité fixe et la recherche locale restent utilisables. Clés et quotas exclusivement côté serveur, modèle configuré inchangé ; limites, prix, confidentialité fournisseur et compteurs effectifs restent à vérifier avant ouverture. Aucun secret à committer. Aucun appel fournisseur pendant les tests.
 
-Le reste de l'app reste hors ligne ; la photo et l'assistant ont besoin du réseau. Coût estimé : ~0,03 $ par photo et ~0,015 $ par question (HT).
+## Recette et rollback
 
-## Règles du dépôt
+- Plan final : docs/REL-01-02-release-candidate.md.
+- Recette physique : docs/REL-recette-iPhone.md ; historique CB-01-recette-iPhone.md.
+- Tests qualitatifs du modèle : docs/CB-11-contextual-coach.md, uniquement après accord.
+- Ne pas fusionner les PR en cascade avant validation. Préserver main et NEW-APP. En cas de problème avant fusion, cesser la recette sur la RC ; utiliser les versions stables sans altérer leur code. Après une future fusion autorisée, privilégier un revert Git revu et testé, jamais un reset forcé. Une restauration Git ne transporte ni ne restaure les données de navigateur. Exporter sur chaque origine avant toute opération.
 
-- Une branche et une pull request par évolution, tests lancés avant le push.
-- Pas de merge sans validation explicite (« GO MERGE »).
-
-## Historique
-
-- v0.4 (14/12/2026) : analyse photo, assistant chef de bord, défi du jour.
-- v0.3 (13/12/2026) : nom Choque&Borde, module Sécurité / homme à la mer, quiz adaptatif, niveaux et badges, 4 mini-jeux, 10 situations, fiche à bord.
-- v0.2 (13/12/2026) : public équipier, bascule monocoque/catamaran, modules Mouillage et Port, quiz 24 questions, PWA hors ligne.
-- v0.1 (11/12/2026) : premier prototype.
-
-Contenu pédagogique : ne remplace pas une formation encadrée, les consignes du chef de bord ni le règlement (RIPAM, Division 240).
+Contenu pédagogique : ne remplace ni formation encadrée, ni skipper, ni documents officiels, ni instruments dédiés.

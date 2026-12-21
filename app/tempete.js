@@ -7,7 +7,7 @@ const $ = id => document.getElementById(id);
 if (!$('tempete')) return;
 const KEY = 'voile-tempete', TQ = 12;
 const S = (() => { try { return Object.assign({ best: {}, fini: 0, n: 0 }, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) { return { best: {}, fini: 0, n: 0 }; } })();
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const save = () => { try { window.CBStorage.writeRaw(KEY, JSON.stringify(S)); } catch (e) {} };
 const CB = () => window.CB || { gain() {}, check() {} };
 const KT = [0, 2, 5, 9, 13, 19, 24, 30, 37, 44, 52]; // nœuds moyens par force Beaufort
 const VOILES = ['toute la toile', 'un ris', 'deux ris', 'trois ris et foc réduit', 'tourmentin seul'];
@@ -63,7 +63,7 @@ const C = {
       ['Appeler le CROSS à la VHF en premier', st => { st.fat += 18; }, 'L’alerte est utile, mais d’abord la bouée et un observateur : chaque seconde éloigne la victime.', 1]] },
   voie: { ev: 1, q: () => 'De l’eau monte dans la cabine : voie d’eau.',
     o: () => [['Pomper, chercher l’origine (passe-coques, presse-étoupe, hublot) et préparer le radeau au cas où', st => { st.coque += 10; st.fat += 8; }, 'Bonne méthode : une voie d’eau se trouve souvent sur un passe-coque ou un tuyau. On prépare l’évacuation sans y aller trop tôt.', 2],
-      ['Lancer un MAYDAY et monter tout de suite dans le radeau', st => { st.fat += 20; st.coque -= 10; }, 'Trop tôt : on ne quitte le bateau que s’il coule vraiment. Un voilier même envahi reste plus sûr qu’un radeau.', 0],
+      ['Lancer un MAYDAY et monter tout de suite dans le radeau', st => { st.fat += 20; st.coque -= 10; }, 'Dans ce scénario, l’abandon immédiat n’est pas justifié. En situation réelle, la décision dépend du danger (incendie, stabilité, voie d’eau…), des procédures de bord et des secours ; ne jamais retarder une alerte de détresse.', 0],
       ['Attendre que ça se calme pour regarder', st => { st.coque -= 25; }, 'L’eau monte vite : les batteries et le moteur noyés, on perd la radio. On agit tout de suite.', 0]] },
   vhf: { ev: 1, q: () => 'Le safran est endommagé : le bateau gouverne mal. Pas de danger immédiat pour l’équipage.',
     o: () => [['Appeler le CROSS sur le canal 16 en « PAN PAN » et décrire la situation', st => { st.alerte = 1; }, 'Exact : PAN PAN signale une urgence sans danger grave et imminent. Le CROSS peut suivre la situation et envoyer de l’aide si besoin.', 2],
@@ -75,7 +75,7 @@ const C = {
       ['Préparer amarres et défenses une fois à quai', st => { st.coque -= 8; st.fat += 5; }, 'Trop tard : à quai, avec du vent, il faut être prêt avant d’arriver.', 1]] } };
 const ORDRE = ['harnais', 'barre', 'deferl', 'quarts', 'malmer', 'repas', 'feux'];
 
-let G = null, timer = 0, tEnd = 0, fast = 1;
+let G = null, timer = 0, tEnd = 0, fast = 1, remaining = null;
 function nouvelle(sc) {
   const s = SCEN[sc];
   G = { sc, d: s.id, h: 0, bf: s.w[0], voile: 0, fat: 10, coque: 100, dist: s.dist, harn: 0, quarts: 0, mange: 0, prep: 0, cape: 0, mob: 0, used: {}, ok: 0, n: 0, pend: null, nuit: false, log: [], fin: '' };
@@ -101,12 +101,15 @@ function tour() {
   const h = heure(g);
   $('tpBox').innerHTML = `<div class="small mut">${s.n} · ${String(h).padStart(2, '0')} h · heure ${g.h + 1}/${s.w.length}</div><h3 style="margin-top:6px">${c.q(g)}</h3>
 <div class="tp-t" aria-hidden="true"><span id="tpT"></span></div>${g.opts.map((o, i) => `<button class="opt" data-i="${i}">${o[0]}</button>`).join('')}`;
-  tEnd = performance.now() + TQ * 1000 / fast; clearInterval(timer);
-  timer = setInterval(() => { const r = (tEnd - performance.now()) / (TQ * 1000 / fast); const el = $('tpT'); if (el) el.style.transform = `scaleX(${Math.max(0, r)})`; if (r <= 0) choisir(-1); }, 100);
+  armTimer(TQ * 1000 / fast);
   jauges();
 }
+function armTimer(ms) {
+  clearInterval(timer); remaining=null; tEnd=performance.now()+ms;
+  timer=setInterval(()=>{const r=(tEnd-performance.now())/(TQ*1000/fast);const el=$('tpT');if(el)el.style.transform='scaleX('+Math.max(0,r)+')';if(r<=0)choisir(-1);},100);
+}
 function choisir(i) {
-  clearInterval(timer); const g = G; if (!g || g.rep) return;
+  clearInterval(timer); timer=0;remaining=null; const g = G; if (!g || g.rep) return;
   g.rep = 1; g.n++;
   let fb, note;
   if (i < 0) { fb = 'Trop tard : pendant que tu hésitais, la situation s’est aggravée. Par gros temps, une décision moyenne prise à temps vaut mieux qu’une bonne prise trop tard.'; note = 0; g.fat += 6; g.coque -= 6; }
@@ -149,7 +152,7 @@ function bilan() {
   if (sc > prev) S.best[s.id] = sc; S.n++; if (ok) S.fini++; save();
   const T = { port: 'À l’abri !', passe: 'La tempête est passée', naufrage: 'Le bateau est perdu', epuise: 'Équipage à bout' }[g.fin];
   const D = { port: `Tu as ramené le bateau et tout l’équipage au port.`, passe: `Le vent mollit, la mer se calme : bateau et équipage ont tenu.`,
-    naufrage: 'Trop de dégâts : le bateau ne flotte plus. Dans la réalité : MAYDAY sur le canal 16 ou par la balise de détresse, gilets capelés, radeau percuté, on n’y monte qu’au dernier moment.',
+    naufrage: 'Trop de dégâts : le bateau ne flotte plus. Dans la réalité : alerter les secours sur VHF canal 16, activer les équipements de détresse appropriés ; suivre les procédures de bord et les instructions des secours pour l’évacuation.',
     epuise: 'L’équipage, épuisé, n’est plus capable de manœuvrer. Dans la réalité : on prend la cape, on se repose par quarts et on prévient le CROSS.' }[g.fin];
   const bons = g.log.filter(l => l[1] === 2).length;
   $('tpBox').innerHTML = `<h3>${T}</h3><p>${D}</p><div class="big">${sc}<span class="small"> / 100</span></div>
@@ -159,7 +162,7 @@ function bilan() {
   CB().gain(Math.round(sc / 10) + (ok ? 10 : 0), 'tempête'); CB().check(); jauges();
 }
 function menu() {
-  G = null; clearInterval(timer);
+  G = null; clearInterval(timer);timer=0;remaining=null;
   $('tpBox').innerHTML = `<h3>Choisis ta tempête</h3>${SCEN.map((s, i) => `<button class="opt" data-sc="${i}"><b>${s.n}</b><br><span class="small">${s.d}${S.best[s.id] != null ? ` Record : ${S.best[s.id]}/100.` : ''}</span></button>`).join('')}
 <p class="small mut">${TQ} secondes par décision. Jeu pédagogique : il ne remplace ni une formation, ni les consignes du chef de bord.</p>`;
   jauges();
@@ -272,4 +275,6 @@ new ResizeObserver(fit).observe(cv.parentElement);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && vis && !raf) raf = requestAnimationFrame(anim); });
 menu(); fit();
 window.Tempete = { SCEN, C, ideal, score, get G() { return G; }, debug: { set fast(v) { fast = v; }, scene, nouvelle } };
+document.addEventListener('cb-view-leave',e=>{if(e.detail.id==='tempete'&&timer){remaining=Math.max(0,tEnd-performance.now());clearInterval(timer);timer=0;}});
+document.addEventListener('cb-view-enter',e=>{if(e.detail.id==='tempete'&&remaining!==null&&G&&!G.rep)armTimer(remaining);});
 })();

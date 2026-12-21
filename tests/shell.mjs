@@ -1,0 +1,95 @@
+import {chromium} from 'playwright';
+import {createServer} from 'node:http';
+import {readFileSync,existsSync,statSync} from 'node:fs';
+import {resolve,extname,sep} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import assert from 'node:assert/strict';
+const root=fileURLToPath(new URL('../app/',import.meta.url));
+const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css','.json':'application/json','.webmanifest':'application/manifest+json','.png':'image/png','.svg':'image/svg+xml','.ttf':'font/ttf','.txt':'text/plain'};
+const requests=[];
+const server=createServer((req,res)=>{
+ let path=new URL(req.url,'http://localhost').pathname;requests.push(path);
+ if(path.endsWith('/'))path+='index.html';
+ const file=resolve(root,'.'+path);
+ if(!file.startsWith(resolve(root)+sep)||!existsSync(file)||!statSync(file).isFile()){res.writeHead(404);res.end();return;}
+ res.writeHead(200,{'Content-Type':types[extname(file)]||'application/octet-stream','Cache-Control':'no-store'});res.end(readFileSync(file));
+});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));
+const base='http://127.0.0.1:'+server.address().port;
+const b=await chromium.launch();
+const check=async(name,fn)=>{await fn();console.log('✓ '+name);};
+const go=async(p,route)=>{await p.evaluate(r=>{location.hash='#/'+r;},route);await p.waitForFunction(r=>window.CBShell?.route()===r,route);};
+const ready=p=>p.waitForFunction(()=>window.CBShell&&window.CBOffline?.status()?.ready===true,{},{timeout:30000});
+const errs=[];
+try{
+ const ctx=await b.newContext({viewport:{width:390,height:844}});
+ const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));await p.goto(base+'/');await ready(p);
+ await check('Nouvelle interface par défaut, cinq onglets, progression initiale à zéro',async()=>{
+   assert.equal(await p.locator('.cb-tabs a').count(),5);assert.equal(await p.evaluate(()=>CBShell.catalog.length),30);
+   assert.equal(await p.evaluate(()=>CBShell.snapshot().pct),0);
+   assert.equal(await p.locator('section[id]:visible').count(),1);assert.equal(await p.locator('section[id]:visible').getAttribute('id'),'accueil');
+   assert.equal(await p.locator('#cb-page [role=progressbar]').getAttribute('aria-valuenow'),'0');
+ });
+ const catalog=await p.evaluate(()=>CBShell.catalog.map(({id,group})=>({id,group})));
+ await check('27 liens historiques + 3 nouveaux modules et vues indépendantes',async()=>{
+   for(const {id,group} of catalog){await p.evaluate(id=>{location.hash='#'+id;},id);await p.waitForFunction(id=>CBShell.active()===id,id);
+      assert.equal(await p.locator('section[id]:visible').count(),1,id);assert(await p.locator('#'+id).isVisible(),id);
+      assert.equal(await p.locator('[data-cb-tab="'+group+'"]').getAttribute('aria-current'),'page',id);
+   }
+ });
+ await check('Historique navigateur et route inconnue',async()=>{
+   await go(p,'learn/allures');await go(p,'practice/quiz');await p.goBack();await p.waitForFunction(()=>CBShell.active()==='allures');await p.goForward();await p.waitForFunction(()=>CBShell.active()==='quiz');
+   await p.evaluate(()=>{location.hash='#/wrong/path'});await p.waitForFunction(()=>CBShell.route()==='not-found');assert(await p.getByText('Page introuvable').isVisible());await go(p,'home');
+ });
+ await check('Vrais moteurs : allures, réglage, quiz et données historiques',async()=>{
+   await go(p,'learn/allures');const initial=await p.locator('#th').inputValue();await p.click('#abat');assert.notEqual(await p.locator('#th').inputValue(),initial);
+   await go(p,'practice/quiz');await p.locator('#qO button').first().click();assert((await p.locator('#qE').textContent()).length>0);
+   const answer=await p.locator('#qE').textContent();await go(p,'home');await go(p,'practice/quiz');assert.equal(await p.locator('#qE').textContent(),answer);
+   await go(p,'home');assert((await p.evaluate(()=>CBShell.snapshot().count))>=2);
+ });
+ await check('Recherche sans réseau, accents et synonymes, classement et filtres',async()=>{
+   await go(p,'search');const n=requests.length;const start=performance.now();await p.fill('#cb-query','noeud');await p.waitForFunction(()=>document.querySelector('#cb-results [href="#/learn/noeuds"]'));
+   const latency=performance.now()-start;console.log('  Recherche locale : '+latency.toFixed(1)+' ms (Chromium, inclut Playwright)');
+   const a=await p.locator('#cb-results .cb-card-link').count();await p.fill('#cb-query','nœud');assert.equal(await p.locator('#cb-results .cb-card-link').count(),a);
+   await p.selectOption('#cb-filter','learn');assert(await p.locator('#cb-results [href="#/learn/noeuds"]').count());
+   await p.fill('#cb-query','zzzintrouvablexxx');assert(await p.getByText('Aucun résultat.',{exact:false}).isVisible());
+   await p.fill('#cb-query','noeud');assert.equal(requests.length,n);
+ });
+ await check('Favoris persistants et index de recherche',async()=>{
+   await p.locator('#cb-results [data-fav="noeuds"]').click();await p.check('#cb-only-fav');assert.equal(await p.locator('#cb-results .cb-card-link').count(),1);
+   await go(p,'profile/favorites');assert(await p.locator('[href="#/learn/noeuds"]').isVisible());
+   await p.reload();await ready(p);assert(await p.locator('[href="#/learn/noeuds"]').isVisible());
+ });
+ await check('Thèmes et type bateau conservés',async()=>{
+   await go(p,'profile/settings');await p.selectOption('#cb-theme','cockpit');assert.equal(await p.locator('html').getAttribute('data-theme'),'cockpit');await p.click('#cb-boat-slot button[data-t=cata]');assert.equal(await p.locator('html').getAttribute('data-boat'),'cata');
+   await p.reload();await ready(p);assert.equal(await p.locator('html').getAttribute('data-theme'),'cockpit');assert.equal(await p.locator('html').getAttribute('data-boat'),'cata');await p.selectOption('#cb-theme','light');
+ });
+ await check('Régate : pause en quittant, reprise sans reset',async()=>{
+   await go(p,'practice/regate');await p.click('#rgGo');await p.waitForTimeout(100);await go(p,'home');
+   const time=await p.evaluate(()=>Regate.debug.B.t);await p.waitForTimeout(150);assert.equal(await p.evaluate(()=>Regate.debug.B.t),time);await go(p,'practice/regate');assert.equal(await p.locator('#rgP').textContent(),'Reprendre');await p.click('#rgStop');
+ });
+ await check('Tempête et barre aux penons : les chronos ne tournent pas dans une autre vue',async()=>{
+   await go(p,'practice/tempete');await p.locator('#tpBox button[data-sc="0"]').click();await p.evaluate(()=>{Tempete.debug.fast=60;});
+   await go(p,'home');const n=await p.evaluate(()=>Tempete.G.n);await p.waitForTimeout(500);assert.equal(await p.evaluate(()=>Tempete.G.n),n);
+   await go(p,'practice/jeux');await p.locator('#gTabs [data-game="barre"]').click();await p.click('#gGo');await p.waitForTimeout(400);await go(p,'home');const t=await p.locator('#gT').textContent();await p.waitForTimeout(1200);assert.equal(await p.locator('#gT').textContent(),t);await go(p,'practice/jeux');assert.equal(await p.locator('#gGo').textContent(),'Reprendre');await p.click('#gGo');await p.waitForTimeout(1100);assert.notEqual(await p.locator('#gT').textContent(),t);await go(p,'home');
+ });
+ await check('Débriefing réel quiz, score et erreurs sauvegardés',async()=>{
+   await go(p,'practice/quiz');
+   for(let i=0;i<12&&await p.locator('#qO button').count();i++){if(!await p.locator('#qO button.right').count())await p.locator('#qO button').first().click();await p.click('#qNext');}
+   assert((await p.locator('#cb-debrief').textContent()).includes('Score : '));
+   const record=await p.evaluate(()=>JSON.parse(localStorage.getItem('voile-activity')).find(a=>a.module==='quiz'&&Number.isFinite(a.score)));
+   assert.equal(record.score+record.errors,record.total);
+ });
+ await check('Hors ligne : recherche, catalogue, favoris et moteur historique',async()=>{
+   await ctx.setOffline(true);await p.reload();await ready(p);await go(p,'learn/noeuds');assert(await p.locator('#noeuds').isVisible());await go(p,'profile/favorites');assert(await p.locator('[href="#/learn/noeuds"]').isVisible());await go(p,'search');await p.fill('#cb-query','noeud');assert(await p.locator('#cb-results [href="#/learn/noeuds"]').count());await go(p,'profile/offline');assert(await p.locator('#offl').isVisible());await ctx.setOffline(false);
+ });
+ await ctx.close();
+ for(const w of [320,390,768,1440]){
+   const c=await b.newContext({viewport:{width:w,height:844}}),q=await c.newPage();q.on('pageerror',e=>errs.push(e.message));await q.goto(base+'/');await q.waitForFunction(()=>!!window.CBShell);
+   await check('Responsive shell '+w+'px : accueil, catalogues, recherche, réglages',async()=>{
+     for(const r of ['home','learn','practice','aboard','profile','search','profile/settings','profile/offline','learn/allures','practice/regate','aboard/securite']){await go(q,r);const size=await q.evaluate(()=>({w:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));assert(size.scroll<=size.w+1,r+' '+JSON.stringify(size));}
+   });
+   await c.close();
+ }
+ assert.deepEqual(errs,[]);console.log('✓ aucune erreur JavaScript');
+}finally{await b.close();await new Promise(r=>server.close(r));}

@@ -6,7 +6,7 @@ if (!$('bd')) return;
 const KEY = 'voile-bord';
 const blank = () => ({ th: 'jour', voix: true, dur: 5, lists: {}, cap: null });
 const S = (() => { try { return Object.assign(blank(), JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) { return blank(); } })();
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const save = () => { try { window.CBStorage.writeRaw(KEY, JSON.stringify(S)); } catch (e) {} };
 const CB = () => window.CB || { gain() {}, check() {} };
 const pad = n => String(n).padStart(2, '0');
 

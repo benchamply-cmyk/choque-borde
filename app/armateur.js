@@ -153,7 +153,7 @@ if (!$('armateur')) { window.Armateur = { parcours, navire, step, pilote, virer,
 const KEY = 'voile-armateur';
 const blank = () => ({ or: 60, bat: 0, up: { voiles: 0, coque: 0, equip: 0 }, at: 0, vu: [0], off: null, liv: 0, bon: 0, reg: 0, best: {}, ach: [0] });
 const S = (() => { try { const s = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY)) || {}); s.up = Object.assign(blank().up, s.up); return s; } catch (e) { return blank(); } })();
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const save = () => { try { window.CBStorage.writeRaw(KEY, JSON.stringify(S)); } catch (e) {} };
 const CB = () => window.CB || { gain() {}, check() {} };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const fmt = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
@@ -475,4 +475,6 @@ new ResizeObserver(fit).observe($('armateur').querySelector('.in'));
 V.z = S.zoom || 1; port(); fit();
 window.Armateur = { parcours, navire, step, pilote, virer, rivalRun, tempsRef, vent, ILES, ROUTES, BATEAUX, SIMX, S,
   debug: { set auto(v) { auto = v; }, set fast(v) { fast = v; }, get B() { return B; }, port, draw } };
+document.addEventListener('cb-view-leave',e=>{if(e.detail.id==='armateur'){if(run){run=false;if(B)B.turn=0;$("arP").textContent="Reprendre";}if(raf){cancelAnimationFrame(raf);raf=0;}}});
+document.addEventListener('cb-view-enter',e=>{if(e.detail.id==='armateur')requestAnimationFrame(fit);});
 })();

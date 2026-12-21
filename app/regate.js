@@ -107,7 +107,7 @@ if (!$('regate')) { window.Regate = { bsp, best, course, wind, boat, step, bot, 
 const KEY = 'voile-regate';
 const blank = () => ({ nom: '', best: {}, hist: [], riv: {}, vit: VIT0 });
 const S = (() => { try { return Object.assign(blank(), JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) { return blank(); } })();
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const save = () => { try { window.CBStorage.writeRaw(KEY, JSON.stringify(S)); } catch (e) {} };
 const CB = () => window.CB || { gain() {}, check() {} };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const cv = $('rgC'), ctx = cv.getContext('2d');
@@ -244,4 +244,6 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && run
 new ResizeObserver(fit).observe(cv.parentElement);
 setVit(S.vit); pre(); fit();
 window.Regate = { bsp, best, course, wind, boat, step, bot, botRun, enc, dec, VITS, debug: { set auto(v) { auto = v; }, set fast(v) { fast = v; }, get B() { return B; }, get vit() { return S.vit; }, link } };
+document.addEventListener('cb-view-leave',e=>{if(e.detail.id==='regate'){if(run){run=false;if(B)B.turn=0;$("rgP").textContent="Reprendre";}if(raf){cancelAnimationFrame(raf);raf=0;}}});
+document.addEventListener('cb-view-enter',e=>{if(e.detail.id==='regate')requestAnimationFrame(fit);});
 })();

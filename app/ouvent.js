@@ -4,7 +4,7 @@ const $ = id => document.getElementById(id);
 if (!$('ouvent')) return;
 const KEY = 'voile-ouvent', R = Math.PI / 180, N = 10;
 const S = (() => { try { return Object.assign({ best: 0, n: 0 }, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) { return { best: 0, n: 0 }; } })();
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const save = () => { try { window.CBStorage.writeRaw(KEY, JSON.stringify(S)); } catch (e) {} };
 const CB = () => window.CB || { gain() {}, check() {} };
 const AL = [[45, 'Près serré'], [65, 'Bon plein'], [90, 'Travers'], [115, 'Largue'], [150, 'Grand largue'], [175, 'Vent arrière']];
 const DIRS = [['↑', 0, 'en haut'], ['↗', 45, 'en haut à droite'], ['→', 90, 'à droite'], ['↘', 135, 'en bas à droite'], ['↓', 180, 'en bas'], ['↙', 225, 'en bas à gauche'], ['←', 270, 'à gauche'], ['↖', 315, 'en haut à gauche']];
