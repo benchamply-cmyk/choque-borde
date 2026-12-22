@@ -8,6 +8,7 @@ Application PWA de formation d'équipier voile (mono/cata), installable et utili
 - V0.9 conservée sur la branche `archive/v0.9` (commit 16488fd74aae7111c996b08daafe4791feb995b5).
 - Ancien site de développement V2 : https://choquebordev2.netlify.app/ (projet Netlify choquebordev2, branche NEW-APP). Ne plus y saisir de données : son stockage est séparé de la production.
 - Code : app/ (HTML/CSS/JS, app/core pour le shell, le stockage et le hors ligne, app/modules pour les nouveaux espaces), netlify/functions/ (analyse photo, Coach, compteurs IA). Le secours visuel ?ui=legacy n'est pas un retour arrière de code.
+- Installation sur iPhone : https://choque-borde.netlify.app/installer/ (app/installer/index.html), page à partager avec QR code et étapes ; accès dans l’app par Livret > Partager l’app. Le QR code pointe toujours vers la production.
 - Atelier graphique : /v1/identity.html ; prototype illustratif : /v1/.
 
 ## Contenu de la V2.1
@@ -38,6 +39,7 @@ npm run test:performance
 npm run test:expedition
 npm run test:visual
 npm run test:account
+npm run test:installer
 ```
 
 Le test release extrait la V0.9 originale depuis Git : conserver son commit accessible (clone avec historique). Les tests navigateur sont Chromium, pas Safari iPhone. Les API IA sont simulées ou refusées sans appel fournisseur. En cas de changement app/, exécuter npm run offline:manifest puis node tools/offline-manifest.mjs --check. Netlify publie app/ et vérifie le manifeste au build. Aucun changement de nom de cache manuel : empreinte calculée à partir des assets et du worker. Les origines de preview, prototype et production ont des stockages distincts.
