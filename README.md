@@ -37,13 +37,14 @@ npm run test:explorer
 npm run test:performance
 npm run test:expedition
 npm run test:visual
+npm run test:account
 ```
 
 Le test release extrait la V0.9 originale depuis Git : conserver son commit accessible (clone avec historique). Les tests navigateur sont Chromium, pas Safari iPhone. Les API IA sont simulées ou refusées sans appel fournisseur. En cas de changement app/, exécuter npm run offline:manifest puis node tools/offline-manifest.mjs --check. Netlify publie app/ et vérifie le manifeste au build. Aucun changement de nom de cache manuel : empreinte calculée à partir des assets et du worker. Les origines de preview, prototype et production ont des stockages distincts.
 
 ## Données, sécurité et IA
 
-Stockage localStorage historique avec miroir IndexedDB versionné ; pas de stockage permanent garanti ni de synchronisation automatique. Sauvegarder/exporter JSON avant départ, mise à jour ou changement de site. Si récupération disponible : exporter la sauvegarde IndexedDB, fermer les autres onglets puis restaurer explicitement. Les exports peuvent contenir des photos et conversations sensibles.
+Stockage localStorage historique avec miroir IndexedDB versionné ; pas de stockage permanent garanti. Compte facultatif avec synchronisation en ligne (Netlify Identity et Blobs, voir docs/V2.2-comptes.md) ; sans compte, aucune donnée de progression ne quitte l'appareil. Sauvegarder/exporter JSON avant départ, mise à jour ou changement de site. Si récupération disponible : exporter la sauvegarde IndexedDB, fermer les autres onglets puis restaurer explicitement. Les exports peuvent contenir des photos et conversations sensibles.
 
 Coach local disponible hors ligne ; les appels réseau avec consentement sont destinés à la formation, sans décision de navigation réelle. Les previews bloquent les appels payants par défaut via le contexte runtime Netlify ; ne pas activer CB_PREVIEW_AI_ENABLED sans autorisation explicite. L'orientation de sécurité fixe et la recherche locale restent utilisables. Clés et quotas exclusivement côté serveur, modèle configuré inchangé ; limites, prix, confidentialité fournisseur et compteurs effectifs restent à vérifier avant ouverture. Aucun secret à committer. Aucun appel fournisseur pendant les tests.
 

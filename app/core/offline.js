@@ -44,7 +44,7 @@ async function replace(data,panel){
   if(data?.schema===1&&!data.app&&data.data){data={...CBStorage.exportData(),records:{...CBStorage.snapshot(),'cb-prototype-v1':JSON.stringify(data.data)}};}
   const records=CBStorage.validate(data);
   const names=Object.keys(records);
-  if(!confirm('Remplacer les données Choque&Borde locales par '+names.length+' enregistrements ? Les données actuelles seront sauvegardées dans IndexedDB. Une photo en attente ou un historique IA peut être inclus. Aucun envoi réseau.'))return;
+  if(!confirm('Remplacer les données Choque&Borde locales par '+names.length+' enregistrements ? Les données actuelles seront sauvegardées dans IndexedDB. Une photo en attente ou un historique IA peut être inclus. '+(window.CBAccount?.status().connected?'Ton compte en ligne sera mis à jour ensuite.':'Aucun envoi réseau.')))return;
   await CBStorage.restore(data);report(panel,'Restauration terminée ; relance de l’application.');location.reload();
 }
 function mount(panel){
