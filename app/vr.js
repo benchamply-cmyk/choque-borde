@@ -5,7 +5,7 @@ const $ = id => document.getElementById(id);
 if (!$('vr') || !window.Polaire) return;
 const P = window.Polaire, R = Math.PI / 180, KEY = 'voile-vr';
 const blank = () => ({ f: {}, lt: {}, ex: { ok: 0, n: 0 } });
-const S = (() => { try { return Object.assign(blank(), JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) { return blank(); } })();
+const S = (() => { try { return Object.assign(blank(), JSON.parse(CBStorage.read(KEY)) || {}); } catch (e) { return blank(); } })();
 const save = () => { try { window.CBStorage.writeRaw(KEY, JSON.stringify(S)); } catch (e) {} };
 const CB = () => window.CB || { gain() {}, check() {} };
 const mix = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };

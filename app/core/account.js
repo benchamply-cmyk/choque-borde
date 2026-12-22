@@ -1,9 +1,10 @@
 // Compte facultatif (Netlify Identity) et synchronisation de la progression.
-// L'appareil reste la référence : sans compte ou sans réseau, l'application fonctionne à l'identique.
+// Avec un compte, l'appareil reste la référence, même hors ligne ou session expirée. Sans compte, rien n'est gardé
+// après la fermeture (voir les modes dans storage.js).
 (function(){
 'use strict';
 if(window.CB_USE_LEGACY)return;
-const M=window.CBMerge,SESSION='cb-account',OWNER='cb-account-owner',EPOCH='cb-account-epoch',ROUTE='#/profile/account';
+const M=window.CBMerge,SESSION='cb-account',OWNER='cb-account-owner',EPOCH='cb-account-epoch',NOTICE='cb-account-notice',ROUTE='#/profile/account';
 const DELAY=30000,MIN_PASSWORD=10;
 // Préférences : récupérées au prochain chargement, sans déranger l'utilisateur.
 const QUIET=['voile-ui','voile-bord','voile-coach-plan','voile-type'];
@@ -39,11 +40,11 @@ const messages=[
   [/validate email|invalid.*email/i,'Adresse e-mail invalide.'],
   [/expired|token.*(invalid|not found)|not found/i,'Ce lien a expiré ou a déjà servi. Demande un nouveau lien.']
 ];
-async function identity(path,{body,token,form,method='POST'}={}){
+async function identity(path,{body,token,form,keepalive,method='POST'}={}){
   const headers={};
   if(token)headers.Authorization='Bearer '+token;
   if(form)headers['Content-Type']='application/x-www-form-urlencoded';else if(body)headers['Content-Type']='application/json';
-  const r=await request('/.netlify/identity'+path,{method,headers,body:form?new URLSearchParams(form).toString():body&&JSON.stringify(body)});
+  const r=await request('/.netlify/identity'+path,{method,headers,keepalive,body:form?new URLSearchParams(form).toString():body&&JSON.stringify(body)});
   const isJson=(r.headers.get('content-type')||'').includes('json'),data=isJson?await r.json().catch(()=>({})):{};
   if(r.ok&&(isJson||r.status===204))return data;
   if(!isJson&&(r.ok||r.status===404))throw new Failure('Les comptes ne sont pas encore ouverts sur ce site.','closed');
@@ -162,19 +163,27 @@ async function open(token){
   const user=await identity('/user',{method:'GET',token:token.access_token}),old=session();
   // Même compte après expiration : la base commune reste valable, les gains faits entre-temps s'additionnent.
   const link=old?.uid===user.id?old.link:id(),owner=get(OWNER);
-  const choice=!!owner&&owner!==user.id&&hasProgress();
+  // Les données d'une visite sans compte sont toujours celles de la personne présente.
+  const choice=CBStorage.mode()!=='guest'&&!!owner&&owner!==user.id&&hasProgress();
+  device(()=>CBStorage.keep());
   put(SESSION,{link,uid:user.id,email:user.email,...tokens(token),last:null,choice});
-  if(!choice){put(OWNER,user.id);await sync({apply:true});}
+  // Rechargement : le mode de stockage est fixé au démarrage. La progression du compte est appliquée juste après.
+  if(!choice){put(OWNER,user.id);leave();}
 }
+const device=fn=>{try{return fn();}catch{throw new Failure('Espace insuffisant sur cet appareil pour garder ta progression.','local');}};
+function leave(){CBStorage.freeze(true);location.reload();}
 const login=async(email,password)=>open(await identity('/token',{form:{grant_type:'password',username:email,password}}));
 async function signup(email,password){
   const user=await identity('/signup',{body:{email,password}});
   if(user.confirmed_at){await login(email,password);return '';}
-  return 'Compte créé. Ouvre le lien reçu à '+email+' (expéditeur Netlify, regarde aussi les indésirables), puis reviens te connecter ici.';
+  // L'app peut être fermée le temps d'ouvrir l'e-mail : la progression de la visite est mise à l'abri dès maintenant.
+  const text='Compte créé. Ouvre le lien reçu à '+email+' (expéditeur Netlify, regarde aussi les indésirables), puis reviens te connecter ici.';
+  if(CBStorage.mode()==='guest'){device(()=>CBStorage.keep());CBStorage.startGrace();sessionStorage.setItem(NOTICE,text);leave();}
+  return text;
 }
 async function chooseLocal(keep){
   const uid=session().uid;
-  if(keep){patch({choice:false});put(OWNER,uid);return sync({apply:true});}
+  if(keep){patch({choice:false});put(OWNER,uid);leave();return;}
   await lock(async()=>{
     const remote=await api('GET'),records=M.pick(remote.records);
     await replaceLocal(records);
@@ -182,20 +191,27 @@ async function chooseLocal(keep){
     patch({choice:false,last:Date.now()});put(OWNER,uid);reload();
   });
 }
+let leaving=false;
 async function logout(){
+  // Changement de compte annulé : la progression présente n'appartient pas à cette session, on la laisse.
+  if(session()?.choice){localStorage.removeItem(SESSION);CBStorage.startGrace();leave();return;}
   await sync();
+  if((state.error||!session()?.refresh)&&!leaving){
+    leaving=true;throw new Failure('Synchronisation impossible : les progrès pas encore envoyés seraient perdus. Réessaie avec du réseau, ou déconnecte-toi encore une fois pour les effacer quand même.','local');
+  }
   const token=session()?.access;
-  forget();
-  if(token)identity('/logout',{token}).catch(()=>{});
+  if(token)identity('/logout',{token,keepalive:true}).catch(()=>{});
+  await erase();
 }
+async function erase(){await lock(()=>CBStorage.wipe());forget();location.reload();}
 function forget(){localStorage.removeItem(SESSION);clearTimeout(timer);timer=null;incoming=false;state={text:'',error:'',busy:false};banner();}
 async function remove(){
   await lock(()=>api('DELETE'));
-  forget();localStorage.removeItem(OWNER);
+  await erase();
 }
 
 /* ---------- Vue ---------- */
-const privacy='<details><summary>Ce qui est enregistré en ligne</summary><p class="small">Ton adresse e-mail et ton mot de passe (chiffré) chez Netlify, l’hébergeur américain de l’application. Ta progression, tes scores, tes préférences, ton profil bateau et ton carnet de traversée (dont les positions et les noms d’équipiers que tu y as saisis), hébergés à Francfort. Les photos du carnet, tes conversations avec le Coach et ta photo en attente d’analyse restent sur cet appareil : pour les conserver ailleurs, exporte tes données.</p><p class="small">Ces données servent uniquement à retrouver ta progression sur tes appareils. Tu peux les exporter depuis « Hors ligne et sauvegardes » et supprimer ton compte ici à tout moment.</p><p class="small">Responsable des données : l’éditeur de Choque&amp;Borde. Question ou demande : <a href="mailto:ben.champly+choque-borde@gmail.com">ben.champly+choque-borde@gmail.com</a>. Tu peux aussi saisir la CNIL.</p></details>';
+const privacy='<details><summary>Ce qui est enregistré en ligne</summary><p class="small">Ton adresse e-mail et ton mot de passe (chiffré) chez Netlify, l’hébergeur américain de l’application. Ta progression, tes scores, tes préférences, ton profil bateau et ton carnet de traversée (dont les positions et les noms d’équipiers que tu y as saisis), hébergés à Francfort. Les photos du carnet, tes conversations avec le Coach et ta photo en attente d’analyse restent sur cet appareil : pour les conserver ailleurs, exporte tes données.</p><p class="small">Sans compte, rien n’est envoyé et tout s’efface à la fermeture. Ces données servent uniquement à retrouver ta progression sur tes appareils. Tu peux les exporter depuis « Hors ligne et sauvegardes » et supprimer ton compte ici à tout moment.</p><p class="small">Responsable des données : l’éditeur de Choque&amp;Borde. Question ou demande : <a href="mailto:ben.champly+choque-borde@gmail.com">ben.champly+choque-borde@gmail.com</a>. Tu peux aussi saisir la CNIL.</p></details>';
 const field=(name,label,type,complete,extra='')=>'<label class="cb-v-field">'+label+'<input name="'+name+'" type="'+type+'" autocomplete="'+complete+'" required '+extra+'></label>';
 const email=()=>field('email','Adresse e-mail','email','username','inputmode="email" autocapitalize="none"');
 const forms={
@@ -204,7 +220,7 @@ const forms={
   recover:()=>'<h2>Mot de passe oublié</h2><form data-form="recover">'+email()+'<button class="p">Recevoir un lien</button></form><p><button type="button" data-go="login">Retour à la connexion</button></p>',
   password:()=>'<h2>Nouveau mot de passe</h2><form data-form="password">'+field('password','Nouveau mot de passe ('+MIN_PASSWORD+' caractères minimum)','password','new-password','minlength="'+MIN_PASSWORD+'"')+'<button class="p">Enregistrer</button></form>'
 };
-let mode='login',notice='',recovery=null;
+let mode=CBStorage.mode()==='account'||get(OWNER)?'login':'signup',notice='',recovery=null;
 function statusText(){
   const s=session();if(!s)return '';
   if(state.busy)return 'Synchronisation en cours…';
@@ -217,8 +233,8 @@ function draw(){
   if(!view?.isConnected)return;
   const s=session();let html;
   if(s?.choice)html='<h2>Cet appareil contient la progression d’un autre compte</h2><p>Tu es connecté avec '+esc(s.email)+'. Que faire de la progression déjà présente ici ?</p><p><button type="button" class="p" data-do="replace">Utiliser celle de mon compte</button> <button type="button" data-do="keep">Ajouter celle de l’appareil à mon compte</button> <button type="button" data-do="logout">Annuler</button></p>';
-  else if(s?.refresh)html='<p>Connecté avec <b>'+esc(s.email)+'</b>.</p><p data-status role="status">'+esc(statusText())+'</p><p><button type="button" class="p" data-do="sync">Synchroniser maintenant</button> <button type="button" data-do="logout">Se déconnecter</button></p><p class="small mut">La synchronisation est automatique dès qu’il y a du réseau. En mer, tout reste enregistré sur l’appareil et part au retour de la connexion. Se déconnecter laisse la progression sur l’appareil.</p>'+privacy+'<h2>Supprimer mon compte</h2><p>Efface le compte et sa sauvegarde en ligne. La progression présente sur cet appareil est conservée.</p><p><button type="button" data-do="remove">Supprimer mon compte</button></p>';
-  else html=(s?'<p role="status">'+esc(statusText())+'</p>':'<p>Un compte sauvegarde ta progression et te la rend sur tous tes appareils. Il est facultatif : sans compte, tout continue de fonctionner sur cet appareil.</p>')+forms[mode]()+(mode==='login'||mode==='signup'?'<p class="small mut">À la connexion, la progression de cet appareil est ajoutée à celle du compte.</p>'+privacy:'');
+  else if(s?.refresh)html='<p>Connecté avec <b>'+esc(s.email)+'</b>.</p><p data-status role="status">'+esc(statusText())+'</p><p><button type="button" class="p" data-do="sync">Synchroniser maintenant</button> <button type="button" data-do="logout">Se déconnecter</button></p><p class="small mut">La synchronisation est automatique dès qu’il y a du réseau. En mer, tout reste enregistré sur l’appareil et part au retour de la connexion. Se déconnecter efface la progression de cet appareil ; elle reste dans ton compte. Les photos du carnet et la conversation avec l’assistant n’existent que sur cet appareil : exporte-les avant si tu veux les garder (Hors ligne et sauvegardes).</p>'+privacy+'<h2>Supprimer mon compte</h2><p>Efface définitivement le compte, sa sauvegarde en ligne et la progression de cet appareil. Pour en garder une copie, exporte d’abord tes données (Hors ligne et sauvegardes).</p><p><button type="button" data-do="remove">Supprimer mon compte</button></p>';
+  else html=(s?'<p role="status">'+esc(statusText())+' Ta progression est conservée sur cet appareil.</p>':reminder(false)+'<p>Un compte garde ta progression et te la rend sur tous tes appareils, même hors ligne. Tu peux utiliser l’application sans compte.</p>')+forms[mode]()+(mode==='login'||mode==='signup'?'<p class="small mut">À la connexion, la progression de cet appareil est ajoutée à celle du compte.</p>'+privacy:'')+(s?'<p><button type="button" data-do="logout">Se déconnecter et effacer cet appareil</button></p>':'');
   view.innerHTML='<h1>Mon compte</h1><p data-notice role="alert">'+esc(notice)+'</p><div class="cb-account">'+html+'</div>';
 }
 const run=async(button,fn)=>{
@@ -235,7 +251,7 @@ const submit={
     notice='Si un compte existe avec cette adresse, un lien vient de partir. Il peut mettre quelques minutes.';mode='login';},
   password:async d=>{await identity('/user',{method:'PUT',token:recovery,body:{password:d.password}});identity('/logout',{token:recovery}).catch(()=>{});recovery=null;mode='login';notice='Mot de passe modifié. Connecte-toi avec le nouveau.';}
 };
-const actions={sync:()=>sync({apply:true}),logout,keep:()=>chooseLocal(true),replace:()=>chooseLocal(false),remove};
+const actions={sync:()=>{leaving=false;return sync({apply:true});},logout,keep:()=>chooseLocal(true),replace:()=>chooseLocal(false),remove};
 document.addEventListener('submit',e=>{
   const kind=e.target.dataset?.form;if(!kind||!view?.contains(e.target))return;
   e.preventDefault();const d=Object.fromEntries(new FormData(e.target));if(d.email)d.email=d.email.trim();
@@ -245,7 +261,8 @@ document.addEventListener('click',e=>{
   const b=e.target.closest?.('button');if(!b||!view?.contains(b))return;
   if(b.dataset.go){mode=b.dataset.go;notice='';draw();return;}
   const name=b.dataset.do;if(!name)return;
-  if(name==='remove'&&!b.dataset.arm){b.dataset.arm='1';b.textContent='Confirmer la suppression définitive';return;}
+  const confirm=name==='remove'?'Confirmer la suppression définitive':name==='logout'&&!session()?.choice?'Confirmer : effacer cet appareil':'';
+  if(confirm&&!b.dataset.arm){b.dataset.arm='1';b.textContent=confirm;return;}
   run(b,actions[name]);
 });
 async function handleCallback(){
@@ -257,12 +274,21 @@ async function handleCallback(){
   }catch(e){notice=e.message;mode=c.type==='recovery'?'recover':'login';}
   draw();
 }
+// Affiché tant qu'il n'y a pas de compte : personne ne doit perdre sa progression par surprise.
+function reminder(link=true){
+  const kind=session()?'account':CBStorage.mode();if(kind==='account')return '';
+  const ends=CBStorage.graceEnds();
+  return '<aside class="cb-reminder" role="note"><p>'+(kind==='grace'
+    ?'<b>Ta progression sera effacée de cet appareil le '+esc(new Date(ends).toLocaleDateString('fr-FR',{dateStyle:'long'}))+'.</b> Connecte-toi à un compte pour la garder, ou exporte-la depuis <a href="#/profile/offline">Hors ligne et sauvegardes</a>.'
+    :'<b>Sans compte, rien n’est gardé.</b> Ta progression et tes réglages s’effacent quand tu fermes l’application.')
+    +'</p>'+(link?'<a class="cb-primary" href="'+ROUTE+'">Garder ma progression</a>':'')+'</aside>';
+}
 function mount(page){
-  page.innerHTML='<div data-account></div>';view=page.firstElementChild;notice='';draw();handleCallback();
+  page.innerHTML='<div data-account></div>';view=page.firstElementChild;notice=sessionStorage.getItem(NOTICE)||'';sessionStorage.removeItem(NOTICE);if(notice)mode='login';draw();handleCallback();
 }
 function tile(){
   const s=session();
-  return '<article class="cb-card"><a class="cb-card-link" href="'+ROUTE+'"><h3>Mon compte</h3><p>'+esc(s?s.refresh?'Connecté : '+s.email:'Session expirée, reconnecte-toi':'Sauvegarder ma progression en ligne')+'</p></a></article>';
+  return '<article class="cb-card"><a class="cb-card-link" href="'+ROUTE+'"><h3>Mon compte</h3><p>'+esc(s?s.refresh?'Connecté : '+s.email:'Session expirée, reconnecte-toi':'Garder ma progression sur tous mes appareils')+'</p></a></article>';
 }
 
 /* ---------- Déclencheurs ---------- */
@@ -273,13 +299,14 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden?timer:Date.
 window.addEventListener('storage',e=>{
   // Un autre onglet a remplacé la progression : la mémoire de celui-ci est périmée.
   if(e.key===EPOCH){CBStorage.freeze(true);location.reload();}
-  if(e.key===SESSION){if(!session())incoming=false;banner();draw();}
+  // Connexion ou déconnexion dans un autre onglet : le mode de stockage de celui-ci n'est plus le bon.
+  if(e.key===SESSION&&!!e.newValue!==(CBStorage.mode()==='account')){leave();}
 });
 window.addEventListener('load',async()=>{
   if(!session()||session().choice||!navigator.onLine)return;
-  await sync();
+  await sync({apply:!session().last});
   // Ouverture sur l'accueil, sans action de l'utilisateur : on peut appliquer et recharger sans rien interrompre.
   if(incoming&&!touched&&!location.search&&window.CBShell?.route()==='home'&&Date.now()-(get(EPOCH)||0)>60000)sync({apply:true});
 });
-window.CBAccount={mount,tile,sync,status:()=>({connected:!!session()?.refresh,incoming,...state})};
+window.CBAccount={mount,tile,reminder,sync,status:()=>({connected:!!session()?.refresh,incoming,...state})};
 })();

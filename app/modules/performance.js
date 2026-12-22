@@ -5,7 +5,7 @@ const D=window.CBPerformanceData,key='voile-performance',fmt=n=>n.toLocaleString
 const names={foc:'Foc',spi:'Spi'},targetLabel=t=>t==='up'?'Vers le vent':'Sous le vent';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let root=null,view='lab',review=null,notice='',lab={wind:12,target:'up',a:45,as:'foc',b:60,bs:'foc'},heading=45,sail='foc';
-function read(){const raw=localStorage.getItem(key);return raw?D.validate(JSON.parse(raw)):D.empty();}
+function read(){const raw=CBStorage.read(key);return raw?D.validate(JSON.parse(raw)):D.empty();}
 function save(s){if(CBStorage.held())throw Error('Récupération des données en attente');D.validate(s);CBStorage.writeRaw(key,JSON.stringify(s));}
 function tile(){let detail='Polaires, VMG et défi tactique';try{const s=read();if(s.quiz.attempts)detail='Défi : '+s.quiz.best+'/'+D.cases.length+' · Sprint : '+fmt(s.sprint.best)+' pts';}catch{detail='Progression à récupérer';}return '<article class="cb-card"><a class="cb-card-link" href="#/practice/performance"><small>Simulateurs & défis</small><h3>Sailing Performance</h3><p>'+esc(detail)+'</p></a></article>';}
 const button=(act,label,disabled=false,extra='')=>'<button type="button" class="cb-secondary" data-perf="'+act+'" '+extra+(disabled?' disabled':'')+'>'+label+'</button>';

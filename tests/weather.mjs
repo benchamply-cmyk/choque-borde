@@ -1,3 +1,4 @@
+import {avecCompte} from './compte.mjs';
 import {chromium} from 'playwright';
 import {createServer} from 'node:http';
 import {readFileSync,existsSync,statSync} from 'node:fs';
@@ -14,7 +15,7 @@ const server=createServer((req,res)=>{
 });
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const base='http://127.0.0.1:'+server.address().port;
-const b=await chromium.launch();
+const b=avecCompte(await chromium.launch());
 const check=async(name,fn)=>{await fn();console.log('✓ '+name);};
 const go=async(p,route)=>{await p.evaluate(r=>{location.hash='#/'+r;},route);await p.waitForFunction(r=>window.CBShell?.route()===r,route);};
 const ready=p=>p.waitForFunction(()=>window.CBShell&&window.CBOffline?.status()?.ready===true,{},{timeout:30000});

@@ -2,7 +2,7 @@
 (()=>{
 'use strict';
 const D=window.CBCoachData,$=id=>document.getElementById(id);
-const read=(k,f)=>{try{return JSON.parse(localStorage.getItem('voile-'+k))??f;}catch{return f;}};
+const read=(k,f)=>{try{return JSON.parse(CBStorage.read('voile-'+k))??f;}catch{return f;}};
 const write=(k,v)=>CBStorage.writeRaw('voile-'+k,JSON.stringify(v));
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let chat=read('chat',[]);if(!Array.isArray(chat))chat=[];

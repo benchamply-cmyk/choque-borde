@@ -1,3 +1,4 @@
+import {avecCompte} from './compte.mjs';
 // Release-gate integration: actual V0.9 files on the same origin, then RC1.
 // All requests are local or intercepted; no model, no real data.
 import {chromium} from 'playwright';
@@ -61,7 +62,7 @@ try{
  });
  await new Promise(r=>server.listen(0,'127.0.0.1',r));
  const base='http://127.0.0.1:'+server.address().port;
- b=await chromium.launch();
+ b=avecCompte(await chromium.launch());
  const ctx=await b.newContext({viewport:{width:390,height:844},acceptDownloads:true});
  await ctx.route('**/*',r=>r.request().url().startsWith(base+'/')?r.continue():r.abort());
  let p=await ctx.newPage();const errors=[];const track=p=>p.on('pageerror',e=>errors.push(e.message));track(p);

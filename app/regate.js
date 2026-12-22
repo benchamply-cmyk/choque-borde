@@ -106,7 +106,7 @@ const $ = id => document.getElementById(id);
 if (!$('regate')) { window.Regate = { bsp, best, course, wind, boat, step, bot, botRun, enc, dec }; return; }
 const KEY = 'voile-regate';
 const blank = () => ({ nom: '', best: {}, hist: [], riv: {}, vit: VIT0 });
-const S = (() => { try { return Object.assign(blank(), JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) { return blank(); } })();
+const S = (() => { try { return Object.assign(blank(), JSON.parse(CBStorage.read(KEY)) || {}); } catch (e) { return blank(); } })();
 const save = () => { try { window.CBStorage.writeRaw(KEY, JSON.stringify(S)); } catch (e) {} };
 const CB = () => window.CB || { gain() {}, check() {} };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

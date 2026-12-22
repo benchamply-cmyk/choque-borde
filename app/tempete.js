@@ -6,7 +6,7 @@
 const $ = id => document.getElementById(id);
 if (!$('tempete')) return;
 const KEY = 'voile-tempete', TQ = 12;
-const S = (() => { try { return Object.assign({ best: {}, fini: 0, n: 0 }, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) { return { best: {}, fini: 0, n: 0 }; } })();
+const S = (() => { try { return Object.assign({ best: {}, fini: 0, n: 0 }, JSON.parse(CBStorage.read(KEY)) || {}); } catch (e) { return { best: {}, fini: 0, n: 0 }; } })();
 const save = () => { try { window.CBStorage.writeRaw(KEY, JSON.stringify(S)); } catch (e) {} };
 const CB = () => window.CB || { gain() {}, check() {} };
 const KT = [0, 2, 5, 9, 13, 19, 24, 30, 37, 44, 52]; // nœuds moyens par force Beaufort

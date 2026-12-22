@@ -141,12 +141,15 @@ const base='http://127.0.0.1:'+server.address().port,b=await chromium.launch(),e
 const device=async(seed={})=>{
   const ctx=await b.newContext({viewport:{width:390,height:844}}),p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));
   await p.goto(base+'/manifest.webmanifest');await p.evaluate(s=>{for(const [k,v] of Object.entries(s))localStorage.setItem(k,JSON.stringify(v));},seed);
-  await p.goto(base+'/#/profile/account');await p.waitForSelector('[data-form=login]');return p;
+  await p.goto(base+'/#/profile/account');await p.waitForSelector('[data-form]');
+  if(!await p.$('[data-form=login]'))await p.click('[data-go=login]');return p;
 };
 const login=async(p,mail,password='motdepasse-1')=>{await p.fill('[name=email]',mail);await p.fill('[name=password]',password);await p.click('[data-form=login] button.p');};
 const synced=p=>p.waitForFunction(()=>/^Synchronisé/.test(document.querySelector('[data-status]')?.textContent||''));
 const sync=async p=>{await p.evaluate(()=>CBAccount.sync());};
-const raw=(p,k)=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),k);
+const raw=(p,k)=>p.evaluate(k=>JSON.parse(CBStorage.read(k)),k);
+const left=p=>p.evaluate(()=>[...Object.keys(localStorage),...Object.keys(sessionStorage)].filter(k=>/^(voile-|cb-)/.test(k)&&!['voile-ui','cb-account-epoch'].includes(k)));
+const logout=async p=>{await p.click('[data-do=logout]');await Promise.all([p.waitForEvent('load'),p.click('[data-do=logout]')]);await p.waitForSelector('[data-form]');};
 const gain=(p,n)=>p.evaluate(n=>CB.gain(n),n);
 const cloud=mail=>{const v=stores.get('progression').get('compte/'+users.get(mail).id);return v&&JSON.parse(v.raw).records;};
 const xp=async p=>(await raw(p,'voile-prog')).xp;
@@ -212,7 +215,9 @@ try{
     await mac.context().close();
   });
   await check('Autre compte sur le même appareil : choix explicite, puis remplacement complet',async()=>{
-    await phone.click('[data-do=logout]');await phone.waitForSelector('[data-form=login]');assert.equal(await xp(phone),295);
+    // Session de Ben perdue alors que sa progression est encore là : seul cas où un autre compte trouve des données.
+    await phone.evaluate(()=>localStorage.removeItem('cb-account'));await phone.reload();assert.equal(await phone.evaluate(()=>CBStorage.mode()),'grace');assert.equal(await xp(phone),295);
+    if(!await phone.$('[data-form=login]'))await phone.click('[data-go=login]');
     users.set('ami@test.fr',{id:randomUUID(),email:'ami@test.fr',password:'motdepasse-1',confirmed:true});
     await login(phone,'ami@test.fr');await phone.waitForSelector('[data-do=replace]');await sync(phone);assert.equal(cloud('ami@test.fr'),undefined);
     await Promise.all([phone.waitForEvent('load'),phone.click('[data-do=replace]')]);await synced(phone);
@@ -223,13 +228,50 @@ try{
     refresh.clear();await phone.evaluate(()=>{const s=JSON.parse(localStorage.getItem('cb-account'));localStorage.setItem('cb-account',JSON.stringify({...s,exp:0}));});
     await sync(phone);assert.match(await phone.evaluate(()=>CBAccount.status().error),/Reconnecte-toi/);
     await phone.reload();await login(phone,'ami@test.fr');await synced(phone);
-    await phone.click('[data-do=remove]');assert(users.has('ami@test.fr'));await phone.click('[data-do=remove]');await phone.waitForSelector('[data-form=login]');
+    await phone.click('[data-do=remove]');assert(users.has('ami@test.fr'));await Promise.all([phone.waitForEvent('load'),phone.click('[data-do=remove]')]);await phone.waitForSelector('[data-form=signup]');
+    assert.deepEqual((await left(phone)).filter(k=>k==='cb-account'||k==='cb-grace'),[]);assert.equal(await phone.evaluate(()=>CBStorage.mode()),'guest');
     assert(!users.has('ami@test.fr'));assert.equal(stores.get('progression').size,1);
   });
+  await check('Sans compte : utilisable et gardé au rechargement, rien après fermeture',async()=>{
+    const ctx=await b.newContext({viewport:{width:390,height:844}});let p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));
+    await p.goto(base+'/');await p.waitForSelector('.cb-reminder');assert.match(await p.textContent('.cb-reminder'),/rien n’est gardé/);
+    await gain(p,40);const before=await xp(p);await p.reload();await p.evaluate(()=>CBStorage.ready);assert.equal(await xp(p),before);
+    assert.deepEqual(await p.evaluate(()=>Object.keys(localStorage).filter(k=>/^(voile-|cb-)/.test(k))),[]);
+    assert.equal(await p.evaluate(()=>new Promise(r=>{const o=indexedDB.open('choque-borde-storage');o.onsuccess=()=>{const q=o.result.transaction('snapshots').objectStore('snapshots').count();q.onsuccess=()=>{o.result.close();r(q.result);};};})),0);
+    const copy=await p.evaluate(()=>CBStorage.exportData());await p.evaluate(()=>CB.gain(5));await p.evaluate(c=>CBStorage.restore(c),copy);assert.equal(await xp(p),before);
+    await p.close();p=await ctx.newPage();await p.goto(base+'/');await p.evaluate(()=>CBStorage.ready);assert(((await raw(p,'voile-prog'))?.xp||0)<before);await ctx.close();
+  });
+  await check('Progression antérieure sans compte : gardée 30 jours avec date affichée, puis effacée partout',async()=>{
+    const p=await device({'voile-prog':prog(120)});assert.equal(await p.evaluate(()=>CBStorage.mode()),'grace');
+    assert.match(await p.textContent('.cb-reminder'),/sera effacée de cet appareil le \d/);assert.equal(await xp(p),120);
+    const age=d=>p.evaluate(d=>localStorage.setItem('cb-grace',Date.now()-d*86400000),d);
+    await age(29);await p.reload();assert.equal(await xp(p),120);
+    await age(31);await p.reload();await p.evaluate(()=>CBStorage.ready);assert.equal(await p.evaluate(()=>CBStorage.mode()),'guest');
+    assert.equal(await p.evaluate(()=>localStorage.getItem('voile-prog')),null);await p.reload();await p.evaluate(()=>CBStorage.ready);assert.equal(await p.evaluate(()=>CBStorage.mode()),'guest');await p.context().close();
+  });
+  await check('Visite sans compte puis inscription, fermeture et connexion : progression ajoutée au compte',async()=>{
+    const p=await device();await gain(p,60);const had=await xp(p);await p.click('[data-go=signup]');
+    await p.fill('[name=email]','neuf@test.fr');await p.fill('[name=password]','motdepasse-1');
+    await Promise.all([p.waitForEvent('load'),p.click('[data-form=signup] button.p')]);await p.waitForFunction(()=>/Compte créé/.test(document.querySelector('[data-notice]')?.textContent||''));
+    assert.equal(await xp(p),had);users.get('neuf@test.fr').confirmed=true;
+    const q=await p.context().newPage();await p.close();await q.goto(base+'/#/profile/account');await q.waitForSelector('[data-form]');if(!await q.$('[data-form=login]'))await q.click('[data-go=login]');
+    await login(q,'neuf@test.fr');await synced(q);assert.equal(JSON.parse(cloud('neuf@test.fr')['voile-prog']).xp,had);assert.equal(await q.evaluate(()=>localStorage.getItem('cb-grace')),null);
+    // Hors ligne puis session expirée : tout reste sur l'appareil, déconnexion refusée tant que rien n'est envoyé.
+    await gain(q,7);await q.context().setOffline(true);await q.click('[data-do=logout]');await q.click('[data-do=logout]');
+    await q.waitForFunction(()=>/Synchronisation impossible/.test(document.querySelector('[data-notice]').textContent));assert.equal(await xp(q),had+7);await q.context().setOffline(false);
+    await q.evaluate(()=>{const s=JSON.parse(localStorage.getItem('cb-account'));localStorage.setItem('cb-account',JSON.stringify({...s,access:null,refresh:null}));});
+    await q.reload();assert.equal(await q.evaluate(()=>CBStorage.mode()),'account');assert.equal(await xp(q),had+7);assert.equal(await q.$('.cb-reminder'),null);
+    await login(q,'neuf@test.fr');await synced(q);
+    const other=await q.context().newPage();await other.goto(base+'/#/profile/account');await other.waitForSelector('[data-status]');
+    await Promise.all([other.waitForEvent('load'),logout(q)]);assert.equal(JSON.parse(cloud('neuf@test.fr')['voile-prog']).xp,had+7);
+    for(const x of [q,other]){await x.evaluate(()=>CBStorage.ready);assert.equal(await x.evaluate(()=>CBStorage.mode()),'guest');assert(((await raw(x,'voile-prog'))?.xp||0)<had);}
+    await q.context().close();
+  });
   await check('Mot de passe oublié',async()=>{
+    await phone.click('[data-go=login]');
     await phone.click('[data-go=recover]');await phone.fill('[name=email]','inconnu@test.fr');await phone.click('[data-form=recover] button.p');await phone.waitForFunction(()=>/Si un compte existe/.test(document.querySelector('[data-notice]').textContent));
     await phone.click('[data-go=recover]');await phone.fill('[name=email]',ben);await phone.click('[data-form=recover] button.p');await phone.waitForFunction(()=>/lien vient de partir/.test(document.querySelector('[data-notice]').textContent));
-    await phone.goto(base+'/?mail=2#recovery_token='+mails[0].token);await phone.waitForSelector('[data-form=password]');
+    await phone.goto(base+'/?mail=2#recovery_token='+mails.at(-1).token);await phone.waitForSelector('[data-form=password]');
     await phone.fill('[name=password]','nouveau-mot-2');await phone.click('[data-form=password] button.p');await phone.waitForSelector('[data-form=login]');
     await login(phone,ben,'motdepasse-1');await phone.waitForFunction(()=>/incorrect/.test(document.querySelector('[data-notice]').textContent));
   });

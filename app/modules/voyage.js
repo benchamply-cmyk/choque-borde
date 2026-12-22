@@ -8,7 +8,7 @@ const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+
 const now=()=>today()+'T'+new Date().toTimeString().slice(0,5);
 const uid=()=>globalThis.crypto?.randomUUID?.()||'v'+Date.now().toString(36)+Math.random().toString(36).slice(2);
 let raw=null,state=D.empty(),loadError='',day=null,editTrip=false,editEntry=null,editWatch=null,busy=false,entryKind='journal',filters={q:'',category:'all',date:'',highlights:false};
-function load(){try{const next=localStorage.getItem(KEY);state=next===null?D.empty():D.validate(JSON.parse(next));raw=next;loadError='';}catch(e){loadError='Données existantes non modifiées : '+e.message;}}
+function load(){try{const next=CBStorage.read(KEY);state=next===null?D.empty():D.validate(JSON.parse(next));raw=next;loadError='';}catch(e){loadError='Données existantes non modifiées : '+e.message;}}
 load();
 const resetFilters=()=>{filters={q:'',category:'all',date:'',highlights:false};};
 const selected=()=>state.passages.find(p=>p.id===state.selected)||null;
@@ -17,7 +17,7 @@ const boat=()=>state.profile?{...state.profile,type:type()}:null;
 function persist(next){
  if(loadError)throw Error(loadError+' ; exporter avant toute restauration.');
  if(CBStorage.held())throw Error('Récupération des données en attente : ouvrir les sauvegardes avant modification.');
- if(localStorage.getItem(KEY)!==raw)throw Error('Données modifiées dans un autre onglet. Recharger avant de continuer.');
+ if(CBStorage.read(KEY)!==raw)throw Error('Données modifiées dans un autre onglet. Recharger avant de continuer.');
  D.validate(next);const serialized=JSON.stringify(next);
  CBStorage.writeRaw(KEY,serialized);state=next;raw=serialized;
  window.dispatchEvent(new Event('cb-voyage-state'));
@@ -99,7 +99,7 @@ async function photo(file){
  }finally{URL.revokeObjectURL(url);}
 }
 const number=v=>v===''?null:Number(v);
-$('cbBoatBody').addEventListener('submit',e=>{e.preventDefault();try{const f=formData(e.target),p=Object.fromEntries(Object.keys(D.boatFields).map(k=>[k,String(f[k]||'').trim()]));D.validateProfile({...p,type:f.type},true);mutate(s=>{s.profile=p;});window.setT(f.type);if(type()!==f.type||JSON.parse(localStorage.getItem('voile-type'))!==f.type)throw Error('Profil sauvegardé, type historique non enregistré');renderBoat();msg('boat','Profil enregistré localement.');}catch(err){msg('boat',err.message);}});
+$('cbBoatBody').addEventListener('submit',e=>{e.preventDefault();try{const f=formData(e.target),p=Object.fromEntries(Object.keys(D.boatFields).map(k=>[k,String(f[k]||'').trim()]));D.validateProfile({...p,type:f.type},true);mutate(s=>{s.profile=p;});window.setT(f.type);if(type()!==f.type||JSON.parse(CBStorage.read('voile-type'))!==f.type)throw Error('Profil sauvegardé, type historique non enregistré');renderBoat();msg('boat','Profil enregistré localement.');}catch(err){msg('boat',err.message);}});
 $('cbTripBody').addEventListener('submit',async e=>{e.preventDefault();if(busy)return;busy=true;const f=e.target;const submit=f.querySelector('[type=submit]');if(submit)submit.disabled=true;
  try{
  const x=formData(f),p=selected();

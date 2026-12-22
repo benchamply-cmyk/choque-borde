@@ -152,7 +152,7 @@ const $ = id => document.getElementById(id);
 if (!$('armateur')) { window.Armateur = { parcours, navire, step, pilote, virer, rivalRun, tempsRef, vent, ILES, ROUTES, BATEAUX, SIMX }; return; }
 const KEY = 'voile-armateur';
 const blank = () => ({ or: 60, bat: 0, up: { voiles: 0, coque: 0, equip: 0 }, at: 0, vu: [0], off: null, liv: 0, bon: 0, reg: 0, best: {}, ach: [0] });
-const S = (() => { try { const s = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY)) || {}); s.up = Object.assign(blank().up, s.up); return s; } catch (e) { return blank(); } })();
+const S = (() => { try { const s = Object.assign(blank(), JSON.parse(CBStorage.read(KEY)) || {}); s.up = Object.assign(blank().up, s.up); return s; } catch (e) { return blank(); } })();
 const save = () => { try { window.CBStorage.writeRaw(KEY, JSON.stringify(S)); } catch (e) {} };
 const CB = () => window.CB || { gain() {}, check() {} };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

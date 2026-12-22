@@ -1,3 +1,4 @@
+import {avecCompte} from './compte.mjs';
 import { chromium } from 'playwright';
 import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
@@ -8,7 +9,7 @@ const root=fileURLToPath(new URL('../app/',import.meta.url));
 const types={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.json':'application/json','.webmanifest':'application/manifest+json','.png':'image/png','.svg':'image/svg+xml','.ttf':'font/ttf','.txt':'text/plain'};
 const server=createServer((req,res)=>{let p=new URL(req.url,'http://localhost').pathname;if(p.endsWith('/'))p+='index.html';const f=resolve(root,'.'+p);if(!f.startsWith(resolve(root)+sep)||!existsSync(f)||!statSync(f).isFile()){res.writeHead(404);res.end();return;}res.writeHead(200,{'Content-Type':types[extname(f)]||'application/octet-stream'});res.end(readFileSync(f));});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port;
-const browser=await chromium.launch();
+const browser=avecCompte(await chromium.launch());
 const errors=[];
 const ready=page=>page.waitForFunction(()=>window.CBShell&&window.CBOffline?.status()?.ready===true,{},{timeout:30000});
 const route=async(page,r)=>{await page.evaluate(x=>location.hash='#/'+x,r);await page.waitForFunction(x=>CBShell.route()===x,r);};
