@@ -19,13 +19,15 @@
     "test:explorer": "node tests/explorer.mjs",
     "test:performance": "node tests/performance.mjs",
     "test:expedition": "node tests/expedition.mjs",
-    "test:visual": "node tests/visual-redesign.mjs"
+    "test:visual": "node tests/visual-redesign.mjs",
+    "test:account": "node tests/account.mjs"
   },
   "devDependencies": {
     "playwright": "1.63.0"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.21.0",
-    "@netlify/blobs": "^11.1.13"
+    "@netlify/blobs": "^11.1.13",
+    "@netlify/identity": "^2.0.1"
   }
 }

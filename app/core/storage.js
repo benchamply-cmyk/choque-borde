@@ -5,7 +5,7 @@
 const DB='choque-borde-storage', SCHEMA=1, TABLE='snapshots', MAX=16*1024*1024;
 const owned=k=>typeof k==='string'&&(/^(voile-[a-zA-Z0-9_-]{1,80}|cb-prototype-v1)$/).test(k);
 const objects=new Set(['voile-vus','voile-noeuds','voile-prog','voile-defi','voile-permis','voile-regate','voile-vr','voile-ouvent','voile-escape','voile-culture','voile-bord','voile-armateur','voile-tempete','voile-lt','voile-ck','voile-ui','voile-meteo','voile-voyages','voile-academy','voile-performance','voile-coach-draft','voile-boat-master','voile-ocean-life','voile-coach-plan','cb-prototype-v1']);
-let status='initialisation', db, hold=false, failed=false, queue=Promise.resolve(), initial;
+let status='initialisation', db, hold=false, frozen=false, failed=false, queue=Promise.resolve(), initial;
 const emit=()=>window.dispatchEvent(new Event('cb-storage-state'));
 const setStatus=s=>{status=s;emit();};
 function snapshot(){
@@ -90,6 +90,8 @@ function enqueue(){
 }
 function writeRaw(k,v){
   if(!owned(k))throw Error('Clé hors périmètre');
+  // Avant un rechargement, les modules gardent en mémoire un état périmé : il ne doit plus être écrit.
+  if(frozen)return;
   try{localStorage.setItem(k,v);}catch(e){failed=true;setStatus('écriture locale échouée : espace ou permission');throw e;}
   enqueue();
 }
@@ -116,5 +118,5 @@ async function restore(value){
 }
 async function saved(which='current'){await ready;await queue;if(!db)throw Error('IndexedDB indisponible');return read(which);}
 window.addEventListener('storage',e=>{if(e.key===null||owned(e.key))enqueue();});
-window.CBStorage={writeRaw,ready,flush:()=>queue,snapshot,exportData:()=>bundle(snapshot()),validate,restore,saved,status:()=>status,held:()=>hold};
+window.CBStorage={writeRaw,ready,flush:()=>queue,snapshot,exportData:()=>bundle(snapshot()),validate,restore,saved,freeze:v=>{frozen=v;},status:()=>status,held:()=>hold};
 })();

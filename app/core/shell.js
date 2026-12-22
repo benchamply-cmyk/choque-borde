@@ -126,7 +126,7 @@ function groupPage(id){
  if(id==='aboard')result+='<div class="cb-grid">'+universeTile(CBExpedition.tile('boat'),'boat')+universeTile(CBExpedition.tile('coach'),'coach')+explorerTile()+'</div>';
  if(id==='learn')result+='<div class="cb-grid">'+universeTile(CBExpedition.tile('ocean'),'ocean')+'</div>';
  if(id==='practice')result+='<div class="cb-grid">'+universeTile(CBPerformance.tile(),'performance')+'</div>';
- if(id==='profile')result+='<div class="cb-grid"><article class="cb-card"><a class="cb-card-link" href="#/profile/favorites"><h3>Mes favoris</h3><p>'+prefs.favorites.length+' modules enregistrés</p></a></article><article class="cb-card"><a class="cb-card-link" href="#/profile/settings"><h3>Réglages</h3><p>Thème, type de bateau</p></a></article><article class="cb-card"><a class="cb-card-link" href="#/profile/offline"><h3>Hors ligne et sauvegardes</h3><p>Préparer le cache, exporter ou restaurer</p></a></article></div>';
+ if(id==='profile')result+='<div class="cb-grid">'+CBAccount.tile()+'<article class="cb-card"><a class="cb-card-link" href="#/profile/favorites"><h3>Mes favoris</h3><p>'+prefs.favorites.length+' modules enregistrés</p></a></article><article class="cb-card"><a class="cb-card-link" href="#/profile/settings"><h3>Réglages</h3><p>Thème, type de bateau</p></a></article><article class="cb-card"><a class="cb-card-link" href="#/profile/offline"><h3>Hors ligne et sauvegardes</h3><p>Préparer le cache, exporter ou restaurer</p></a></article></div>';
  const items=catalog.filter(m=>m.group===id);
  for(const cat of [...new Set(items.map(m=>m.category))])result+='<h2>'+esc(cat)+'</h2>'+grid(items.filter(m=>m.category===cat));
  return result;
@@ -152,7 +152,7 @@ function parse(){
  const h=location.hash.slice(1).replace(/^\/+/,'');
  if(!h||h==='accueil'||h==='home')return 'home';
  if(byId.has(h))return byId.get(h).group+'/'+h;
- if(['learn','practice','aboard','profile','search','profile/favorites','profile/settings','profile/offline','learn/academy','practice/performance','aboard/boat-master','aboard/coach-studio','learn/ocean-life'].includes(h))return h;
+ if(['learn','practice','aboard','profile','search','profile/favorites','profile/settings','profile/offline','profile/account','learn/academy','practice/performance','aboard/boat-master','aboard/coach-studio','learn/ocean-life'].includes(h))return h;
  const [g,id]=h.split('/');
  if(h.split('/').length===2&&byId.get(id)?.group===g)return h;
  return 'not-found';
@@ -184,9 +184,10 @@ function render({focus=true}={}){
  else if(groups.some(g=>g.id===next))page.innerHTML=groupPage(next);
  else if(next==='profile/favorites')page.innerHTML='<h1>Mes favoris</h1>'+(prefs.favorites.length?grid(prefs.favorites.map(id=>byId.get(id))):'<p>Aucun favori. Utilise l’étoile d’un module pour le retrouver ici.</p>');
  else if(next==='profile/settings'){page.innerHTML=settings();$('cb-boat-slot').append(originalSeg);$('cb-theme').onchange=e=>theme(e.target.value);}
+ else if(next==='profile/account')CBAccount.mount(page);
  else if(next==='profile/offline'){page.innerHTML='<h1>Préparation hors ligne</h1><p>Contrôler le cache et sauvegarder les données avant un départ.</p>';}
  else page.innerHTML='<h1>Page introuvable</h1><p>Ce lien ne correspond à aucun module.</p><a class="cb-primary" href="#/home">Retour à l’accueil</a>';
- document.title=(m?.title||(next==='learn/academy'?'Academy':next==='practice/performance'?'Sailing Performance':next==='aboard/boat-master'?'Boat Master':next==='aboard/coach-studio'?'AI Coach':next==='learn/ocean-life'?'Ocean Life':null)||navs.find(n=>n[0]===next)?.[1]||'Choque&Borde')+' — Choque&Borde';
+ document.title=(m?.title||(next==='learn/academy'?'Academy':next==='practice/performance'?'Sailing Performance':next==='aboard/boat-master'?'Boat Master':next==='aboard/coach-studio'?'AI Coach':next==='learn/ocean-life'?'Ocean Life':next==='profile/account'?'Mon compte':null)||navs.find(n=>n[0]===next)?.[1]||'Choque&Borde')+' — Choque&Borde';
  cacheSummary();drawDebrief();
  if(focus){window.scrollTo(0,0);const h=(m?$(m.id):page).querySelector('h1,h2');if(h){h.tabIndex=-1;h.focus({preventScroll:true});}}
 }
