@@ -56,6 +56,16 @@ await check('Résultat invalide : enregistrement laissé intact des deux côtés
 });
 await check('Conversations, brouillon et photo jamais synchronisés',()=>{for(const k of ['voile-chat','voile-phPend','voile-coach-draft','cb-prototype-v1'])assert(!M.KEYS.includes(k));});
 
+const trip=(list,o={})=>({schema:1,profile:null,selected:'p',passages:[{id:'p',name:'Essai',from:'',to:'',start:'2026-12-27',days:3,minutes:30,level:'debutant',goals:['bases'],status:'active',closed:null,boat:null,done:{},watches:[],entries:list,...o}]});
+const note=(id,notes,photo=null)=>({id,at:'2026-12-27T10:00',zone:'Europe/Paris',lat:null,lon:null,pressure:null,course:null,wind:null,weather:'',sea:'',sails:'',manoeuvre:'',notes,photo});
+const PHOTO='data:image/jpeg;base64,AAAA';
+await check('Photos du carnet : retirées avant envoi, rendues à leur entrée au retour',()=>{
+  const mine=J(trip([note('1','x',PHOTO),note('2','y')])),sent=M.pick({'voile-voyages':mine})['voile-voyages'];
+  assert(!sent.includes('data:image'));assert.equal(JSON.parse(sent).passages[0].entries.length,2);
+  const back=JSON.parse(M.keepPhotos(J(trip([note('3','z'),note('1','modifiée')])),mine)).passages[0].entries;
+  assert.deepEqual(back.map(e=>[e.id,e.notes,e.photo]),[['3','z',null],['1','modifiée',PHOTO]]);
+});
+
 /* ---------- Serveur ---------- */
 const stores=new Map();
 const memory=name=>{
@@ -87,6 +97,9 @@ await check('API : origine, jeton, version, clés et taille contrôlés ; aperç
   assert.equal((await call('PUT',{...ok,etag:first.etag})).status,200);
   assert.deepEqual((await (await call('GET')).json()).ops,[op,op]);
   assert.deepEqual((await (await call('GET',null,{},{deploy:{context:'deploy-preview'}})).json()).records,{});
+  const seen=await (await call('GET')).json();
+  assert.equal((await call('PUT',{etag:seen.etag,op,records:{'voile-voyages':J(trip([note('1','x',PHOTO)]))}})).status,200);
+  assert(!stores.get('progression').get('compte/'+u.id).raw.includes('data:image'));
   assert.equal((await call('DELETE')).status,200);assert(!users.has(u.email));assert.equal(stores.get('progression').size,0);
 });
 
@@ -166,6 +179,18 @@ try{
     assert.equal(await xp(phone),230);await gain(phone,5);
     await Promise.all([phone.waitForEvent('load'),phone.click('#cb-account-banner button')]);await synced(phone);
     assert.equal(await xp(phone),285);assert.equal(JSON.parse(cloud(ben)['voile-prog']).xp,285);
+  });
+  await check('Carnet entre appareils : notes échangées, photo gardée sur son appareil, noms d’équipiers transmis',async()=>{
+    const watch={id:'w',from:'2026-12-27T20:00',to:'2026-12-27T22:00',zone:'Europe/Paris',person:'Camille',notes:''};
+    await phone.evaluate(v=>CBStorage.writeRaw('voile-voyages',v),J(trip([note('1','x',PHOTO)],{watches:[watch]})));await sync(phone);
+    assert(!cloud(ben)['voile-voyages'].includes('data:image'));assert(cloud(ben)['voile-voyages'].includes('Camille'));
+    await Promise.all([mac.waitForEvent('load'),mac.evaluate(()=>{CBAccount.sync({apply:true});})]);await synced(mac);
+    const got=await raw(mac,'voile-voyages');assert.equal(got.passages[0].entries[0].photo,null);
+    got.passages[0].entries[0].notes='corrigée';got.passages[0].entries.push(note('2','du Mac'));
+    await mac.evaluate(v=>CBStorage.writeRaw('voile-voyages',v),J(got));await sync(mac);
+    await Promise.all([phone.waitForEvent('load'),phone.evaluate(()=>{CBAccount.sync({apply:true});})]);await synced(phone);
+    const e=(await raw(phone,'voile-voyages')).passages[0].entries;assert.deepEqual(e.map(x=>[x.id,x.notes,x.photo]),[['1','corrigée',PHOTO],['2','du Mac',null]]);
+    await sync(phone);assert(!cloud(ben)['voile-voyages'].includes('data:image'));
   });
   await check('Réponse perdue après envoi : aucun gain compté deux fois',async()=>{
     await gain(phone,10);dropPut=true;await sync(phone);assert.equal(dropPut,false);await sync(phone);await sync(phone);

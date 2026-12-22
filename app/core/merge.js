@@ -113,7 +113,24 @@ const rules={
 };
 // Jamais envoyés : conversations IA, brouillon, photo en attente et données du prototype restent sur l'appareil.
 const KEYS=Object.freeze(Object.keys(rules));
-const pick=records=>Object.fromEntries(KEYS.filter(k=>Object.hasOwn(records||{},k)).map(k=>[k,records[k]]));
+// Choix de Ben (22/12/2026) : les photos du carnet restent sur l'appareil, le reste du carnet est synchronisé.
+const LOGBOOK='voile-voyages';
+const entries=v=>(Array.isArray(v?.passages)?v.passages:[]).flatMap(p=>Array.isArray(p?.entries)?p.entries:[]).filter(plain);
+function withoutPhotos(raw){
+  let v;try{v=JSON.parse(raw);}catch{return raw;}
+  const photos=entries(v).filter(e=>e.photo!=null);if(!photos.length)return raw;
+  for(const e of photos)e.photo=null;
+  return JSON.stringify(v);
+}
+// Rend à chaque entrée sa photo locale avant de remplacer le carnet de l'appareil.
+function keepPhotos(raw,current){
+  if(raw===undefined||current===undefined)return raw;
+  const photos=new Map(entries(JSON.parse(current)).filter(e=>e.photo!=null).map(e=>[e.id,e.photo]));if(!photos.size)return raw;
+  const v=JSON.parse(raw);
+  for(const e of entries(v))if(photos.has(e.id))e.photo=photos.get(e.id);
+  return JSON.stringify(v);
+}
+const pick=records=>Object.fromEntries(KEYS.filter(k=>Object.hasOwn(records||{},k)).map(k=>[k,k===LOGBOOK?withoutPhotos(records[k]):records[k]]));
 const same=(a,b)=>{if(a===b)return true;if(a===undefined||b===undefined)return false;try{return eq(JSON.parse(a),JSON.parse(b));}catch{return false;}};
 // Enregistrements = chaînes JSON brutes. check(clé, brut) lève une erreur si le résultat est invalide ;
 // l'enregistrement est alors laissé tel quel des deux côtés et signalé dans skipped.
@@ -137,7 +154,7 @@ function records(base,local,remote,check=()=>{}){
   return {toLocal,toRemote,skipped};
 }
 const changed=(a,b)=>KEYS.filter(k=>!(a?.[k]===undefined&&b?.[k]===undefined)&&!same(a?.[k],b?.[k]));
-const api={KEYS,pick,records,changed};
+const api={KEYS,LOGBOOK,pick,keepPhotos,records,changed};
 root.CBMerge=api;
 if(typeof module==='object'&&module.exports)module.exports=api;
 })(globalThis);

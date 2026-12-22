@@ -116,7 +116,9 @@ async function cycle(apply){
     const news=M.changed(mine,merged.toLocal);
     if(news.length&&apply){
       if(M.changed(local(),mine).length)continue;
-      await replaceLocal({...CBStorage.snapshot(),...merged.toLocal});
+      const now=CBStorage.snapshot(),next={...now,...merged.toLocal};
+      if(next[M.LOGBOOK]!==undefined)next[M.LOGBOOK]=M.keepPhotos(next[M.LOGBOOK],now[M.LOGBOOK]);
+      await replaceLocal(next);
       await writeBase({link,records:{...synced,...Object.fromEntries(news.map(k=>[k,merged.toLocal[k]]))}});
       reload();return;
     }
@@ -193,7 +195,7 @@ async function remove(){
 }
 
 /* ---------- Vue ---------- */
-const privacy='<details><summary>Ce qui est enregistré en ligne</summary><p class="small">Ton adresse e-mail et ton mot de passe (chiffré) chez Netlify, l’hébergeur américain de l’application. Ta progression, tes scores, tes préférences, ton profil bateau et ton carnet de traversée (positions, noms d’équipiers et photos que tu y as saisis), hébergés à Francfort. Tes conversations avec le Coach et ta photo en attente d’analyse ne sont pas envoyées.</p><p class="small">Ces données servent uniquement à retrouver ta progression sur tes appareils. Tu peux les exporter depuis « Hors ligne et sauvegardes » et supprimer ton compte ici à tout moment.</p><p class="small">Responsable des données : l’éditeur de Choque&amp;Borde. Question ou demande : <a href="mailto:ben.champly+choque-borde@gmail.com">ben.champly+choque-borde@gmail.com</a>. Tu peux aussi saisir la CNIL.</p></details>';
+const privacy='<details><summary>Ce qui est enregistré en ligne</summary><p class="small">Ton adresse e-mail et ton mot de passe (chiffré) chez Netlify, l’hébergeur américain de l’application. Ta progression, tes scores, tes préférences, ton profil bateau et ton carnet de traversée (dont les positions et les noms d’équipiers que tu y as saisis), hébergés à Francfort. Les photos du carnet, tes conversations avec le Coach et ta photo en attente d’analyse restent sur cet appareil : pour les conserver ailleurs, exporte tes données.</p><p class="small">Ces données servent uniquement à retrouver ta progression sur tes appareils. Tu peux les exporter depuis « Hors ligne et sauvegardes » et supprimer ton compte ici à tout moment.</p><p class="small">Responsable des données : l’éditeur de Choque&amp;Borde. Question ou demande : <a href="mailto:ben.champly+choque-borde@gmail.com">ben.champly+choque-borde@gmail.com</a>. Tu peux aussi saisir la CNIL.</p></details>';
 const field=(name,label,type,complete,extra='')=>'<label class="cb-v-field">'+label+'<input name="'+name+'" type="'+type+'" autocomplete="'+complete+'" required '+extra+'></label>';
 const email=()=>field('email','Adresse e-mail','email','username','inputmode="email" autocapitalize="none"');
 const forms={

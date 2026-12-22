@@ -16,7 +16,8 @@ export function validate(body) {
     if (!M.KEYS.includes(k) || typeof raw !== "string") throw bad("Enregistrement non autorisé");
     try { JSON.parse(raw); } catch { throw bad("Enregistrement illisible"); }
   }
-  return body;
+  // Même filtre que l'application : aucune photo de carnet n'est stockée, quel que soit l'expéditeur.
+  return { ...body, records: M.pick(body.records) };
 }
 async function readBody(req) {
   if (Number(req.headers.get("content-length")) > MAX_BYTES) throw bad("Sauvegarde trop volumineuse (3 Mo maximum)", 413);
