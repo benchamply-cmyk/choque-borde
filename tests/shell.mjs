@@ -37,6 +37,11 @@ try{
       assert.equal(await p.locator('[data-cb-tab="'+group+'"]').getAttribute('aria-current'),'page',id);
    }
  });
+ await check('Sécurité : hors de la barre du haut, accessible depuis À bord',async()=>{
+   await go(p,'home');assert.equal(await p.locator('.cb-head [href*="securite"]').count(),0);
+   await p.click('[data-cb-tab="aboard"]');await p.click('#cb-page .cb-card-link[href="#/aboard/securite"]');
+   await p.waitForFunction(()=>CBShell.active()==='securite');assert(await p.locator('#securite').isVisible());
+ });
  await check('Historique navigateur et route inconnue',async()=>{
    await go(p,'learn/allures');await go(p,'practice/quiz');await p.goBack();await p.waitForFunction(()=>CBShell.active()==='allures');await p.goForward();await p.waitForFunction(()=>CBShell.active()==='quiz');
    await p.evaluate(()=>{location.hash='#/wrong/path'});await p.waitForFunction(()=>CBShell.route()==='not-found');assert(await p.getByText('Page introuvable').isVisible());await go(p,'home');
