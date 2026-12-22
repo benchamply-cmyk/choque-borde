@@ -34,3 +34,12 @@ Statut : À EXÉCUTER sur l'iPhone réel. Aucun test physique, J+7, J+30 ou appe
 | OFF-15 | Export depuis Fichiers, import invalide refusé, export valide restauré dans profil test, rollback préalable exportable | À faire | À faire | |
 
 Contrôles supplémentaires : 320/390 px et orientation paysage, taille texte et VoiceOver, focus, menu tactile, retour depuis sécurité, photo JPEG/PNG/WebP (HEIC non garanti), confidentialité visible, validation des données saisies. Perte de stockage iOS possible même après PASS ; conserver des exports réguliers. Les références et décisions de navigation nécessitent un référent nautique. Ne pas confondre l'essai sur une preview (origine séparée) avec une migration réelle de données de production.
+
+## Page « Installer l'app » (/installer/)
+
+À vérifier en production, sur un iPhone où l'app n'est pas installée :
+
+1. Scanner le QR code avec l'appareil photo : la page s'ouvre.
+2. Comparer les étapes 2 à 4 avec les boutons réellement affichés par Safari.
+3. Installer depuis cette page, puis ouvrir l'icône : l'accueil de l'app s'affiche, pas la page d'installation.
+4. Livret > Partager l'app : le QR code est en premier, « Envoyer le lien » ouvre la feuille de partage, « Retour au Livret » ramène dans l'app.
