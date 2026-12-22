@@ -20,7 +20,8 @@
     "test:performance": "node tests/performance.mjs",
     "test:expedition": "node tests/expedition.mjs",
     "test:visual": "node tests/visual-redesign.mjs",
-    "test:account": "node tests/account.mjs"
+    "test:account": "node tests/account.mjs",
+    "test:installer": "node tests/installer.mjs"
   },
   "devDependencies": {
     "playwright": "1.63.0"
