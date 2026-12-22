@@ -17,7 +17,7 @@
 <link rel="apple-touch-icon" href="icon-180.png" sizes="180x180">
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="core/shell.css">
-<script>window.CB_USE_LEGACY=!!window.__CB_LEGACY||new URLSearchParams(location.search).get("ui")==="legacy";if(!window.CB_USE_LEGACY){try{const t=JSON.parse(localStorage.getItem("voile-ui"))?.theme;if(["light","dark","cockpit"].includes(t))document.documentElement.dataset.theme=t;}catch{}}</script>
+<script>window.CB_USE_LEGACY=!!window.__CB_LEGACY||new URLSearchParams(location.search).get("ui")==="legacy";if(!window.CB_USE_LEGACY){try{const t=JSON.parse(localStorage.getItem("voile-ui")||sessionStorage.getItem("voile-ui"))?.theme;if(["light","dark","cockpit"].includes(t))document.documentElement.dataset.theme=t;}catch{}}</script>
 <script src="offline-manifest.js"></script>
 <script src="modules/coach-data.js"></script>
 <script src="modules/academy-data.js"></script>
@@ -911,7 +911,7 @@ html.bd-on,html.bd-on body{overflow:hidden}
 <script>
 {
 const $=id=>document.getElementById(id);
-const store={get(k,d){try{return JSON.parse(localStorage.getItem('voile-'+k))??d}catch(e){return d}},set(k,v){try{window.CBStorage.writeRaw('voile-'+k,JSON.stringify(v))}catch(e){}}};
+const store={get(k,d){try{return JSON.parse(CBStorage.read('voile-'+k))??d}catch(e){return d}},set(k,v){try{window.CBStorage.writeRaw('voile-'+k,JSON.stringify(v))}catch(e){}}};
 const rad=d=>d*Math.PI/180, deg=r=>r*180/Math.PI;
 const norm=a=>((Math.round(a)%360)+360)%360;
 const seenAll=store.get('vus',{});
@@ -1443,7 +1443,7 @@ $("acTh").onclick=e=>{const b=e.target.closest("button");if(b)acOpen(b.dataset.t
 $("nav").addEventListener("click",e=>{const a=e.target.closest("a[data-th]");if(a)acOpen(a.dataset.th,false)});
 function acDraw(){
  const pp=window.PermisProg&&window.PermisProg();if(pp&&pp[1]){const pc=Math.round(pp[0]/pp[1]*100);$("acPm").textContent=pc?`Reprendre l’entraînement · ${pc} % maîtrisé`:"Fiches, entraînement et examen blanc";$("acPmB").style.width=pc+"%"}
- let rg={};try{rg=JSON.parse(localStorage.getItem("voile-regate"))||{}}catch{}
+ let rg={};try{rg=JSON.parse(CBStorage.read("voile-regate"))||{}}catch{}
  const d=new Date(),k=+`${d.getFullYear()}${String(d.getMonth()+1).padStart(2,"0")}${String(d.getDate()).padStart(2,"0")}`,b=rg.best&&rg.best[k];
  $("acRg").textContent=b?`Ton temps du jour : ${Math.floor(b.t/60)} min ${String(Math.floor(b.t%60)).padStart(2,"0")} s`:"Bats le Bot du club"}
 addEventListener("load",acDraw);

@@ -4,7 +4,7 @@ const P = window.PERMIS; if (!P || !document.getElementById('permis')) return;
 const $ = id => document.getElementById(id);
 const KEY = 'voile-permis';
 const blank = () => ({ lt: {}, th: {}, ex: [], ca: { ok: 0, n: 0 }, f: {} });
-const S = (() => { try { return Object.assign(blank(), JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) { return blank(); } })();
+const S = (() => { try { return Object.assign(blank(), JSON.parse(CBStorage.read(KEY)) || {}); } catch (e) { return blank(); } })();
 const save = () => { try { window.CBStorage.writeRaw(KEY, JSON.stringify(S)); } catch (e) {} };
 const CB = () => window.CB || { gain() {}, check() {} };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

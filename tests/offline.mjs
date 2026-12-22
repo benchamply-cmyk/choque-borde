@@ -1,3 +1,4 @@
+import {avecCompte} from './compte.mjs';
 import {chromium} from 'playwright';
 import {createServer} from 'node:http';
 import {readFileSync,existsSync,statSync} from 'node:fs';
@@ -22,7 +23,7 @@ const server=createServer((req,res)=>{
 });
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const base='http://127.0.0.1:'+server.address().port;
-const b=await chromium.launch();
+const b=avecCompte(await chromium.launch());
 const check=(name,fn)=>Promise.resolve().then(fn).then(()=>console.log('✓ '+name));
 const fixture={'voile-type':JSON.stringify('cata'),'voile-prog':JSON.stringify({xp:123,b:{assidu:true},st:{}}),'voile-permis':JSON.stringify({lt:{},th:{},ex:[{n:40,ok:37}],ca:{ok:1,n:1},f:{}}),'voile-regate':JSON.stringify({nom:'Test',best:{},hist:[],riv:{},vit:5})};
 const waitReady=p=>p.waitForFunction(()=>window.CBOffline?.status()?.ready===true,{},{timeout:30000});

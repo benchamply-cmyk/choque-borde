@@ -5,7 +5,7 @@ const D=window.CBAcademyData, key='voile-academy';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ratings=['À découvrir','En apprentissage','À l’aise en théorie','Pratiqué (auto-évaluation)'];
 let container=null,session=null,track='all',notice='';
-function read(){const raw=localStorage.getItem(key);return raw?D.validate(JSON.parse(raw)):D.empty();}
+function read(){const raw=CBStorage.read(key);return raw?D.validate(JSON.parse(raw)):D.empty();}
 function save(state){if(CBStorage.held())throw Error('Récupération des données en attente');D.validate(state);CBStorage.writeRaw(key,JSON.stringify(state));}
 function link(id){
  const m=CBShell.catalog.find(m=>m.id===id);

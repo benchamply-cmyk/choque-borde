@@ -44,13 +44,18 @@ async function replace(data,panel){
   if(data?.schema===1&&!data.app&&data.data){data={...CBStorage.exportData(),records:{...CBStorage.snapshot(),'cb-prototype-v1':JSON.stringify(data.data)}};}
   const records=CBStorage.validate(data);
   const names=Object.keys(records);
-  if(!confirm('Remplacer les données Choque&Borde locales par '+names.length+' enregistrements ? Les données actuelles seront sauvegardées dans IndexedDB. Une photo en attente ou un historique IA peut être inclus. '+(window.CBAccount?.status().connected?'Ton compte en ligne sera mis à jour ensuite.':'Aucun envoi réseau.')))return;
+  if(!confirm('Remplacer les données Choque&Borde locales par '+names.length+' enregistrements ? '+(CBStorage.mode()==='guest'?'Sans compte, elles s’effaceront à la fermeture.':'Les données actuelles seront sauvegardées dans IndexedDB.')+' Une photo en attente ou un historique IA peut être inclus. '+(window.CBAccount?.status().connected?'Ton compte en ligne sera mis à jour ensuite.':'Aucun envoi réseau.')))return;
   await CBStorage.restore(data);report(panel,'Restauration terminée ; relance de l’application.');location.reload();
 }
 function mount(panel){
   if(!panel||panel.dataset.cbMounted)return;
   panel.dataset.cbMounted='1';
   panel.innerHTML='<p data-cb-network role="status"></p><p data-cb-cache role="status"></p><p data-cb-storage role="status"></p><button type="button" data-cb-check>Vérifier le hors ligne</button> <button type="button" data-cb-repair>Réparer le cache (connexion requise)</button> <button type="button" data-cb-export>Exporter mes données</button> <button type="button" data-cb-saved>Exporter la sauvegarde IndexedDB</button> <button type="button" data-cb-initial>Exporter la sauvegarde initiale</button> <button type="button" data-cb-rollback>Exporter avant dernière restauration</button> <button type="button" data-cb-recover>Restaurer la sauvegarde IndexedDB</button><p><label>Importer une sauvegarde JSON <input type="file" accept=".json,application/json" data-cb-import></label></p><p class="small">Les sauvegardes peuvent contenir des photos en attente et des conversations. Conservez-les en lieu sûr. Si une récupération est disponible, exportez puis restaurez la sauvegarde IndexedDB avant de continuer. Fermez les autres onglets avant restauration. iOS peut purger les données : exporter avant un départ.</p><p data-cb-message role="status"></p>';
+  if(window.CBStorage?.mode()==='guest'){
+    // Sans compte, il n'existe aucune copie IndexedDB à exporter ou à restaurer.
+    for(const s of ['saved','initial','rollback','recover'])panel.querySelector('[data-cb-'+s+']').hidden=true;
+    panel.querySelector('.small').textContent='Sans compte, tes données s’effacent à la fermeture de l’application : exporte-les ou crée un compte pour les garder. Une sauvegarde peut contenir des photos en attente et des conversations. Conserve-la en lieu sûr.';
+  }
   const run=(selector,fn)=>panel.querySelector(selector).onclick=async()=>{try{await fn();}catch(e){report(panel,e.message);}};
   run('[data-cb-check]',async()=>{await check();});
   run('[data-cb-repair]',async()=>{await check(true);});

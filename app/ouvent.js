@@ -3,7 +3,7 @@
 const $ = id => document.getElementById(id);
 if (!$('ouvent')) return;
 const KEY = 'voile-ouvent', R = Math.PI / 180, N = 10;
-const S = (() => { try { return Object.assign({ best: 0, n: 0 }, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) { return { best: 0, n: 0 }; } })();
+const S = (() => { try { return Object.assign({ best: 0, n: 0 }, JSON.parse(CBStorage.read(KEY)) || {}); } catch (e) { return { best: 0, n: 0 }; } })();
 const save = () => { try { window.CBStorage.writeRaw(KEY, JSON.stringify(S)); } catch (e) {} };
 const CB = () => window.CB || { gain() {}, check() {} };
 const AL = [[45, 'Près serré'], [65, 'Bon plein'], [90, 'Travers'], [115, 'Largue'], [150, 'Grand largue'], [175, 'Vent arrière']];

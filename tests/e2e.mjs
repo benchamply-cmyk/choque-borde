@@ -1,3 +1,4 @@
+import {avecCompte} from './compte.mjs';
 // Test de bout en bout : charge l'app, parcourt les onglets en monocoque et catamaran,
 // termine le quiz, vérifie l'absence d'erreur JS, puis le fonctionnement hors ligne.
 import { chromium } from 'playwright';
@@ -17,7 +18,7 @@ await new Promise(r=>srv.listen(0,'127.0.0.1',r));
 const port=srv.address().port, url='http://127.0.0.1:'+port+'/index.html';
 const errs = []; let fail = 0;
 const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c) fail++; };
-const b = await chromium.launch();
+const b = avecCompte(await chromium.launch());
 const legacyPage=async opts=>{const p=await b.newPage(opts);await p.addInitScript(()=>{window.__CB_LEGACY=true;});return p;};
 try {
   for (const [w, h, name] of [[1280, 900, 'bureau'], [390, 844, 'mobile']]) {

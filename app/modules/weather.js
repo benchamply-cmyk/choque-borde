@@ -56,7 +56,7 @@ const lessons=[
 ],questions:[['Deux scénarios divergent à J+3. Cela indique…',['Une incertitude à considérer','Une erreur à effacer'],0,'Les divergences sont une information utile sur l’incertitude.'],['Une prévision téléchargée hors ligne est-elle automatiquement actualisée ?',['Oui','Non'],1,'Vérifier l’heure de validité et obtenir une nouvelle diffusion.']]}
 ];
 const blank=()=>({read:{},answers:{}});
-let state;try{state=Object.assign(blank(),JSON.parse(localStorage.getItem('voile-meteo'))||{});}catch{state=blank();}
+let state;try{state=Object.assign(blank(),JSON.parse(CBStorage.read('voile-meteo'))||{});}catch{state=blank();}
 if(!state.read||typeof state.read!=='object')state.read={};if(!state.answers||typeof state.answers!=='object')state.answers={};
 const save=()=>{try{CBStorage.writeRaw('voile-meteo',JSON.stringify(state));}catch(e){$('wxStatus').textContent='Sauvegarde impossible : '+e.message;}};
 const simName={wind:'Vent apparent',pressure:'Carte synoptique fictive',clouds:'Reconnaissance stylisée des nuages',waves:'Période des vagues'};

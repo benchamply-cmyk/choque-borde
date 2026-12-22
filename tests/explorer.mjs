@@ -1,3 +1,4 @@
+import {avecCompte} from './compte.mjs';
 import {chromium} from 'playwright';
 import {createServer} from 'node:http';
 import {readFileSync,existsSync,statSync} from 'node:fs';
@@ -8,7 +9,7 @@ const root=fileURLToPath(new URL('../app/',import.meta.url));
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css','.json':'application/json','.webmanifest':'application/manifest+json','.png':'image/png','.svg':'image/svg+xml','.ttf':'font/ttf','.txt':'text/plain'};
 let paid=0;
 const server=createServer((req,res)=>{let path=new URL(req.url,'http://localhost').pathname;if(req.method==='POST')paid++;if(path.endsWith('/'))path+='index.html';const file=resolve(root,'.'+path);if(!file.startsWith(resolve(root)+sep)||!existsSync(file)||!statSync(file).isFile()){res.writeHead(404);res.end();return;}res.writeHead(200,{'Content-Type':types[extname(file)]||'application/octet-stream','Cache-Control':'no-store'});res.end(readFileSync(file));});
-await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port,b=await chromium.launch();
+await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port,b=avecCompte(await chromium.launch());
 const check=async(name,fn)=>{await fn();console.log('✓ '+name);};
 const ready=p=>p.waitForFunction(()=>window.CBShell&&window.CBOffline?.status()?.ready===true,null,{timeout:30000});
 const sel=p=>p.evaluate(()=>{const s=CBVoyage.snapshot();return s.passages.find(p=>p.id===s.selected);});
