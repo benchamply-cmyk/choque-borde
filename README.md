@@ -40,6 +40,7 @@ npm run test:expedition
 npm run test:visual
 npm run test:account
 npm run test:installer
+npm run test:surveiller
 ```
 
 Le test release extrait la V0.9 originale depuis Git : conserver son commit accessible (clone avec historique). Les tests navigateur sont Chromium, pas Safari iPhone. Les API IA sont simulées ou refusées sans appel fournisseur. En cas de changement app/, exécuter npm run offline:manifest puis node tools/offline-manifest.mjs --check. Netlify publie app/ et vérifie le manifeste au build. Aucun changement de nom de cache manuel : empreinte calculée à partir des assets et du worker. Les origines de preview, prototype et production ont des stockages distincts.
@@ -62,6 +63,12 @@ Coach local disponible hors ligne ; les appels réseau avec consentement sont de
 
 - Modèle : variable CLAUDE_MODEL, Claude Sonnet 5.5 par défaut. Clé ANTHROPIC_API_KEY dans les variables Netlify du projet choque-borde seulement.
 - Quotas serveur (netlify/lib/quota.mjs) : 8 questions et 2 photos par personne et par jour, budget 0,50 $/jour et 4,50 $/mois ; limite de 5 $/mois dans la console Anthropic.
+
+## Surveillance
+
+- Workflow « Surveiller le site » : toutes les 6 heures, il contrôle le site, les empreintes du mode hors ligne, la clé et le modèle IA (`/api/etat`, sans coût), les compteurs et le budget IA, les comptes et la sauvegarde de la progression. Une panne ouvre une issue assignée au propriétaire du dépôt ; le retour à la normale la ferme.
+- À la main : `node tools/surveiller.mjs` (une ligne par problème, rien si tout va bien).
+- Ne voit pas un crédit Anthropic épuisé. GitHub l'arrête après 60 jours sans activité dans le dépôt.
 
 ## Règles du dépôt
 

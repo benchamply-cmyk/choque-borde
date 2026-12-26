@@ -21,7 +21,8 @@
     "test:expedition": "node tests/expedition.mjs",
     "test:visual": "node tests/visual-redesign.mjs",
     "test:account": "node tests/account.mjs",
-    "test:installer": "node tests/installer.mjs"
+    "test:installer": "node tests/installer.mjs",
+    "test:surveiller": "node tests/surveiller.mjs"
   },
   "devDependencies": {
     "playwright": "1.63.0"
