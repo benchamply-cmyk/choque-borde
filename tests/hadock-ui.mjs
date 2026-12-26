@@ -1,0 +1,28 @@
+import {chromium} from 'playwright';
+import {createServer} from 'node:http';
+import {readFile} from 'node:fs/promises';
+import {resolve,extname,sep} from 'node:path';
+import assert from 'node:assert/strict';
+const root=resolve('app'),mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webmanifest':'application/manifest+json'};
+const server=createServer(async(req,res)=>{try{
+ const path=resolve(root,'.'+new URL(req.url,'http://localhost').pathname);if(!path.startsWith(root+sep))throw Error();const data=await readFile(path);res.writeHead(200,{'content-type':mime[extname(path)]||'application/octet-stream'});res.end(data);
+}catch{res.writeHead(404);res.end();}});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));
+let browser;
+try{
+ browser=await chromium.launch({headless:true,...(process.env.HADOCK_CHROMIUM?{executablePath:process.env.HADOCK_CHROMIUM}:{})});
+ const context=await browser.newContext({viewport:{width:390,height:844},acceptDownloads:true});const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto('http://127.0.0.1:'+server.address().port+'/hadock/index.html');
+ await page.getByRole('button',{name:'Diagnostics',exact:true}).click();await page.getByRole('button',{name:'Nouveau diagnostic'}).click();await page.getByLabel('Titre',{exact:true}).fill('Alternateur test');await page.getByLabel('Observations / symptômes').fill('Pas de charge mesurée');await page.getByRole('button',{name:'Enregistrer',exact:true}).click();await page.getByRole('heading',{name:'Alternateur test'}).waitFor();
+ await page.getByRole('button',{name:'Préparer pour Hadock'}).click();assert.match(await page.getByLabel('Note contextuelle facultative (envoyée)').inputValue(),/Pas de charge/);
+ await page.getByLabel('Question',{exact:true}).fill('batterie puissance électrique');await page.getByRole('button',{name:'Chercher hors ligne'}).click();await page.getByText('Repère pédagogique non certifié').first().waitFor();
+ await page.getByRole('button',{name:'Tâches',exact:true}).click();await page.getByRole('button',{name:'Préparer un départ'}).click();await page.getByRole('heading',{name:'Préparer les notes, contacts et sauvegardes hors ligne'}).waitFor();await page.getByRole('button',{name:'Terminer',exact:true}).first().click();await page.getByRole('button',{name:'Rouvrir',exact:true}).first().waitFor();
+ await page.getByRole('button',{name:'Profil bateau',exact:true}).click();await page.getByLabel('Nom du bateau').fill('Bateau test');await page.getByRole('button',{name:'Enregistrer le profil'}).click();
+ await page.getByRole('button',{name:'Sauvegardes',exact:true}).click();await page.getByLabel('Conserver sur cet appareil après fermeture').check();
+ const dl=page.waitForEvent('download');await page.getByRole('button',{name:'Exporter JSON'}).click();const download=await dl;assert.match(download.suggestedFilename(),/^hadock-/);
+ await page.getByRole('button',{name:'Préparer le mode hors ligne'}).click();await page.getByText(/Cache Hadock actif/).waitFor({timeout:15000});
+ await context.setOffline(true);await page.reload();await page.getByRole('button',{name:'Bibliothèque',exact:true}).click();await page.getByLabel('Rechercher dans les repères locaux').fill('winch');await page.getByText('Repère pédagogique non certifié').first().waitFor();
+ await page.getByRole('button',{name:'Diagnostics',exact:true}).click();await page.getByRole('heading',{name:'Alternateur test'}).waitFor();
+ assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);assert.deepEqual(errors,[]);
+ console.log('Hadock UI: mobile, diagnostic, préparation, recherche locale, tâches, profil, export, persistance, mode avion, aucune erreur JS OK.');
+}finally{await browser?.close();await new Promise(r=>server.close(r));}
