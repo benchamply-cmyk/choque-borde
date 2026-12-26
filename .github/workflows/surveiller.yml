@@ -1,0 +1,37 @@
+name: Surveiller le site
+# Toutes les 6 heures. Une panne ouvre une issue assignée au propriétaire du dépôt, que GitHub lui envoie par e-mail ; le retour à la normale la ferme.
+# GitHub arrête ce contrôle après 60 jours sans activité dans un dépôt public : le relancer depuis l'onglet Actions.
+on:
+  schedule:
+    - cron: '37 */6 * * *'
+  workflow_dispatch:
+    inputs:
+      essai:
+        description: Simuler une panne, pour vérifier que l'alerte arrive
+        type: boolean
+        default: false
+permissions:
+  contents: read
+  issues: write
+concurrency: { group: surveiller, cancel-in-progress: false }
+jobs:
+  controler:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TITRE: 'Panne : choque-borde.netlify.app'
+    steps:
+      - uses: actions/checkout@v7
+      - name: Contrôler, prévenir ou refermer
+        run: |
+          pannes=$(node tools/surveiller.mjs) || pannes="Le contrôle s'est arrêté avant la fin."
+          [ "${{ inputs.essai }}" != true ] || pannes="Ceci est un essai de l'alerte : rien n'est en panne."
+          ouverte=$(gh issue list --state open --author "github-actions[bot]" --json number,title --jq "map(select(.title == \"$TITRE\"))[0].number // empty")
+          if [ -n "$pannes" ]; then
+            echo "$pannes"
+            [ -n "$ouverte" ] || gh issue create --title "$TITRE" --assignee "$GITHUB_REPOSITORY_OWNER" --body "$pannes"
+          elif [ -n "$ouverte" ]; then
+            gh issue close "$ouverte" --comment "Tout répond de nouveau."
+          else echo "Tout répond."; fi
