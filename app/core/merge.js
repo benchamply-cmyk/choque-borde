@@ -109,7 +109,8 @@ const rules={
   'voile-performance':obj({quiz:obj({attempts:counter,best:max}),sprint:obj({attempts:counter,best:max})}),
   'voile-boat-master':obj({read:set,answers:map(leaf),equipment:byKey('id'),tasks:byKey('id'),documents:byKey('id')}),
   'voile-ocean-life':obj({read:set,answers:map(leaf),activities:set,notes:byKey('id')}),
-  'voile-coach-plan':obj()
+  'voile-coach-plan':obj(),
+  'voile-securite':obj({boat:obj(),places:map(leaf)})
 };
 // Jamais envoyés : conversations IA, brouillon, photo en attente et données du prototype restent sur l'appareil.
 const KEYS=Object.freeze(Object.keys(rules));

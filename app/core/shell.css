@@ -137,6 +137,8 @@
 .cb-expedition{overflow-wrap:anywhere;min-width:0}.cb-expedition progress{width:100%;accent-color:var(--cb-accent)}
 .cb-exp-tabs,.cb-exp-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.cb-exp-tabs button{flex:1 1 124px;white-space:normal;min-height:44px}.cb-exp-tabs button[aria-pressed=true],.cb-exp-options button[aria-pressed=true]{border:2px solid var(--cb-accent);background:var(--sea2);color:var(--ink)}
 .cb-exp-panel{display:block;margin:12px 0;min-width:0}.cb-exp-panel form{display:grid;gap:12px}.cb-exp-panel label{display:grid;gap:4px;min-width:0}.cb-exp-panel input,.cb-exp-panel select,.cb-exp-panel textarea{width:100%;min-height:44px;min-width:0;max-width:100%;font-size:16px}.cb-exp-options{display:grid;gap:8px;margin:10px 0}.cb-exp-options button{text-align:left;white-space:normal;min-height:44px}.cb-exp-records{display:grid;gap:8px}.cb-exp-pre{white-space:pre-wrap}.cb-expedition output{display:block;font-size:1.3rem;font-weight:700;margin:14px 0;color:var(--cb-accent)}.cb-expedition .cb-card button{min-height:44px}
+/* Fiche sécurité du bateau : lisible d'un coup d'œil, même dans l'urgence. */
+.cb-secu dl{margin:0;display:grid;gap:0}.cb-secu dl>div{display:grid;gap:2px;padding:10px 0;border-top:1px solid var(--line)}.cb-secu dl>div:first-child{border-top:0}.cb-secu dt{font-size:14px;color:var(--mut)}.cb-secu dd{margin:0;font-size:1.1rem;font-weight:700;white-space:pre-wrap}.cb-secu dd small{display:block;font-weight:400}.cb-secu dd.cb-secu-todo{font-weight:400;font-style:italic}.cb-secu-id dd{font-size:1.5rem;letter-spacing:.04em}.cb-secu-mayday{margin:0;padding-left:1.4em;display:grid;gap:10px;font-size:1.1rem}
 
 /* V2.1 Ocean Academy × Performance — presentation layer only. */
 :root.cb-app{
