@@ -272,3 +272,10 @@
 }
 /* Fiches des ateliers : la carte en ligne écrasait le texte sur téléphone. */
 .cb-app .cb-expedition .cb-grid>.cb-card{display:block}
+/* Raccourcis choisis. */
+.cb-heading-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.cb-heading-row a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;color:var(--cb-accent)}
+.cb-app .cb-list.cb-ordre{grid-template-columns:minmax(0,1fr)}
+.cb-move{flex:none;width:44px;min-height:44px;padding:0;border:0;background:none;color:var(--ink);display:grid;place-items:center}
+.cb-move:disabled{opacity:.3}
+.cb-move svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
