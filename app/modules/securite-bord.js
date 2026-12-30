@@ -51,10 +51,10 @@ const read=()=>{const raw=CBStorage.read(KEY);return raw===null?empty():validate
 const active=()=>el?.isConnected&&root.CBShell?.route()===ROUTE;
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
 const btn=(a,t,c='cb-secondary')=>'<button type="button" class="'+c+'" data-secu="'+a+'">'+t+'</button>';
-function tile(){
+function detail(){
  let d='Où est le matériel, quoi dire à la VHF';
  try{const s=read(),n=known(s);if(n)d=(s.boat.name?s.boat.name+' · ':'')+n+' / '+ids.length+' emplacements notés';}catch{d='Données à récupérer';}
- return '<article class="cb-card"><a class="cb-card-link" href="#/'+ROUTE+'"><small>Hors ligne</small><h3>Fiche sécurité du bateau</h3><p>'+esc(d)+'</p></a></article>';
+ return d;
 }
 function view(s){
  const b=s.boat,n=known(s);
@@ -72,7 +72,7 @@ function form(s){
 function render(){
  if(!active())return;let s;
  try{s=read();}catch{el.innerHTML='<h1>Fiche sécurité du bateau</h1><p role="alert">Données illisibles. Aucun remplacement automatique.</p><a href="#/profile/offline">Sauvegardes</a>';return;}
- el.innerHTML='<div class="cb-expedition cb-secu"><a href="#/aboard">← Retour</a><h1>Fiche sécurité du bateau</h1><p class="mut">À remplir en faisant le tour du bateau avec le chef de bord. Elle ne remplace ni son briefing, ni les documents du bord.</p>'+CBAccount.reminder()+(notice?'<p role="status">'+esc(notice)+'</p>':'')+(editing?form(s):view(s))+'</div>';
+ el.innerHTML='<div class="cb-expedition cb-secu"><h1>Fiche sécurité du bateau</h1><p class="mut">À remplir en faisant le tour du bateau avec le chef de bord. Elle ne remplace ni son briefing, ni les documents du bord.</p>'+CBAccount.reminder()+(notice?'<p role="status">'+esc(notice)+'</p>':'')+(editing?form(s):view(s))+'</div>';
 }
 function save(s){if(CBStorage.held())throw Error('Récupération des données en attente');validate(s);CBStorage.writeRaw(KEY,JSON.stringify(s));}
 async function mount(node){el=node;editing=false;notice='';el.innerHTML='<h1>Fiche sécurité du bateau</h1><p>Chargement…</p>';await CBStorage.ready;render();}
@@ -109,5 +109,5 @@ document.addEventListener('submit',e=>{
   const p=document.createElement('p');p.setAttribute('role','alert');p.textContent=err.message;e.target.querySelector('.cb-secu-save').before(p);
  }
 });
-root.CBSecurite={tile,mount};
+root.CBSecurite={detail,mount};
 })(globalThis);

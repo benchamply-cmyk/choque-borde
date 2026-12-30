@@ -14,7 +14,8 @@ Application PWA de formation d'équipier voile (mono/cata), installable et utili
 ## Contenu de la V2.1
 
 - 30 modules : les 27 de la V0.9 + météo, traversée, profil bateau. 6 univers, 5 onglets, recherche locale, favoris, préférences, thèmes (dont cockpit).
-- Espaces Academy (V1.1), Ocean Explorer (V1.2), Sailing Performance (V1.3), Boat Master (V1.4), AI Coach (V1.5), Ocean Life (V1.6).
+- Ateliers : Mes révisions (V1.1), Mode Traversée (V1.2), Labo de vitesse (V1.3), Technique du bateau (V1.4), Préparer ma question (V1.5), Vie en mer (V1.6).
+- Navigation : cinq onglets, listes compactes, outils d’À bord ouverts en un geste, recherche étendue aux ateliers, outils et réglages.
 - Fiche sécurité du bateau (À bord) : emplacement du matériel, identité radio et appel de détresse prêt à lire. Saisie par l'équipage, hors ligne, synchronisée avec le compte. Dépôt et site publics : ne jamais y écrire les données d'un vrai bateau.
 - Refonte visuelle Ocean Academy × Performance, logo Rope Horizon, polices Barlow locales.
 - Historique des versions et recettes : docs/ (V1.0.1 à V2.1, REL-01-02, CB-01 à CB-11).

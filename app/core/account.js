@@ -286,9 +286,9 @@ function reminder(link=true){
 function mount(page){
   page.innerHTML='<div data-account></div>';view=page.firstElementChild;notice=sessionStorage.getItem(NOTICE)||'';sessionStorage.removeItem(NOTICE);if(notice)mode='login';draw();handleCallback();
 }
-function tile(){
+function detail(){
   const s=session();
-  return '<article class="cb-card"><a class="cb-card-link" href="'+ROUTE+'"><h3>Mon compte</h3><p>'+esc(s?s.refresh?'Connecté : '+s.email:'Session expirée, reconnecte-toi':'Garder ma progression sur tous mes appareils')+'</p></a></article>';
+  return s?s.refresh?'Connecté : '+s.email:'Session expirée, reconnecte-toi':'Garder ma progression sur tous mes appareils';
 }
 
 /* ---------- Déclencheurs ---------- */
@@ -308,5 +308,5 @@ window.addEventListener('load',async()=>{
   // Ouverture sur l'accueil, sans action de l'utilisateur : on peut appliquer et recharger sans rien interrompre.
   if(incoming&&!touched&&!location.search&&window.CBShell?.route()==='home'&&Date.now()-(get(EPOCH)||0)>60000)sync({apply:true});
 });
-window.CBAccount={mount,tile,reminder,sync,status:()=>({connected:!!session()?.refresh,incoming,...state})};
+window.CBAccount={mount,detail,reminder,sync,status:()=>({connected:!!session()?.refresh,incoming,...state})};
 })();

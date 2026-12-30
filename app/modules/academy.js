@@ -14,14 +14,14 @@ function link(id){
 function summary(){
  try{const state=read();return {due:D.due(state).length,reviewed:Object.keys(state.reviews).length};}catch{return {due:null,reviewed:null};}
 }
-function tile(){const s=summary();return '<article class="cb-card cb-ac-entry"><a class="cb-card-link" href="#/learn/academy"><small>Cursus & révisions</small><h3>Academy</h3><p>'+(s.due===null?'Progression à récupérer':s.due+' cartes à réviser · '+D.tracks.length+' parcours')+'</p></a></article>';}
+function detail(){const s=summary();return s.due===null?'Progression à récupérer':s.due+' cartes à réviser · '+D.tracks.length+' parcours';}
 function show(){
  if(!container||!container.isConnected||CBShell.route()!=='learn/academy')return;
  let state;
- try{state=read();}catch(e){container.innerHTML='<h1>Academy</h1><p role="alert">Progression illisible. Aucun remplacement automatique.</p><a class="cb-secondary" href="#/profile/offline">Sauvegardes et récupération</a>';return;}
+ try{state=read();}catch(e){container.innerHTML='<h1>Mes révisions</h1><p role="alert">Progression illisible. Aucun remplacement automatique.</p><a class="cb-secondary" href="#/profile/offline">Sauvegardes et récupération</a>';return;}
  const due=D.due(state,Date.now(),track),reviewed=Object.keys(state.reviews).length;
  const stats='<div class="cb-ac-stats"><div><strong>'+due.length+'</strong><span>À réviser</span></div><div><strong>'+reviewed+'/'+D.cards.length+'</strong><span>Cartes travaillées</span></div><div><strong>'+Object.values(state.skills).filter(n=>n>=2).length+'/'+D.tracks.flatMap(t=>t.skills).length+'</strong><span>Compétences déclarées</span></div></div>';
- let hero='<div class="cb-eyebrow">Mon parcours</div><h1>Academy</h1><p class="mut">Apprends, révise et auto-évalue tes compétences. Les résultats restent sur cet appareil.</p>'+stats;
+ let hero='<div class="cb-eyebrow">Mon parcours</div><h1>Mes révisions</h1><p class="mut">Apprends, révise et auto-évalue tes compétences. Les résultats restent sur cet appareil.</p>'+stats;
  if(CBStorage.held())hero+='<p role="alert">Récupération en attente : les nouvelles évaluations sont bloquées. <a href="#/profile/offline">Ouvrir les sauvegardes</a>.</p>';
  if(notice)hero+='<p role="status">'+esc(notice)+'</p>';
  const disabled=CBStorage.held()?' disabled':'';
@@ -42,7 +42,7 @@ function show(){
  }).join('');
  container.innerHTML=hero+'<div class="cb-hero"><h2>Révision du jour</h2><p>Les cartes dues passent en premier ; une série contient jusqu’à 10 cartes.</p><label for="cb-ac-filter">Parcours</label><select id="cb-ac-filter"><option value="all">Tous les parcours</option>'+D.tracks.map(t=>'<option value="'+t.id+'"'+(track===t.id?' selected':'')+'>'+esc(t.title)+'</option>').join('')+'</select><div class="cb-ac-actions"><button class="cb-primary" data-ac="start"'+(disabled||(!due.length?' disabled':''))+'>Réviser '+Math.min(due.length,10)+' cartes</button><button class="cb-secondary" data-ac="free"'+disabled+'>Entraînement libre</button></div></div><h2>Mes cursus</h2><p class="mut">Auto-évaluation personnelle, sans certification. La consultation, les flashcards et les XP ne valident pas une capacité opérationnelle.</p><div class="cb-ac-tracks">'+list+'</div>';
 }
-async function mount(el){container=el;session=null;notice='';container.innerHTML='<h1>Academy</h1><p>Chargement de la progression…</p>';await CBStorage.ready;show();}
+async function mount(el){container=el;session=null;notice='';container.innerHTML='<h1>Mes révisions</h1><p>Chargement de la progression…</p>';await CBStorage.ready;show();}
 function start(state,which,free=false){
  const cards=free?D.cards.filter(c=>which==='all'||c.track===which).sort((a,b)=>(state.reviews[a.id]?.last||0)-(state.reviews[b.id]?.last||0)):D.due(state,Date.now(),which);
  if(!cards.length){notice='Aucune carte due dans ce parcours. Tu peux choisir un entraînement libre.';show();return;}
@@ -71,5 +71,5 @@ document.addEventListener('click',e=>{
  }catch(err){notice=err.message;show();}
 });
 window.addEventListener('cb-storage-state',()=>{if(CBStorage.held()&&container?.querySelector('button:not([disabled])[data-ac="good"],button:not([disabled])[data-ac="start"],select[data-skill]:not([disabled])'))show();});
-window.CBAcademy={mount,tile,summary};
+window.CBAcademy={mount,detail,summary};
 })();

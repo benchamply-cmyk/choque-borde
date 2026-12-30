@@ -43,6 +43,39 @@ try{
    await p.click('[data-cb-tab="aboard"]');await p.click('#cb-page .cb-card-link[href="#/aboard/securite"]');
    await p.waitForFunction(()=>CBShell.active()==='securite');assert(await p.locator('#securite').isVisible());
  });
+ await check('Rangement : chaque module et chaque page une seule fois dans les onglets',async()=>{
+   const vus=[];for(const g of ['learn','practice','aboard','profile']){await go(p,g);vus.push(...await p.locator('#cb-page .cb-list .cb-card-link').evaluateAll(a=>a.map(x=>x.getAttribute('href'))));}
+   assert.equal(new Set(vus).size,vus.length,'doublon');
+   const attendus=await p.evaluate(()=>[...CBShell.catalog.map(m=>'#/'+m.group+'/'+m.id),...CBShell.pages.map(x=>x.href)]);
+   assert.deepEqual(attendus.filter(h=>!vus.includes(h)).sort(),['#/aboard/abord','#/aboard/securite-bord'],'accessibles par les outils');
+   await go(p,'aboard');assert.equal(await p.locator('#cb-page .cb-tool').count(),6);
+ });
+ await check('Outils À bord ouverts en un geste, focus rendu à la fermeture',async()=>{
+   for(const [t,pane] of [['chrono','chrono'],['cap','cap'],['ck','ck']]){await p.click('#cb-page [data-tool="'+t+'"]');assert(await p.locator('#bdP-'+pane).isVisible(),t);await p.click('#bdX');assert.equal(await p.evaluate(()=>document.activeElement.dataset.tool),t);assert.equal(await p.evaluate(()=>CBShell.route()),'aboard');}
+   await p.click('#cb-page [data-target="urgNum"]');await p.waitForFunction(()=>CBShell.active()==='securite');
+   const y=await p.locator('#urgNum').evaluate(e=>e.getBoundingClientRect().top);assert(y>=60&&y<400,'numéros à l’écran : '+y);
+ });
+ await check('Retour à la position exacte, onglet actif remonte en haut',async()=>{
+   await go(p,'learn');await p.evaluate(()=>scrollTo(0,500));await p.click('#cb-page [href="#/learn/port"]');await p.waitForFunction(()=>CBShell.active()==='port');assert.equal(await p.evaluate(()=>scrollY),0);
+   const y=()=>p.evaluate(()=>scrollY);await p.evaluate(()=>scrollTo(0,300));
+   const avant=await p.evaluate(()=>CBShell.scrollOf('learn'));assert(avant>300);
+   await p.goBack();await p.waitForFunction(()=>CBShell.route()==='learn');assert.equal(await y(),avant,'retour navigateur');
+   await p.goForward();await p.waitForFunction(()=>CBShell.active()==='port');assert.equal(await y(),300,'avance');
+   await p.click('.cb-back');await p.waitForFunction(()=>CBShell.route()==='learn');assert.equal(await y(),avant,'bouton Cours');
+   await p.click('[data-cb-tab=learn]');await p.waitForFunction(()=>scrollY===0);
+ });
+ await check('Filtres de Cours',async()=>{
+   await p.click('[data-chip="Navigation"]');assert.equal(await p.locator('#cb-page .cb-row').count(),2);await p.click('[data-chip="Tout"]');assert.equal(await p.locator('#cb-page .cb-row').count(),15);
+ });
+ await check('Retour présent dans tous les ateliers et pages du Livret',async()=>{
+   for(const x of await p.evaluate(()=>CBShell.pages.filter(x=>x.route).map(x=>[x.route,x.group]))){await go(p,x[0]);assert.equal(await p.locator('#cb-context .cb-back:visible').getAttribute('href'),'#/'+x[1],x[0]);}
+ });
+ await check('Recherche : champ prêt, ateliers, outils et réglages trouvés',async()=>{
+   await go(p,'home');await p.click('.cb-head .cb-action');assert.equal(await p.evaluate(()=>document.activeElement.id),'cb-query');assert((await p.locator('#cb-query').boundingBox()).height>=44);
+   for(const [q,h] of [['academy','learn/academy'],['mmsi','aboard/securite-bord'],['export','profile/offline'],['theme','profile/settings'],['compte','profile/account'],['reglages','profile/settings'],['boat master','aboard/boat-master'],['checklist','aboard/abord'],['chrono','aboard/abord']]){
+     await p.fill('#cb-query',q);assert.equal(await p.locator('#cb-results .cb-card-link').first().getAttribute('href'),'#/'+h,q);}
+   await p.fill('#cb-query','');await p.goBack();await p.waitForFunction(()=>CBShell.route()==='home');
+ });
  await check('Historique navigateur et route inconnue',async()=>{
    await go(p,'learn/allures');await go(p,'practice/quiz');await p.goBack();await p.waitForFunction(()=>CBShell.active()==='allures');await p.goForward();await p.waitForFunction(()=>CBShell.active()==='quiz');
    await p.evaluate(()=>{location.hash='#/wrong/path'});await p.waitForFunction(()=>CBShell.route()==='not-found');assert(await p.getByText('Page introuvable').isVisible());await go(p,'home');
