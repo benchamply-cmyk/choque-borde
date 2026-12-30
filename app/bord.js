@@ -11,12 +11,14 @@ const CB = () => window.CB || { gain() {}, check() {} };
 const pad = n => String(n).padStart(2, '0');
 
 /* ---------- Ouverture, thème, écran allumé ---------- */
-let wake = null, tab = 'chrono';
+let wake = null, tab = 'chrono', opener = null;
 async function keepAwake() { try { if ('wakeLock' in navigator && document.visibilityState === 'visible' && !$('bd').hidden) wake = await navigator.wakeLock.request('screen'); } catch (e) {} }
-function open() { $('bd').hidden = false; document.documentElement.classList.add('bd-on'); theme(); tabs(tab); keepAwake(); $('bdX').focus(); }
-function close() { $('bd').hidden = true; document.documentElement.classList.remove('bd-on'); try { wake && wake.release(); } catch (e) {} wake = null; compassOff(); stopListen(); speechSynthesis?.cancel?.(); $('abGo').focus(); }
+function open(p) { opener = document.activeElement; if (['chrono', 'cap', 'ck'].includes(p)) tab = p; $('bd').hidden = false; document.documentElement.classList.add('bd-on'); theme(); tabs(tab); keepAwake(); $('bdX').focus(); }
+function close() { $('bd').hidden = true; document.documentElement.classList.remove('bd-on'); try { wake && wake.release(); } catch (e) {} wake = null; compassOff(); stopListen(); speechSynthesis?.cancel?.(); (opener?.isConnected ? opener : $('abGo')).focus(); }
 document.addEventListener('visibilitychange', () => { if (!$('bd').hidden) keepAwake(); });
-$('abGo').onclick = open; $('bdX').onclick = close;
+$('abGo').onclick = () => open();
+window.CBBord = { open };
+ $('bdX').onclick = close;
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('bd').hidden) close(); });
 function theme() { $('bd').dataset.th = S.th; $('bdTh').textContent = S.th === 'jour' ? 'Mode nuit' : 'Mode soleil'; }
 $('bdTh').onclick = () => { S.th = S.th === 'jour' ? 'nuit' : 'jour'; save(); theme(); };

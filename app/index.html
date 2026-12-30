@@ -345,7 +345,7 @@ html.bd-on,html.bd-on body{overflow:hidden}
 </div>
 </div>
 <div class="grid" style="margin-top:20px">
-<div class="card"><h3>Numéros d'urgence</h3><p class="small"><b>VHF canal 16</b> : moyen à privilégier en mer. Si équipée et configurée, utiliser l’alerte ASN/DSC selon le manuel puis le canal 16. <b>196</b> : secours maritimes en France, si téléphone disponible. À l’étranger, identifier les contacts locaux avant le départ.</p></div>
+<div class="card" id="urgNum"><h3>Numéros d'urgence</h3><p class="small"><b>VHF canal 16</b> : moyen à privilégier en mer. Si équipée et configurée, utiliser l’alerte ASN/DSC selon le manuel puis le canal 16. <b>196</b> : secours maritimes en France, si téléphone disponible. À l’étranger, identifier les contacts locaux avant le départ.</p></div>
 <div class="card"><h3>Mayday, Pan-Pan, Sécurité</h3><p class="small"><b>Mayday</b> : danger grave et imminent pour le bateau ou une vie. <b>Pan-Pan</b> : urgence sans danger grave et imminent (avarie, blessé). <b>Sécurité</b> : information pour la navigation (objet dérivant).</p></div>
 <div class="card"><h3>Longe et ligne de vie</h3><p class="small">On s'attache de nuit, par mer formée, seul sur le pont, ou dès que le chef de bord le dit. On s'accroche avant de sortir du cockpit, on se décroche en dernier.</p></div>
 <div class="card"><h3>Le gilet</h3><p class="small">Capelé et réglé, sangle sous-cutale passée. Vérifier la cartouche et le percuteur (témoin vert) avant la saison.</p></div>
@@ -823,7 +823,7 @@ html.bd-on,html.bd-on body{overflow:hidden}
 <h2>Coach nautique IA</h2>
 <p>Formation uniquement : le Coach n’est ni le chef de bord ni un service de secours. Les réponses IA peuvent être erronées. Pour une situation réelle, suivre les procédures de bord et les autorités compétentes.</p>
 <div class="card chat" style="max-width:820px">
-<div class="card" id="chContext"><h3>Contexte de formation</h3><label>Spécialité <select id="chMode"><option value="general">Généraliste</option><option value="boat">Boat Master</option><option value="sailing">Sailing Performance</option><option value="weather">Météo &amp; traversée</option><option value="culture">Ocean Life</option><option value="revision">Entraînement</option></select></label><p><a href="#/aboard/coach-studio">Personnaliser mon parcours</a></p><label>Module <select id="chModule"><option value="">Aucun</option></select></label><label>Niveau <select id="chLevel"><option value="">Non renseigné</option><option value="debutant">Débutant</option><option value="intermediaire">Intermédiaire</option><option value="avance">Avancé</option></select></label><label class="row"><input type="checkbox" id="chType"> Inclure le type de bateau uniquement</label><label class="row"><input type="checkbox" id="chRevision"> Demander une révision des erreurs (sans envoyer les scores ni les réponses passées)</label><p class="small mut" id="chContextSummary"></p></div>
+<div class="card" id="chContext"><h3>Contexte de formation</h3><label>Spécialité <select id="chMode"><option value="general">Généraliste</option><option value="boat">Technique du bateau</option><option value="sailing">Vitesse et réglages</option><option value="weather">Météo &amp; traversée</option><option value="culture">Vie en mer</option><option value="revision">Entraînement</option></select></label><p><a href="#/aboard/coach-studio">Préparer ma question</a></p><label>Module <select id="chModule"><option value="">Aucun</option></select></label><label>Niveau <select id="chLevel"><option value="">Non renseigné</option><option value="debutant">Débutant</option><option value="intermediaire">Intermédiaire</option><option value="avance">Avancé</option></select></label><label class="row"><input type="checkbox" id="chType"> Inclure le type de bateau uniquement</label><label class="row"><input type="checkbox" id="chRevision"> Demander une révision des erreurs (sans envoyer les scores ni les réponses passées)</label><p class="small mut" id="chContextSummary"></p></div>
 <div id="chL" aria-live="polite"></div>
 <div class="row" id="chSug" style="margin:10px 0"></div>
 <form id="chF" class="row" autocomplete="off"><input type="text" id="chI" maxlength="500" placeholder="Ex. : pourquoi choque-t-on le hale-bas avant un ris ?" aria-label="Ta question" style="flex:1 1 240px"><button class="p" id="chB">Envoyer à l’IA</button></form>
@@ -842,7 +842,7 @@ html.bd-on,html.bd-on body{overflow:hidden}
 <!-- FICHE -->
 <section class="band alt" id="fiche">
 <div class="in">
-<h2>Fiche à bord</h2>
+<h2>Mémo équipage</h2>
 <p>L'essentiel en un coup d'œil, disponible hors ligne.</p>
 <div class="grid fiche">
 <div class="card"><h3>Annonces</h3><table class="small"><tbody>

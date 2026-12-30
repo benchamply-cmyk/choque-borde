@@ -224,3 +224,51 @@
 .cb-account-banner{position:fixed;z-index:19;left:12px;right:12px;bottom:calc(var(--cb-bottom) + env(safe-area-inset-bottom) + 10px);max-width:520px;margin:0 auto;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 14px;background:var(--card);color:var(--ink);border:1px solid var(--cb-accent);border-radius:var(--cb-radius);box-shadow:var(--cb-shadow)}
 .cb-reminder{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin:12px 0 16px;padding:14px 16px;border:1px solid var(--cb-amber);border-radius:var(--cb-radius);background:var(--card)}
 .cb-reminder p{margin:0;flex:1 1 260px}
+
+/* Navigation : listes compactes, outils directs, filtres. */
+.cb-app .cb-page h2{font-size:clamp(22px,2.4vw,28px);margin:20px 0 8px}
+.cb-app .cb-page h1{margin-bottom:14px}
+.cb-list{display:grid;background:var(--card);border:1px solid var(--line);border-radius:var(--cb-radius);overflow:hidden;box-shadow:var(--cb-shadow)}
+.cb-row{display:flex;align-items:center;min-width:0;border-top:1px solid var(--line);margin-top:-1px}
+.cb-row .cb-card-link{flex:1;min-width:0;min-height:58px;display:flex;flex-direction:column;justify-content:center;padding:8px 14px;text-decoration:none;color:var(--ink);overflow-wrap:anywhere}
+.cb-row b{font-weight:600;line-height:1.25}
+.cb-row small{color:var(--mut);font-size:14px;line-height:1.3}
+.cb-row .cb-star{border:0;background:none;box-shadow:none;margin-right:4px;color:var(--mut)}
+.cb-row .cb-star[aria-pressed=true]{color:var(--cb-accent)}
+.cb-row .cb-card-link:focus-visible,.cb-row .cb-star:focus-visible{outline-offset:-3px}
+.cb-seen{color:var(--cb-starboard);font-weight:700}
+:root[data-theme=dark] .cb-seen,:root[data-theme=cockpit] .cb-seen{color:var(--cb-accent)}
+.cb-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.cb-tools.cb-quick{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cb-tool{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:92px;padding:10px 6px;text-align:center;text-decoration:none;font-weight:600;line-height:1.2;font-size:15px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:var(--cb-radius);box-shadow:var(--cb-shadow)}
+.cb-tool span{max-width:100%;overflow-wrap:break-word}
+.cb-tool svg{width:26px;height:26px;flex:none;fill:none;stroke:var(--cb-accent);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cb-quick .cb-tool{flex-direction:row;justify-content:flex-start;text-align:left;min-height:62px;padding:8px 12px;gap:10px}
+.cb-chips{display:flex;gap:8px;overflow-x:auto;margin:0 calc(-1*max(16px,env(safe-area-inset-right))) 4px calc(-1*max(16px,env(safe-area-inset-left)));padding:3px max(16px,env(safe-area-inset-left));scrollbar-width:none}
+.cb-chips::-webkit-scrollbar{display:none}
+.cb-chips button{flex:none;min-height:44px;padding:0 15px;border-radius:22px;background:var(--card);color:var(--ink);border:1px solid var(--line);font-size:15px;font-weight:600}
+.cb-chips button[aria-pressed=true]{background:var(--cb-ocean);border-color:var(--cb-ocean);color:#fff}
+.cb-app .cb-home-hero{grid-template-columns:minmax(0,1fr) auto;gap:16px;min-height:0;padding:18px;border-radius:20px}
+.cb-app .cb-home-hero h2{font-size:clamp(25px,3.4vw,36px);margin:4px 0}
+.cb-app .cb-home-hero .cb-progress{margin:10px 0 6px}
+.cb-app .cb-home-hero p{margin:0;font-size:15px}
+.cb-app .cb-home-heading{margin:20px 0 8px}
+.cb-app .cb-context{padding-block:10px 0}
+.cb-app .cb-context .cb-strip{margin:0;flex-wrap:nowrap}
+.cb-context .cb-status{flex:1;text-align:right}
+.cb-context .cb-back{white-space:nowrap}
+.cb-app .cb-context~section.band{padding-top:12px}
+.cb-search label{display:block;margin-bottom:6px;font-weight:600}
+.cb-app .cb-search input[type=search]{width:100%;min-height:48px;padding:0 14px;font:16px Barlow,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;-webkit-appearance:none;appearance:none}
+.cb-filters{display:flex;gap:14px;align-items:center;margin-top:10px}
+.cb-filters select{min-height:44px;flex:1;min-width:0;font-size:16px}
+.cb-filters .row{margin:0;min-height:44px;display:flex;align-items:center;flex:none}
+.cb-search .cb-hide{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:370px){.cb-tool{font-size:14px}}
+@media(min-width:800px){
+ .cb-list:not(:has(>:only-child)){grid-template-columns:repeat(2,minmax(0,1fr))}
+ .cb-tools.cb-quick{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .cb-tools{grid-template-columns:repeat(6,minmax(0,1fr))}
+}
+/* Fiches des ateliers : la carte en ligne écrasait le texte sur téléphone. */
+.cb-app .cb-expedition .cb-grid>.cb-card{display:block}

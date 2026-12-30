@@ -26,8 +26,8 @@ try{
  const ctx=await b.newContext({viewport:{width:390,height:844}});
  await ctx.route('**/*',r=>r.request().url().startsWith(base+'/')?r.continue():r.abort());
  let p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));await p.goto(base+'/');await ready(p);
- await check('Academy depuis Accueil, Cours et Livret, 30 modules et cinq onglets conservés',async()=>{
-  for(const route of ['home','learn','profile']){await go(p,route);assert(await p.locator('a[href="#/learn/academy"]').isVisible());}
+ await check('Mes révisions depuis Accueil et Cours, une seule fois, 30 modules et cinq onglets conservés',async()=>{
+  for(const route of ['home','learn']){await go(p,route);assert(await p.locator('a[href="#/learn/academy"]').isVisible());}
   await p.locator('a[href="#/learn/academy"]').click();await p.locator('#cb-ac-filter').waitFor();
   assert.equal(await p.evaluate(()=>CBShell.catalog.length),30);assert.equal(await p.locator('.cb-tabs a').count(),5);
   assert.equal(await p.locator('.cb-ac-track').count(),5);
