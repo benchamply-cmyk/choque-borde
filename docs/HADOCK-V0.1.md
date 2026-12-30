@@ -6,7 +6,8 @@ Point d'entrée : /hadock/index.html. Aucun lien ajouté à l'accueil Choque&Bor
 - Données Hadock isolées : session par défaut, conservation persistante explicite, export/import JSON, effacement local. Pas de synchronisation multi-appareils, pas d'accès aux capteurs ni aux données météo/navigation temps réel.
 - Service worker dédié sous /hadock/ ; préparer puis tester en mode avion. Les réponses génératives nécessitent du réseau.
 - Analyse photo dédiée : préparation JPEG en mémoire, consentement séparé, transmission via le backend Hadock, conservation optionnelle du texte uniquement dans le journal. Même quota Hadock, aucune photo persistante.
-- Le nom du cache de app/hadock/sw.js suit le contenu des fichiers : après toute modification (coach-data.js compris), node tests/hadock.mjs donne la valeur attendue.
+- Fiches de savoir (30/12/2026) : app/modules/savoir-data.js, voir docs/SAVOIR-VOILE.md. Elles remplacent les 32 repères du Coach dans la bibliothèque, la recherche et les réponses IA de Hadock ; coach-data.js reste utilisé pour les urgences.
+- Le nom du cache de app/hadock/sw.js suit le contenu des fichiers : après toute modification (coach-data.js et savoir-data.js compris), node tests/hadock.mjs donne la valeur attendue.
 - La déconnexion du compte Choque&Borde n'efface pas les fiches Hadock : utiliser Sauvegardes dans Hadock.
 ## Activation — désactivée par défaut, aucun appel fournisseur lors des tests
 - HADOCK_AI_ENABLED=true : autorise l'API uniquement si l'utilisateur Identity a un identifiant explicitement présent dans HADOCK_OWNER_IDS (liste séparée par virgules). Ne jamais mettre ces identifiants dans le dépôt. HADOCK_PREVIEW_AI_ENABLED=true est également requis pour les aperçus. Ne pas activer les variables avant validation.
