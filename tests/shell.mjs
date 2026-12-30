@@ -99,6 +99,24 @@ try{
    await go(p,'profile/favorites');assert(await p.locator('[href="#/learn/noeuds"]').isVisible());
    await p.reload();await ready(p);assert(await p.locator('[href="#/learn/noeuds"]').isVisible());
  });
+ await check('Raccourcis : ateliers et outils, accueil, ordre, conservation',async()=>{
+   const noms=()=>p.locator('.cb-quick .cb-tool').allTextContents(),stock=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('voile-ui')).favorites);
+   await p.locator('.cb-ordre [data-fav="noeuds"]').click();assert.deepEqual(await stock(),[]);
+   await go(p,'home');assert.deepEqual(await noms(),['Chrono de départ','Homme à la mer','Testez-vous','Permis côtier et hauturier'],'proposés par défaut');
+   await go(p,'aboard');await p.click('#cb-page [data-fav="aboard/boat-master"]');
+   await go(p,'practice/performance');await p.click('#cb-context [data-fav="practice/performance"]');
+   await go(p,'profile/favorites');await p.click('#cb-page [data-fav="outil:compas"]');
+   assert.deepEqual(await stock(),['aboard/boat-master','practice/performance','outil:compas']);
+   await p.click('[data-move="outil:compas"][data-dir="-1"]');await p.click('[data-move="outil:compas"][data-dir="-1"]');
+   assert.equal(await p.evaluate(()=>document.activeElement.dataset.move),'outil:compas','focus gardé en haut de liste');
+   assert(await p.locator('[data-move="outil:compas"][data-dir="-1"]').isDisabled());
+   await go(p,'home');await p.reload();await ready(p);assert.deepEqual(await noms(),['Compas','Technique du bateau','Labo de vitesse']);
+   await p.click('.cb-quick [data-tool="cap"]');assert(await p.locator('#bdP-cap').isVisible());await p.click('#bdX');
+   await go(p,'search');await p.check('#cb-only-fav');assert.equal(await p.locator('#cb-results .cb-row').count(),3);await p.uncheck('#cb-only-fav');
+   for(const id of ['allures','bases','vent','noeuds']){await go(p,'learn/'+id);await p.click('#cb-context [data-fav="'+id+'"]');}
+   await go(p,'home');assert.equal((await noms()).length,6);assert.equal(await p.locator('.cb-heading-row a').textContent(),'Tous (7)');
+   for(const w of [320,390]){await p.setViewportSize({width:w,height:844});for(const r of ['home','profile/favorites']){await go(p,r);assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),r+' '+w);}}
+ });
  await check('Thèmes et type bateau conservés',async()=>{
    await go(p,'profile/settings');await p.selectOption('#cb-theme','cockpit');assert.equal(await p.locator('html').getAttribute('data-theme'),'cockpit');await p.click('#cb-boat-slot button[data-t=cata]');assert.equal(await p.locator('html').getAttribute('data-boat'),'cata');
    await p.reload();await ready(p);assert.equal(await p.locator('html').getAttribute('data-theme'),'cockpit');assert.equal(await p.locator('html').getAttribute('data-boat'),'cata');await p.selectOption('#cb-theme','light');
