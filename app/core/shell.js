@@ -37,11 +37,11 @@ const meta={
  escape:['Mini-jeux','Intermédiaire','Énigmes de navigation et de feux.','nuit brume escape game','culture'],
  tempete:['Situations','Avancé','Décider par gros temps.','tempête survie voilure sécurité','voilure'],
  armateur:['Gestion / jeu','Tous niveaux','Gérer un bateau virtuel et ses livraisons.','archipel argent gestion livraison','regate'],
- traversee:['Traversée','Tous niveaux','Programme de formation et carnet.','voyage journal bord quart météo observation traversée passage','meteo'],
+ traversee:['Traversée','Tous niveaux','Programme de formation et carnet.','ocean explorer voyage journal bord quart météo observation traversée passage','meteo'],
  bateau:['Profil bateau','Tous niveaux','Mono ou cata, équipement.','profil gréement moteur équipement voiles ancre longueur','bases'],
  abord:['Instruments','Tous niveaux','Chrono, compas et check-lists.','cockpit compas chrono voix','fiche'],
  securite:['Sécurité','Tous niveaux','Réviser les procédures et les vérifications.','homme à la mer mob gilet secours','scenarios'],
- fiche:['Sécurité','Tous niveaux','Annonces, priorités, amarres, signes.','vhf détresse fiche rappel','securite'],
+ fiche:['Sécurité','Tous niveaux','Annonces, priorités, amarres, signes.','fiche à bord vhf détresse rappel','securite'],
  photo:['IA · en ligne','Tous niveaux','Identifier un équipement, en ligne.','image photo analyse internet','bases'],
  assistant:['Coach · local / IA','Tous niveaux','Chercher dans les cours, interroger l’IA.','chef de bord coach ia question','allures'],
  livret:['Progression','Tous niveaux','XP et badges.','badge niveau score livret','quiz']
@@ -170,7 +170,7 @@ function results(){
   $('cb-results-count').textContent='Souvent utile';
   $('cb-results').innerHTML=list(['aboard/securite-bord','permis','noeuds','meteo','quiz'].map(item));return;
  }
- const matches=searchable.filter(m=>(filter==='all'||filter===m.group)&&(!onlyFavorites||m.fav&&prefs.favorites.includes(m.fav))&&words.every(w=>m.text.includes(w))).map(m=>({m,score:words.reduce((n,w)=>n+(normalize(m.title).includes(w)?8:0)+(normalize(m.keywords).includes(w)?4:0)+1,0)})).sort((a,b)=>b.score-a.score).map(x=>x.m);
+ const matches=searchable.filter(m=>(filter==='all'||filter===m.group)&&(!onlyFavorites||m.fav&&prefs.favorites.includes(m.fav))&&words.every(w=>m.text.includes(w))).map(m=>({m,score:words.reduce((n,w)=>n+(normalize(m.title).includes(w)?8:0)+(normalize(m.keywords).includes(w)?4:0)+1,words.length>1&&normalize(m.title+' | '+m.keywords).includes(words.join(' '))?20:0)})).sort((a,b)=>b.score-a.score).map(x=>x.m);
  $('cb-results-count').textContent=matches.length+' résultat'+(matches.length===1?'':'s');
  $('cb-results').innerHTML=matches.length?list(matches.map(m=>m.html())):'<p>Aucun résultat. Essaie un terme plus court ou modifie les filtres.</p>';
 }

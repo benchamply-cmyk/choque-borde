@@ -72,7 +72,7 @@ try{
  });
  await check('Recherche : champ prêt, ateliers, outils et réglages trouvés',async()=>{
    await go(p,'home');await p.click('.cb-head .cb-action');assert.equal(await p.evaluate(()=>document.activeElement.id),'cb-query');assert((await p.locator('#cb-query').boundingBox()).height>=44);
-   for(const [q,h] of [['academy','learn/academy'],['mmsi','aboard/securite-bord'],['export','profile/offline'],['theme','profile/settings'],['compte','profile/account'],['reglages','profile/settings'],['boat master','aboard/boat-master'],['checklist','aboard/abord'],['chrono','aboard/abord']]){
+   for(const [q,h] of [['academy','learn/academy'],['mmsi','aboard/securite-bord'],['ocean explorer','aboard/traversee'],['fiche à bord','aboard/fiche'],['export','profile/offline'],['theme','profile/settings'],['compte','profile/account'],['reglages','profile/settings'],['boat master','aboard/boat-master'],['checklist','aboard/abord'],['chrono','aboard/abord']]){
      await p.fill('#cb-query',q);assert.equal(await p.locator('#cb-results .cb-card-link').first().getAttribute('href'),'#/'+h,q);}
    await p.fill('#cb-query','');await p.goBack();await p.waitForFunction(()=>CBShell.route()==='home');
  });
