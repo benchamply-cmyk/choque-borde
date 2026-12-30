@@ -67,7 +67,7 @@ try{
  await check('Filtres de Cours',async()=>{
    await p.click('[data-chip="Navigation"]');assert.equal(await p.locator('#cb-page .cb-row').count(),2);await p.click('[data-chip="Tout"]');assert.equal(await p.locator('#cb-page .cb-row').count(),15);
  });
- await check('Retour présent dans tous les ateliers et pages du Livret',async()=>{
+ await check('Retour présent dans tous les ateliers et pages du Profil',async()=>{
    for(const x of await p.evaluate(()=>CBShell.pages.filter(x=>x.route).map(x=>[x.route,x.group]))){await go(p,x[0]);assert.equal(await p.locator('#cb-context .cb-back:visible').getAttribute('href'),'#/'+x[1],x[0]);}
  });
  await check('Recherche : champ prêt, ateliers, outils et réglages trouvés',async()=>{
@@ -150,5 +150,19 @@ try{
    });
    await c.close();
  }
+ await check('Onglet « Profil » avec un compte, « Connecter » sans compte, tous les contenus présents',async()=>{
+   const onglet=q=>q.locator('[data-cb-tab=profile]').textContent(),liens=q=>q.locator('#cb-page .cb-list .cb-card-link').evaluateAll(a=>a.map(x=>x.getAttribute('href')));
+   const c=await b.newContext({viewport:{width:320,height:844}}),q=await c.newPage();await q.goto(base+'/#/profile');await q.waitForFunction(()=>!!window.CBShell);
+   assert.equal(await onglet(q),'Profil');const avec=await liens(q);await c.close();
+   const nu=await chromium.launch();
+   try{for(const w of [320,760]){
+     const v=await nu.newPage({viewport:{width:w,height:844}});v.on('pageerror',e=>errs.push(e.message));await v.goto(base+'/');await v.waitForFunction(()=>!!window.CBShell);
+     assert.equal(await onglet(v),'Connecter');await v.click('[data-cb-tab=profile]');await v.waitForFunction(()=>CBShell.route()==='profile');
+     const sans=await liens(v);assert.equal(sans[0],'#/profile/account');assert.deepEqual([...sans].sort(),[...avec].sort());assert.equal(await v.locator('#cb-page h1').textContent(),'Profil');
+     assert(await v.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&[...document.querySelectorAll('.cb-tabs a')].every(a=>a.scrollWidth<=a.clientWidth)));
+     if(w===760)assert(await v.evaluate(()=>[...document.querySelectorAll('.cb-tabs a')].pop().getBoundingClientRect().right<=document.querySelector('.cb-action').getBoundingClientRect().left),'loupe');
+     await v.click('#cb-page .cb-reminder a.cb-primary');await v.waitForSelector('[data-form]');await v.close();
+   }}finally{await nu.close();}
+ });
  assert.deepEqual(errs,[]);console.log('✓ aucune erreur JavaScript');
 }finally{await b.close();await new Promise(r=>server.close(r));}

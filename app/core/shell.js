@@ -12,7 +12,7 @@ const groups=[
  {id:'learn',label:'Cours',ids:['allures','bases','reglages','vent','cap','manoeuvres','voilure','mouillage','port','noeuds','permis','culture','meteo']},
  {id:'practice',label:'Pratique',ids:['quiz','scenarios','regate','vr','jeux','ouvent','escape','tempete','armateur']},
  {id:'aboard',label:'À bord',ids:['abord','securite','fiche','photo','assistant','traversee']},
- {id:'profile',label:'Livret',ids:['livret','bateau']}
+ {id:'profile',label:'Profil',ids:['livret','bateau']}
 ];
 const meta={
  allures:['Fondamentaux','Débutant','Identifier les allures et l’amure.','vent angle lofer abattre travers largue près','quiz'],
@@ -54,7 +54,7 @@ const catalog=groups.flatMap(g=>g.ids.map(id=>{
 }));
 if(catalog.length!==30||new Set(catalog.map(x=>x.id)).size!==30||originalSections.some(s=>!catalog.some(m=>m.id===s.id)))throw Error('Catalogue V1 incomplet');
 const byId=new Map(catalog.map(m=>[m.id,m]));
-// Pages hors catalogue : ateliers et pages du Livret. Même recherche et mêmes listes que les modules.
+// Pages hors catalogue : ateliers et pages du Profil. Même recherche et mêmes listes que les modules.
 const pages=[
  {route:'learn/academy',title:'Mes révisions',objective:'Cartes à revoir et parcours.',keywords:'academy cursus flashcards cartes revision',detail:()=>CBAcademy.detail(),mount:el=>CBAcademy.mount(el)},
  {route:'practice/performance',title:'Labo de vitesse',objective:'Polaires, VMG et défi tactique.',keywords:'sailing performance simulateur sprint polaire vmg',detail:()=>CBPerformance.detail(),mount:el=>CBPerformance.mount(el)},
@@ -94,7 +94,7 @@ const pins=new Map([
 ]);
 const DEFAUT=['outil:chrono','outil:mob','quiz','permis'],SUR_ACCUEIL=6;
 const path=id=>{const m=byId.get(id);return m?'#/'+m.group+'/'+m.id:'#/home';};
-const navs=[['home','Accueil','<path d="M3 11 12 3l9 8v10H5V11m4 10v-7h6v7"/>'],['learn','Cours','<path d="M3 5h7l2 2 2-2h7v15h-7l-2 2-2-2H3zM12 7v15"/>'],['practice','Pratique','<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 6-7"/>'],['aboard','À bord','<circle cx="12" cy="12" r="9"/><path d="m16 8-2 6-6 2 2-6z"/>'],['profile','Livret','<path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h4"/>']];
+const navs=[['home','Accueil','<path d="M3 11 12 3l9 8v10H5V11m4 10v-7h6v7"/>'],['learn','Cours','<path d="M3 5h7l2 2 2-2h7v15h-7l-2 2-2-2H3zM12 7v15"/>'],['practice','Pratique','<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 6-7"/>'],['aboard','À bord','<circle cx="12" cy="12" r="9"/><path d="m16 8-2 6-6 2 2-6z"/>'],['profile','Profil','<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/>']];
 let prefs=read('ui',{theme:'auto',last:null,favorites:[]});
 if(!prefs||typeof prefs!=='object'||Array.isArray(prefs))prefs={};
 prefs={theme:['auto','light','dark','cockpit'].includes(prefs.theme)?prefs.theme:'auto',last:byId.has(prefs.last)?prefs.last:null,favorites:Array.isArray(prefs.favorites)?[...new Set(prefs.favorites.filter(id=>pins.has(id)))]:[]};
@@ -111,6 +111,9 @@ const foot=document.querySelector('footer');
 const debrief=document.createElement('aside');debrief.className='cb-page';debrief.id='cb-debrief';debrief.hidden=true;foot.before(debrief);
 const after=document.createElement('aside');after.className='cb-page cb-after';after.id='cb-after';after.setAttribute('aria-label','Pour continuer');after.hidden=true;foot.before(after);
 document.body.prepend(head,nav,context,page);
+// Sans compte, l'onglet invite à se connecter ; la page garde le nom « Profil » et tous ses contenus.
+const invite=()=>!CBAccount.status().account;
+function profileTab(){const t=nav.querySelector('[data-cb-tab=profile]').lastChild,n=invite()?'Connecter':'Profil';if(t.data!==n)t.data=n;}
 const save=()=>write('ui',prefs);
 function theme(t){prefs.theme=t;if(t==='auto')delete root.dataset.theme;else root.dataset.theme=t;save();}
 if(prefs.theme!=='auto')root.dataset.theme=prefs.theme;else delete root.dataset.theme;
@@ -171,7 +174,7 @@ function pinsPage(){
   +bloc('Ajouter un outil',reste.map(id=>card(id,'<button type="button" class="cb-add" data-fav="'+id+'" aria-pressed="false" aria-label="'+esc(starLabel(id))+'">☆ Ajouter</button>')));
 }
 function groupPage(id){
- const parts=layout[id],shown=id==='learn'&&chip!=='Tout'?parts.filter(x=>x[0]===chip):parts;
+ const all=layout[id],parts=id==='profile'&&invite()?[all[1],all[0],all[2]]:all,shown=id==='learn'&&chip!=='Tout'?parts.filter(x=>x[0]===chip):parts;
  return '<h1>'+groups.find(g=>g.id===id).label+'</h1>'+(id==='profile'?CBAccount.reminder():'')
   +(id==='learn'?'<div class="cb-chips" role="group" aria-label="Filtrer par thème">'+['Tout',...parts.map(x=>x[0])].map(c=>'<button type="button" data-chip="'+c+'" aria-pressed="'+(c===chip)+'">'+c+'</button>').join('')+'</div>':'')
   +(id==='aboard'?'<div class="cb-tools">'+tools.map(toolTile).join('')+'</div>':'')
@@ -228,7 +231,7 @@ function render({focus=true}={}){
  if(active&&active!==m?.id)stop(active);
  if(originalSeg.parentElement!==$('nav'))$('nav').append(originalSeg);
  active=m?.id||null;route=next;page.dataset.route=next;
- const tab=next.split('/')[0];
+ const tab=next.split('/')[0];profileTab();
  if(navs.some(n=>n[0]===tab))lastMain=tab;
  for(const a of nav.querySelectorAll('a')){if(a.dataset.cbTab===(tab==='search'?lastMain:tab))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');}
  for(const s of sections)s.hidden=!(s.id==='accueil'&&next==='home'||s.id===m?.id);
@@ -281,7 +284,7 @@ const id=a.hash.slice(1);if(byId.has(id)||id==='accueil'){e.preventDefault();loc
 page.addEventListener('input',e=>{if(e.target.id==='cb-query'){query=e.target.value;results();}});
 page.addEventListener('change',e=>{if(e.target.id==='cb-filter'){filter=e.target.value;results();}if(e.target.id==='cb-only-fav'){onlyFavorites=e.target.checked;results();}});
 window.addEventListener('hashchange',()=>render());
-window.addEventListener('cb-storage-state',cacheSummary);
+window.addEventListener('cb-storage-state',()=>{cacheSummary();profileTab();});
 window.addEventListener('cb-offline-state',cacheSummary);
 window.addEventListener('online',cacheSummary);window.addEventListener('offline',cacheSummary);
 window.addEventListener('load',cacheSummary);

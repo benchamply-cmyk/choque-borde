@@ -10,7 +10,7 @@ Statut : À EXÉCUTER sur l'iPhone réel. Aucun test physique, J+7, J+30 ou appe
 | Export JSON initial et lieu sûr | |
 | Résultat / anomalies / captures sans données privées | |
 
-1. Safari HTTPS : connecter compte Netlify, ouvrir la preview et vérifier dans Livret > Préparation hors ligne la release et le nombre de ressources. Exporter les données de cette origine si présentes. Utiliser des données fictives de recette.
+1. Safari HTTPS : connecter compte Netlify, ouvrir la preview et vérifier dans Profil > Hors ligne et sauvegardes la release et le nombre de ressources. Exporter les données de cette origine si présentes. Utiliser des données fictives de recette.
 2. Partager > Sur l'écran d'accueil. Démarrer depuis icône. Vérifier données/cache dans l'espace PWA séparé (si nécessaire, préparer le cache et importer un export de test séparément).
 3. Couper réseau mobile et Wi-Fi, quitter complètement Safari et PWA puis relancer l'icône. Répéter en mono et cata. Ne jamais supprimer les données ou caches de la V0.9 réelle.
 4. Noter PASS / FAIL / BLOQUÉ ; erreur critique = arrêter, exporter si possible et documenter. Ne pas envoyer de vraie question ou photo IA ; la recherche locale est autorisée. Un test live fournisseur nécessite un accord distinct.
@@ -42,4 +42,4 @@ Contrôles supplémentaires : 320/390 px et orientation paysage, taille texte et
 1. Scanner le QR code avec l'appareil photo : la page s'ouvre.
 2. Comparer les étapes 2 à 4 avec les boutons réellement affichés par Safari.
 3. Installer depuis cette page, puis ouvrir l'icône : l'accueil de l'app s'affiche, pas la page d'installation.
-4. Livret > Partager l'app : le QR code est en premier, « Envoyer le lien » ouvre la feuille de partage, « Retour au Livret » ramène dans l'app.
+4. Profil > Partager l'app : le QR code est en premier, « Envoyer le lien » ouvre la feuille de partage, « Retour au profil » ramène dans l'app.
