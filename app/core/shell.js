@@ -178,7 +178,8 @@ function groupPage(id){
  return '<h1>'+groups.find(g=>g.id===id).label+'</h1>'+(id==='profile'?CBAccount.reminder():'')
   +(id==='learn'?'<div class="cb-chips" role="group" aria-label="Filtrer par thème">'+['Tout',...parts.map(x=>x[0])].map(c=>'<button type="button" data-chip="'+c+'" aria-pressed="'+(c===chip)+'">'+c+'</button>').join('')+'</div>':'')
   +(id==='aboard'?'<div class="cb-tools">'+tools.map(toolTile).join('')+'</div>':'')
-  +shown.map(([t,ids])=>'<h2>'+t+'</h2>'+list(ids.map(item))).join('');
+  +shown.map(([t,ids])=>'<h2>'+t+'</h2>'+list(ids.map(item))).join('')
+  +(id==='profile'&&CBAccount.status().hadock?'<h2>Réservé à ton compte</h2>'+list([line('href="/hadock/index.html"','Hadock','Diagnostics, journal, tâches et équipements du bord.')]):'');
 }
 function searchPage(){
  return '<div class="cb-search"><h1>Recherche</h1><label for="cb-query">Un cours, un terme, un outil ou un réglage</label><input id="cb-query" type="search" enterkeyhint="search" autocomplete="off" value="'+esc(query)+'" placeholder="nœud, chrono, MMSI…"><div class="cb-filters"><label for="cb-filter" class="cb-hide">Onglet</label><select id="cb-filter"><option value="all">Tous les onglets</option>'+groups.map(g=>'<option value="'+g.id+'"'+(filter===g.id?' selected':'')+'>'+g.label+'</option>').join('')+'</select><label class="row"><input type="checkbox" id="cb-only-fav" '+(onlyFavorites?'checked':'')+'> Raccourcis</label></div><p id="cb-results-count" role="status"></p><div id="cb-results"></div></div>';
@@ -285,6 +286,7 @@ page.addEventListener('input',e=>{if(e.target.id==='cb-query'){query=e.target.va
 page.addEventListener('change',e=>{if(e.target.id==='cb-filter'){filter=e.target.value;results();}if(e.target.id==='cb-only-fav'){onlyFavorites=e.target.checked;results();}});
 window.addEventListener('hashchange',()=>render());
 window.addEventListener('cb-storage-state',()=>{cacheSummary();profileTab();});
+window.addEventListener('cb-account-access',()=>{if(route==='profile')render({focus:false});});
 window.addEventListener('cb-offline-state',cacheSummary);
 window.addEventListener('online',cacheSummary);window.addEventListener('offline',cacheSummary);
 window.addEventListener('load',cacheSummary);
