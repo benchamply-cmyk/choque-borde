@@ -281,14 +281,14 @@ function reminder(link=true){
   return '<aside class="cb-reminder" role="note"><p>'+(kind==='grace'
     ?'<b>Ta progression sera effacée de cet appareil le '+esc(new Date(ends).toLocaleDateString('fr-FR',{dateStyle:'long'}))+'.</b> Connecte-toi à un compte pour la garder, ou exporte-la depuis <a href="#/profile/offline">Hors ligne et sauvegardes</a>.'
     :'<b>Sans compte, rien n’est gardé.</b> Ta progression et tes réglages s’effacent quand tu fermes l’application.')
-    +'</p>'+(link?'<a class="cb-primary" href="'+ROUTE+'">Garder ma progression</a>':'')+'</aside>';
+    +'</p>'+(link?'<a class="cb-primary" href="'+ROUTE+'">Me connecter ou créer un compte</a>':'')+'</aside>';
 }
 function mount(page){
   page.innerHTML='<div data-account></div>';view=page.firstElementChild;notice=sessionStorage.getItem(NOTICE)||'';sessionStorage.removeItem(NOTICE);if(notice)mode='login';draw();handleCallback();
 }
-function tile(){
+function detail(){
   const s=session();
-  return '<article class="cb-card"><a class="cb-card-link" href="'+ROUTE+'"><h3>Mon compte</h3><p>'+esc(s?s.refresh?'Connecté : '+s.email:'Session expirée, reconnecte-toi':'Garder ma progression sur tous mes appareils')+'</p></a></article>';
+  return s?s.refresh?'Connecté : '+s.email:'Session expirée, reconnecte-toi':'Garder ma progression sur tous mes appareils';
 }
 
 /* ---------- Déclencheurs ---------- */
@@ -308,5 +308,5 @@ window.addEventListener('load',async()=>{
   // Ouverture sur l'accueil, sans action de l'utilisateur : on peut appliquer et recharger sans rien interrompre.
   if(incoming&&!touched&&!location.search&&window.CBShell?.route()==='home'&&Date.now()-(get(EPOCH)||0)>60000)sync({apply:true});
 });
-window.CBAccount={mount,tile,reminder,sync,status:()=>({connected:!!session()?.refresh,incoming,...state})};
+window.CBAccount={mount,detail,reminder,sync,status:()=>({account:!!session()||CBStorage.mode()==='account',connected:!!session()?.refresh,incoming,...state})};
 })();

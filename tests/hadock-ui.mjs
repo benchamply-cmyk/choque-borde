@@ -24,5 +24,16 @@ try{
  await context.setOffline(true);await page.reload();await page.getByRole('button',{name:'Bibliothèque',exact:true}).click();await page.getByLabel('Rechercher dans les repères locaux').fill('winch');await page.getByText('Repère pédagogique non certifié').first().waitFor();
  await page.getByRole('button',{name:'Diagnostics',exact:true}).click();await page.getByRole('heading',{name:'Alternateur test'}).waitFor();
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);assert.deepEqual(errors,[]);
+ // Cohabitation : deux service workers sur le même site, chacun garde son cache et ses données.
+ await context.setOffline(false);const app=await context.newPage();app.on('pageerror',e=>errors.push(e.message));const base='http://127.0.0.1:'+server.address().port;
+ await app.goto(base+'/index.html');await app.waitForFunction(async()=>{const r=await navigator.serviceWorker.getRegistration('/');return !!r?.active&&(await caches.keys()).some(k=>k.startsWith('cb-offline-'));},null,{timeout:30000});
+ await app.reload();await app.waitForFunction(()=>navigator.serviceWorker.controller?.scriptURL.endsWith('/sw.js')&&!navigator.serviceWorker.controller.scriptURL.includes('hadock'));
+ const seen=await app.evaluate(async()=>({caches:(await caches.keys()).map(k=>k.replace(/-[^-]+$/,'')).sort(),scopes:(await navigator.serviceWorker.getRegistrations()).map(r=>new URL(r.scope).pathname).sort(),data:!!localStorage.getItem('hadock-v1')}));
+ assert.deepEqual(seen,{caches:['cb-offline','hadock-shell'],scopes:['/','/hadock/'],data:true});
+ await context.setOffline(true);await app.reload();assert.match(await app.title(),/Choque&Borde/);
+ await page.reload();await page.getByRole('button',{name:'Diagnostics',exact:true}).click();await page.getByRole('heading',{name:'Alternateur test'}).waitFor();
+ assert.match(await page.evaluate(()=>navigator.serviceWorker.controller.scriptURL),/\/hadock\/sw\.js$/);
+ assert.ok(await page.evaluate(()=>[...document.querySelectorAll('#view input,#view select,#view textarea')].every(n=>parseFloat(getComputedStyle(n).fontSize)>=16)),'champs : 16 px au moins, sinon iOS zoome');assert.deepEqual(errors,[]);
+ console.log('Hadock et Choque&Borde : caches, portées et données distincts, les deux ouvrent hors ligne.');
  console.log('Hadock UI: mobile, diagnostic, préparation, recherche locale, tâches, profil, export, persistance, mode avion, aucune erreur JS OK.');
 }finally{await browser?.close();await new Promise(r=>server.close(r));}

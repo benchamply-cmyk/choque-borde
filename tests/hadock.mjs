@@ -32,3 +32,10 @@ assert.equal((await photo(req({consent:true,question:'photo?',image:jpeg}))).sta
 assert.equal((await photo(req({consent:false,question:'photo?',image:jpeg}))).status,400);
 assert.equal(photoCalls,1);
 console.log('Hadock photo: format, consentement et appel simulé OK.');
+// Cache hors ligne : son nom suit le contenu, sinon un appareil déjà préparé garderait les anciens fichiers.
+const {readFile}=await import('node:fs/promises'),{createHash}=await import('node:crypto');
+const sw=await readFile('app/hadock/sw.js','utf8'),shell=createHash('sha256');
+for(const [,p] of sw.match(/const files=\[(.*?)\]/)[1].matchAll(/'([^']+)'/g))shell.update(await readFile(new URL('../app/hadock/'+p,import.meta.url)));
+const expected='hadock-shell-'+shell.digest('hex').slice(0,12);
+assert.ok(sw.includes("'"+expected+"'"),'app/hadock/sw.js : CACHE doit valoir '+expected);
+console.log('Hadock hors ligne : nom du cache à jour.');

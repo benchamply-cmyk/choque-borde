@@ -32,7 +32,7 @@
 | OFF-11 | Redémarrer physiquement le téléphone hors ligne | Cache, progression et carnet disponibles, ou perte documentée | À FAIRE |
 | OFF-12 | J+7 après préparation, sans réinstallation | Répéter OFF-03 à 06 ; noter éventuelle purge iOS | À FAIRE |
 | OFF-13 | J+30 après préparation | Répéter OFF-03 à 06 ; aucune garantie de conservation permanente | À FAIRE |
-| OFF-14 | Reconnexion + future mise à jour sur même origin, fermer les onglets | Nouveau cache vérifié, progression préservée, IA uniquement en ligne ; photo en attente exige clic | À FAIRE |
+| OFF-14 | Reconnexion + future mise à jour sur même origin, relancer l’app ou toucher « Mettre à jour » | Nouveau cache vérifié, progression préservée, IA uniquement en ligne ; photo en attente exige clic | À FAIRE |
 | OFF-15 | Exporter JSON puis importer dans environnement de test, invalide puis valide | Aperçu/confirmation, rejet invalide, rollback exportable, données tierces intactes | À FAIRE |
 ## Critère de sortie
 Aucune perte de données ou régression critique ; toute indisponibilité documentée et corrigée. Les 15 cas, dont J+7/J+30, restent des tests physiques et non des résultats Chromium. Les évolutions de contenu V1.0 seront réceptionnées dans leurs lots dédiés. Ne pas fusionner automatiquement.

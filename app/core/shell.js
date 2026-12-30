@@ -9,10 +9,10 @@ const write=(key,v)=>{try{CBStorage.writeRaw('voile-'+key,JSON.stringify(v));}ca
 const normalize=s=>String(s??'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/œ/g,'oe').replace(/æ/g,'ae').replace(/[’']/g,' ').replace(/\s+/g,' ').trim();
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const groups=[
- {id:'learn',label:'Cours',desc:'Comprendre les fondamentaux, les manœuvres, le permis et la culture marine.',ids:['allures','bases','reglages','vent','cap','manoeuvres','voilure','mouillage','port','noeuds','permis','culture','meteo']},
- {id:'practice',label:'Pratique',desc:'Évaluer ses connaissances et s’entraîner avec les moteurs historiques.',ids:['quiz','scenarios','regate','vr','jeux','ouvent','escape','tempete','armateur']},
- {id:'aboard',label:'À bord',desc:'Outils, sécurité et assistance. Les fonctions IA nécessitent Internet.',ids:['abord','securite','fiche','photo','assistant','traversee']},
- {id:'profile',label:'Livret',desc:'Progression, favoris, préférences et sauvegardes locales.',ids:['livret','bateau']}
+ {id:'learn',label:'Cours',ids:['allures','bases','reglages','vent','cap','manoeuvres','voilure','mouillage','port','noeuds','permis','culture','meteo']},
+ {id:'practice',label:'Pratique',ids:['quiz','scenarios','regate','vr','jeux','ouvent','escape','tempete','armateur']},
+ {id:'aboard',label:'À bord',ids:['abord','securite','fiche','photo','assistant','traversee']},
+ {id:'profile',label:'Profil',ids:['livret','bateau']}
 ];
 const meta={
  allures:['Fondamentaux','Débutant','Identifier les allures et l’amure.','vent angle lofer abattre travers largue près','quiz'],
@@ -20,31 +20,31 @@ const meta={
  reglages:['Fondamentaux','Débutant','Lire les penons et ajuster les voiles.','écoute border choquer penon','jeux'],
  vent:['Fondamentaux','Débutant','Distinguer vent réel et apparent.','vitesse vent apparent force','ouvent'],
  cap:['Navigation','Intermédiaire','Lire un cap et les corrections du compas.','route azimut magnétique vrai relèvement','permis'],
- manoeuvres:['Manœuvres','Débutant','Comprendre virement, empannage et prise de ris.','virer empanner ris étapes','scenarios'],
+ manoeuvres:['Manœuvres','Débutant','Virer, empanner, prendre un ris.','virer empanner ris étapes','scenarios'],
  voilure:['Manœuvres','Intermédiaire','Choisir une voilure adaptée au vent.','foc génois spi grand voile ris','tempete'],
- mouillage:['Manœuvres','Débutant','Préparer le mouillage et la longueur de chaîne.','ancre chaîne fond mouiller','scenarios'],
- port:['Manœuvres','Débutant','Comprendre l’accostage et l’amarrage.','amarre garde défense ponton','jeux'],
+ mouillage:['Manœuvres','Débutant','Ancre et longueur de chaîne.','ancre chaîne fond mouiller','scenarios'],
+ port:['Manœuvres','Débutant','Accostage et amarrage.','amarre garde défense ponton','jeux'],
  noeuds:['Manœuvres','Débutant','Apprendre les sept nœuds essentiels.','noeud nœud cordage chaise cabestan','quiz'],
  permis:['Permis','Intermédiaire','Réviser le côtier et le hauturier.','examen ripam balisage carte calcul','quiz'],
- meteo:['Météo marine','Tous niveaux','Lire les bulletins, comprendre les systèmes et observer les conditions.','météo pression isobare front houle nuages beaufort rafales bulletin','vent'],
- culture:['Culture','Tous niveaux','Apprendre vocabulaire, légendes et pavillons.','dico pavillon code international','escape'],
+ meteo:['Météo marine','Tous niveaux','Bulletins, systèmes et observation.','météo pression isobare front houle nuages beaufort rafales bulletin','vent'],
+ culture:['Culture','Tous niveaux','Vocabulaire, légendes et pavillons.','dico pavillon code international','escape'],
  quiz:['Évaluation','Tous niveaux','Réviser les questions et mesurer leur maîtrise.','question score test révision','allures'],
- scenarios:['Situations','Intermédiaire','Choisir des réactions adaptées à des situations nautiques.','que fais tu urgence décision','securite'],
+ scenarios:['Situations','Intermédiaire','Réagir à une situation en mer.','que fais tu urgence décision','securite'],
  regate:['Simulateurs','Intermédiaire','Tester le cap, la VMG et les choix de voile.','course chrono polaire vmg défi','reglages'],
- vr:['Simulateurs','Intermédiaire','Lire les polaires et pratiquer les exercices de routage pédagogique.','virtual regatta polaire exercice','vent'],
- jeux:['Mini-jeux','Débutant','Réviser les pièces, procédures, amarres et penons.','nomme pièce barre penons ordre','bases'],
+ vr:['Simulateurs','Intermédiaire','Polaires et exercices de routage.','virtual regatta polaire exercice','vent'],
+ jeux:['Mini-jeux','Débutant','Pièces, procédures, amarres et penons.','nomme pièce barre penons ordre','bases'],
  ouvent:['Mini-jeux','Débutant','Identifier la provenance du vent.','où vent direction amure','allures'],
- escape:['Mini-jeux','Intermédiaire','Résoudre des énigmes de navigation et de signalisation.','nuit brume escape game','culture'],
- tempete:['Situations','Avancé','S’exercer aux décisions en scénario de gros temps.','tempête survie voilure sécurité','voilure'],
- armateur:['Gestion / jeu','Tous niveaux','Gérer un bateau virtuel et des livraisons. Jeu, pas une validation de compétence.','archipel argent gestion livraison','regate'],
- traversee:['Traversée','Tous niveaux','Organiser un programme de formation et un carnet personnel.','voyage journal bord quart météo observation traversée passage','meteo'],
- bateau:['Profil bateau','Tous niveaux','Déclarer les caractéristiques du bateau et le type mono/cata.','profil gréement moteur équipement voiles ancre longueur','bases'],
- abord:['Instruments','Tous niveaux','Accéder au chrono, au compas indicatif et aux check-lists.','cockpit compas chrono voix','fiche'],
+ escape:['Mini-jeux','Intermédiaire','Énigmes de navigation et de feux.','nuit brume escape game','culture'],
+ tempete:['Situations','Avancé','Décider par gros temps.','tempête survie voilure sécurité','voilure'],
+ armateur:['Gestion / jeu','Tous niveaux','Gérer un bateau virtuel et ses livraisons.','archipel argent gestion livraison','regate'],
+ traversee:['Traversée','Tous niveaux','Programme de formation et carnet.','ocean explorer voyage journal bord quart météo observation traversée passage','meteo'],
+ bateau:['Profil bateau','Tous niveaux','Mono ou cata, équipement.','profil gréement moteur équipement voiles ancre longueur','bases'],
+ abord:['Instruments','Tous niveaux','Chrono, compas et check-lists.','cockpit compas chrono voix','fiche'],
  securite:['Sécurité','Tous niveaux','Réviser les procédures et les vérifications.','homme à la mer mob gilet secours','scenarios'],
- fiche:['Sécurité','Tous niveaux','Retrouver les fiches pratiques existantes.','vhf détresse fiche rappel','securite'],
- photo:['IA · en ligne','Tous niveaux','Identifier un équipement avec l’analyse photo existante.','image photo analyse internet','bases'],
- assistant:['Coach · local / IA','Tous niveaux','Chercher dans les cours ou poser une question à l’IA.','chef de bord coach ia question','allures'],
- livret:['Progression','Tous niveaux','Retrouver les XP et badges historiques.','badge niveau score livret','quiz']
+ fiche:['Sécurité','Tous niveaux','Annonces, priorités, amarres, signes.','fiche à bord vhf détresse rappel','securite'],
+ photo:['IA · en ligne','Tous niveaux','Identifier un équipement, en ligne.','image photo analyse internet','bases'],
+ assistant:['Coach · local / IA','Tous niveaux','Chercher dans les cours, interroger l’IA.','chef de bord coach ia question','allures'],
+ livret:['Progression','Tous niveaux','XP et badges.','badge niveau score livret','quiz']
 };
 const sections=[...document.querySelectorAll('section[id]')];
 const originalSections=sections.filter(s=>s.id!=='accueil');
@@ -54,12 +54,53 @@ const catalog=groups.flatMap(g=>g.ids.map(id=>{
 }));
 if(catalog.length!==30||new Set(catalog.map(x=>x.id)).size!==30||originalSections.some(s=>!catalog.some(m=>m.id===s.id)))throw Error('Catalogue V1 incomplet');
 const byId=new Map(catalog.map(m=>[m.id,m]));
+// Pages hors catalogue : ateliers et pages du Profil. Même recherche et mêmes listes que les modules.
+const pages=[
+ {route:'learn/academy',title:'Mes révisions',objective:'Cartes à revoir et parcours.',keywords:'academy cursus flashcards cartes revision',detail:()=>CBAcademy.detail(),mount:el=>CBAcademy.mount(el)},
+ {route:'practice/performance',title:'Labo de vitesse',objective:'Polaires, VMG et défi tactique.',keywords:'sailing performance simulateur sprint polaire vmg',detail:()=>CBPerformance.detail(),mount:el=>CBPerformance.mount(el)},
+ {route:'aboard/boat-master',title:'Technique du bateau',objective:'Moteur, électricité, entretien, documents.',keywords:'boat master mécanique maintenance batterie énergie inventaire',detail:()=>CBExpedition.detail('boat'),mount:el=>CBExpedition.mount(el,'boat')},
+ {route:'aboard/coach-studio',title:'Préparer ma question',objective:'Spécialité, niveau et durée avant le coach.',keywords:'ai coach studio parcours ia',detail:()=>CBExpedition.detail('coach'),mount:el=>CBExpedition.mount(el,'coach')},
+ {route:'learn/ocean-life',title:'Vie en mer',objective:'Océans, découvertes et loisirs.',keywords:'ocean life cétacés plancton marée courants loisirs',detail:()=>CBExpedition.detail('ocean'),mount:el=>CBExpedition.mount(el,'ocean')},
+ {route:'aboard/securite-bord',title:'Fiche sécurité du bateau',objective:'Où est le matériel, quoi dire à la VHF.',keywords:'mmsi indicatif mayday détresse '+CBSecuriteData.groups.map(g=>g[0]+' '+g[1].map(i=>i[1]).join(' ')).join(' '),detail:()=>CBSecurite.detail(),mount:el=>CBSecurite.mount(el)},
+ {route:'profile/account',title:'Mon compte',objective:'Connexion et synchronisation.',keywords:'compte connexion mot de passe email synchro',detail:()=>CBAccount.detail(),mount:el=>CBAccount.mount(el)},
+ {route:'profile/favorites',title:'Mes raccourcis',objective:'Choisir et ordonner.',keywords:'étoile favoris accueil',detail:()=>prefs.favorites.length?prefs.favorites.length+' choisi'+(prefs.favorites.length>1?'s':''):''},
+ {route:'profile/settings',title:'Réglages',objective:'Thème et type de bateau.',keywords:'thème sombre clair cockpit apparence mono cata préférences'},
+ {route:'profile/offline',title:'Hors ligne et sauvegardes',objective:'Préparer, exporter ou restaurer.',keywords:'cache sauvegarde export exporter import restaurer données avion'},
+ {href:'/installer/index.html?partage',group:'profile',title:'Partager l’app',objective:'QR code et installation sur iPhone.',keywords:'installer qr code écran accueil'}
+].map(x=>({...x,group:x.group||x.route.split('/')[0],href:x.href||'#/'+x.route}));
+const pageBy=new Map(pages.filter(x=>x.route).map(x=>[x.route,x]));
+// Outils ouverts en un geste depuis À bord, l'accueil et la recherche.
+const tools=[
+ {id:'chrono',title:'Chrono de départ',bord:'chrono',keywords:'chronomètre régate compte à rebours',svg:'<circle cx="12" cy="14" r="8"/><path d="M12 14V9M9 2h6"/>'},
+ {id:'compas',title:'Compas',bord:'cap',keywords:'cap boussole',svg:'<circle cx="12" cy="12" r="9"/><path d="m16 8-2 6-6 2 2-6z"/>'},
+ {id:'checklists',title:'Check-lists vocales',bord:'ck',keywords:'checklist check-list liste vérifications appareillage voix',svg:'<path d="m3 6 2 2 3-4M3 16l2 2 3-4M12 6h9M12 17h9"/>'},
+ {id:'mob',title:'Homme à la mer',href:'#/aboard/securite',target:'hTabs',keywords:'mob chute urgence',svg:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="m5.6 5.6 3.6 3.6m5.6 5.6 3.6 3.6m0-12.8-3.6 3.6m-5.6 5.6-3.6 3.6"/>'},
+ {id:'urgence',title:'Numéros d’urgence',href:'#/aboard/securite',target:'urgNum',keywords:'vhf canal 16 196 cross secours téléphone appel',svg:'<path d="M5 3h4l2 5-3 2a12 12 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2z"/>'},
+ {id:'fiche-secu',title:'Fiche sécurité',href:'#/aboard/securite-bord',keywords:'',svg:'<path d="M6 3h9l4 4v14H6zM9 12h7M9 16h7"/>'}
+];
+// Rangement des onglets : chaque module et chaque page n'apparaît qu'une fois.
+const layout={
+ learn:[['Réviser',['learn/academy']],['Fondamentaux',['allures','bases','reglages','vent']],['Manœuvres',['manoeuvres','voilure','mouillage','port','noeuds']],['Navigation',['cap','permis']],['Météo et mer',['meteo','culture','learn/ocean-life']]],
+ practice:[['S’évaluer',['quiz','scenarios','tempete']],['Simuler',['regate','practice/performance','vr']],['Jouer',['jeux','ouvent','escape','armateur']]],
+ aboard:[['Sécurité',['securite','fiche']],['Traversée et bateau',['traversee','aboard/boat-master']],['Aide',['assistant','photo','aboard/coach-studio']]],
+ profile:[['Progression',['livret','profile/favorites','bateau']],['Compte et données',['profile/account','profile/offline']],['App',['profile/settings','partager']]]
+};
+// Tout ce qui peut recevoir une étoile : modules, ateliers et outils. L'identifiant est celui enregistré dans voile-ui.
+const starred=x=>x.route&&x.group!=='profile';
+const pins=new Map([
+ ...catalog.map(m=>[m.id,{title:m.title,group:m.group,attrs:()=>'href="'+path(m.id)+'"',text:()=>m.objective}]),
+ ...pages.filter(starred).map(x=>[x.route,{title:x.title,group:x.group,attrs:()=>'href="'+x.href+'"',text:()=>x.detail?.()||x.objective}]),
+ ...tools.filter(t=>t.keywords).map(t=>['outil:'+t.id,{title:t.title,group:'aboard',svg:t.svg,attrs:()=>toolAttrs(t),text:()=>'Outil À bord'}])
+]);
+const DEFAUT=['outil:chrono','outil:mob','quiz','permis'],SUR_ACCUEIL=6;
 const path=id=>{const m=byId.get(id);return m?'#/'+m.group+'/'+m.id:'#/home';};
-const navs=[['home','Accueil','<path d="M3 11 12 3l9 8v10H5V11m4 10v-7h6v7"/>'],['learn','Cours','<path d="M3 5h7l2 2 2-2h7v15h-7l-2 2-2-2H3zM12 7v15"/>'],['practice','Pratique','<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 6-7"/>'],['aboard','À bord','<circle cx="12" cy="12" r="9"/><path d="m16 8-2 6-6 2 2-6z"/>'],['profile','Livret','<path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h4"/>']];
+const navs=[['home','Accueil','<path d="M3 11 12 3l9 8v10H5V11m4 10v-7h6v7"/>'],['learn','Cours','<path d="M3 5h7l2 2 2-2h7v15h-7l-2 2-2-2H3zM12 7v15"/>'],['practice','Pratique','<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 6-7"/>'],['aboard','À bord','<circle cx="12" cy="12" r="9"/><path d="m16 8-2 6-6 2 2-6z"/>'],['profile','Profil','<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/>']];
 let prefs=read('ui',{theme:'auto',last:null,favorites:[]});
 if(!prefs||typeof prefs!=='object'||Array.isArray(prefs))prefs={};
-prefs={theme:['auto','light','dark','cockpit'].includes(prefs.theme)?prefs.theme:'auto',last:byId.has(prefs.last)?prefs.last:null,favorites:Array.isArray(prefs.favorites)?[...new Set(prefs.favorites.filter(id=>byId.has(id)))]:[]};
-let active=null,route='home',lastMain='home',query='',filter='all',onlyFavorites=false;
+prefs={theme:['auto','light','dark','cockpit'].includes(prefs.theme)?prefs.theme:'auto',last:byId.has(prefs.last)?prefs.last:null,favorites:Array.isArray(prefs.favorites)?[...new Set(prefs.favorites.filter(id=>pins.has(id)))]:[]};
+let active=null,route='',lastMain='home',query='',filter='all',onlyFavorites=false,chip='Tout',target=null,entry=null;
+// Positions de défilement : par entrée d'historique (retour) et par page (listes).
+const scrolls=new Map();
 let activity=read('activity',[]);if(!Array.isArray(activity))activity=[];
 const root=document.documentElement;
 const head=document.createElement('header');head.className='cb-head';head.innerHTML='<a class="cb-brand" href="#/home"><img src="brand/rope-horizon.png" alt=""><strong>CHOQUE&amp;BORDE</strong></a><span class="cb-spacer"></span><a class="cb-action" href="#/search" aria-label="Recherche globale"><svg class="cb-search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><span class="cb-search-label">Recherche</span></a>';
@@ -68,25 +109,26 @@ const page=document.createElement('main');page.className='cb-page';page.id='cb-p
 const context=document.createElement('div');context.className='cb-page cb-context';context.id='cb-context';context.hidden=true;
 const foot=document.querySelector('footer');
 const debrief=document.createElement('aside');debrief.className='cb-page';debrief.id='cb-debrief';debrief.hidden=true;foot.before(debrief);
-document.body.prepend(head,nav,page,context);
+const after=document.createElement('aside');after.className='cb-page cb-after';after.id='cb-after';after.setAttribute('aria-label','Pour continuer');after.hidden=true;foot.before(after);
+document.body.prepend(head,nav,context,page);
+// Sans compte, l'onglet invite à se connecter ; la page garde le nom « Profil » et tous ses contenus.
+const invite=()=>!CBAccount.status().account;
+function profileTab(){const t=nav.querySelector('[data-cb-tab=profile]').lastChild,n=invite()?'Connecter':'Profil';if(t.data!==n)t.data=n;}
 const save=()=>write('ui',prefs);
 function theme(t){prefs.theme=t;if(t==='auto')delete root.dataset.theme;else root.dataset.theme=t;save();}
 if(prefs.theme!=='auto')root.dataset.theme=prefs.theme;else delete root.dataset.theme;
-const tile=(m)=>'<article class="cb-card"><a class="cb-card-link" href="'+path(m.id)+'"><small>'+esc(m.category)+' · '+esc(m.level)+'</small><h3>'+esc(m.title)+'</h3><p>'+esc(m.objective)+'</p><small>'+((read('vus',{})||{})[m.id]?'Consulté':'À découvrir')+'</small></a><button type="button" class="cb-star" data-fav="'+m.id+'" aria-pressed="'+prefs.favorites.includes(m.id)+'" aria-label="'+(prefs.favorites.includes(m.id)?'Retirer des favoris : ':'Ajouter aux favoris : ')+esc(m.title)+'">'+(prefs.favorites.includes(m.id)?'★':'☆')+'</button></article>';
-const universeIcon=(name)=>{
- const shapes={
- academy:'<path d="M3 5h7l2 2 2-2h7v15h-7l-2 2-2-2H3zM12 7v15"/>',
- performance:'<path d="M3 7h12a3 3 0 1 0-3-3M3 12h16a3 3 0 1 1-3 3M3 17h8"/>',
- boat:'<path d="M12 2v17M8 5h8M3 12v4c0 3 4 5 9 5s9-2 9-5v-4M3 12l-2 2m20-2 2 2"/><circle cx="12" cy="3" r="2"/>',
- coach:'<path d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H10l-6 4v-4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM7 8h10M7 12h7"/>',
- explorer:'<circle cx="12" cy="12" r="10"/><path d="m16 8-2 6-6 2 2-6z"/>',
- ocean:'<path d="M2 7q5-4 10 0t10 0M2 12q5-4 10 0t10 0M2 17q5-4 10 0t10 0"/>'
- };
- return '<span class="cb-universe-icon" aria-hidden="true"><svg viewBox="0 0 24 24">'+shapes[name]+'</svg></span>';
-};
-const universeTile=(html,key)=>html.replace('<article class="cb-card','<article data-universe="'+key+'" class="cb-card').replace('<small>',universeIcon(key)+'<small>');
-const explorerTile=()=>universeTile('<article class="cb-card"><a class="cb-card-link" href="#/aboard/traversee"><small>Traversée & journal</small><h3>Ocean Explorer</h3><p>Préparer ton parcours et ton carnet de bord</p></a></article>','explorer');
-const grid=ms=>'<div class="cb-grid">'+ms.map(tile).join('')+'</div>';
+const starLabel=id=>(prefs.favorites.includes(id)?'Retirer des raccourcis : ':'Ajouter aux raccourcis : ')+pins.get(id).title;
+const starButton=id=>'<button type="button" class="cb-star" data-fav="'+id+'" aria-pressed="'+prefs.favorites.includes(id)+'" aria-label="'+esc(starLabel(id))+'">'+(prefs.favorites.includes(id)?'★':'☆')+'</button>';
+const icon=svg=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+svg+'</svg>';
+const line=(attrs,title,text,extra='',seen=false)=>'<div class="cb-row"><a class="cb-card-link" '+attrs+'><b>'+esc(title)+(seen?' <span class="cb-seen" role="img" aria-label="Consulté">✓</span>':'')+'</b><small'+(attrs.includes('profile/offline')?' id="cb-cache-summary"':'')+'>'+esc(text)+'</small></a>'+extra+'</div>';
+const row=m=>line('href="'+path(m.id)+'"',m.title,m.objective,starButton(m.id),!!(read('vus',{})||{})[m.id]);
+const pageRow=x=>line('href="'+x.href+'"',x.title,x.detail?.()||x.objective,starred(x)?starButton(x.route):'');
+const toolAttrs=t=>t.bord?'href="#/aboard/abord" data-tool="'+t.bord+'"':'href="'+t.href+'"'+(t.target?' data-target="'+t.target+'"':'');
+const toolRow=t=>line(toolAttrs(t),t.title,'Outil À bord',starButton('outil:'+t.id));
+const pinTile=id=>{const x=pins.get(id);return '<a class="cb-tool" '+x.attrs()+'>'+icon(x.svg||navs.find(n=>n[0]===x.group)[2])+'<span>'+esc(x.title)+'</span></a>';};
+const toolTile=t=>'<a class="cb-tool" '+toolAttrs(t)+'>'+icon(t.svg)+'<span>'+esc(t.title)+'</span></a>';
+const item=id=>byId.has(id)?row(byId.get(id)):pageRow(pageBy.get(id)||pages.find(x=>!x.route));
+const list=rows=>'<div class="cb-list">'+rows.join('')+'</div>';
 function drawDebrief(){
  const m=byId.get(active);
  if(!m||m.group!=='practice'){debrief.hidden=true;return;}
@@ -96,7 +138,7 @@ function drawDebrief(){
    if(Number.isFinite(last.score)&&Number.isFinite(last.total))html+='<p>Score : '+last.score+' / '+last.total+' · '+last.errors+' erreurs</p>';
    else if(Number.isFinite(last.xp))html+='<p>+'+last.xp+' XP (jeu / activité, pas une compétence certifiée)</p>';
    if(last.explanation)html+='<p>'+esc(last.explanation)+'</p>';
- }else html+='<p>Le résultat apparaîtra après une activité terminée. Les explications détaillées restent dans le moteur historique.</p>';
+ }else html+='<p>Le résultat apparaîtra après une activité terminée. Les explications détaillées restent dans l’activité.</p>';
  html+='<a class="cb-secondary" href="'+path(m.related)+'">Revoir : '+esc(byId.get(m.related).title)+'</a></div></div>';debrief.innerHTML=html;
 }
 document.addEventListener('cb-activity',e=>{
@@ -117,28 +159,44 @@ function voyageCard(){
 }
 function home(){
  const s=snapshot(),next=byId.get(prefs.last)||catalog.find(m=>m.group==='learn'&&!read('vus',{})[m.id])||catalog[0];
- return '<div class="cb-eyebrow">Mon espace de formation</div><h1>À ton rythme, à bord.</h1>'+CBAccount.reminder()+'<div class="cb-hero cb-home-hero"><div class="cb-hero-content"><div class="cb-eyebrow">'+(prefs.last?'Reprendre ma formation':'Commencer ma formation')+'</div><h2>'+esc(next.title)+'</h2><p>'+esc(next.objective)+'</p><div class="cb-progress" role="progressbar" aria-label="Modules consultés" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+s.pct+'"><i style="width:'+s.pct+'%"></i></div><p>'+s.count+' / '+s.total+' modules consultés · '+s.pct+' %</p><p><small>La consultation ne constitue pas une compétence acquise.</small></p><a class="cb-primary" href="'+path(next.id)+'">'+(prefs.last?'Reprendre':'Commencer')+'</a></div><div class="cb-hero-art" aria-hidden="true"></div></div><h2 class="cb-home-heading">Mes univers</h2><div class="cb-grid cb-universes">'+universeTile(CBAcademy.tile(),'academy')+universeTile(CBPerformance.tile(),'performance')+universeTile(CBExpedition.tile('boat'),'boat')+universeTile(CBExpedition.tile('coach'),'coach')+explorerTile()+universeTile(CBExpedition.tile('ocean'),'ocean')+'</div><h2 class="cb-home-heading">Accès rapides</h2><div class="cb-grid cb-quick-grid"><article class="cb-card"><a class="cb-card-link" href="#/practice"><small>Entraînement</small><h3>Pratiquer</h3><p>'+s.mastered+(s.questions?'/'+s.questions:'')+' questions maîtrisées</p></a></article><article class="cb-card"><a class="cb-card-link" href="#/aboard"><small>Outils</small><h3>À bord</h3><p>Compas, chrono, fiches et sécurité</p></a></article><article class="cb-card"><a class="cb-card-link" href="#/profile/livret"><small>Livret</small><h3>'+s.badges+' badges · '+s.xp+' XP</h3><p>Résultats historiques, distincts de la maîtrise.</p></a></article><article class="cb-card"><a class="cb-card-link" href="#/profile/offline"><small>Préparation</small><h3>Hors ligne</h3><p id="cb-cache-summary">État du cache à vérifier</p></a></article></div>'+voyageCard()+(prefs.favorites.length?'<h2>Mes favoris</h2>'+grid(prefs.favorites.map(id=>byId.get(id))):'');
+ const choisis=prefs.favorites.length?prefs.favorites:DEFAUT;
+ return '<h1>À ton rythme, à bord.</h1>'+CBAccount.reminder()+'<div class="cb-hero cb-home-hero"><div class="cb-hero-content"><div class="cb-eyebrow">'+(prefs.last?'Reprendre ma formation':'Commencer ma formation')+'</div><h2>'+esc(next.title)+'</h2><div class="cb-progress" role="progressbar" aria-label="Modules consultés" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+s.pct+'"><i style="width:'+s.pct+'%"></i></div><p>'+s.count+' / '+s.total+' modules consultés</p></div><a class="cb-primary" href="'+path(next.id)+'">'+(prefs.last?'Reprendre':'Commencer')+'</a></div>'+voyageCard()+'<div class="cb-heading-row"><h2 class="cb-home-heading">Mes raccourcis</h2><a class="cb-secondary" href="#/profile/favorites" aria-label="'+(prefs.favorites.length?'Modifier':'Choisir')+' mes raccourcis">'+(prefs.favorites.length>SUR_ACCUEIL?'Tous ('+prefs.favorites.length+')':prefs.favorites.length?'Modifier':'Choisir')+'</a></div><div class="cb-tools cb-quick">'+choisis.slice(0,SUR_ACCUEIL).map(pinTile).join('')+'</div><h2 class="cb-home-heading">Ateliers</h2><div class="cb-ateliers">'+list(['learn/academy','practice/performance','aboard/boat-master','traversee','learn/ocean-life','aboard/coach-studio'].map(item))+'</div>';
+}
+function pinsPage(){
+ const ids=prefs.favorites,visuel=x=>x.svg||navs.find(n=>n[0]===x.group)[2];
+ const move=(id,d,off)=>'<button type="button" data-move="'+id+'" data-dir="'+d+'"'+(off?' disabled':'')+' aria-label="'+(d<0?'Avancer : ':'Reculer : ')+esc(pins.get(id).title)+'">'+icon(d<0?'<path d="m14 6-6 6 6 6"/>':'<path d="m10 6 6 6-6 6"/>')+'</button>';
+ const card=(id,bar)=>{const x=pins.get(id);return '<div class="cb-pin"><a '+x.attrs()+'>'+icon(visuel(x)).replace('<svg','<svg class="cb-pin-icon"')+'<b>'+esc(x.title)+'</b><small>'+esc(groups.find(g=>g.id===x.group).label)+'</small></a><div class="cb-pin-bar">'+bar+'</div></div>';};
+ const choisi=id=>{const i=ids.indexOf(id);return card(id,move(id,-1,!i)+starButton(id)+move(id,1,i===ids.length-1));};
+ const bloc=(t,cartes)=>cartes.length?'<h2>'+t+'</h2><div class="cb-pins">'+cartes.join('')+'</div>':'';
+ const reste=tools.filter(t=>t.keywords&&!ids.includes('outil:'+t.id)).map(t=>'outil:'+t.id);
+ return '<h1>Mes raccourcis</h1><p class="mut">Touche l’étoile d’un cours, d’un atelier ou d’un outil pour l’ajouter ici. Les flèches changent l’ordre.</p>'+CBAccount.reminder()
+  +(ids.length?'<div class="cb-ordre">'+bloc('Sur l’accueil',ids.slice(0,SUR_ACCUEIL).map(choisi))+bloc('Les suivants',ids.slice(SUR_ACCUEIL).map(choisi))+'</div>':'<p>Aucun raccourci choisi : l’accueil en propose quatre.</p>')
+  +bloc('Ajouter un outil',reste.map(id=>card(id,'<button type="button" class="cb-add" data-fav="'+id+'" aria-pressed="false" aria-label="'+esc(starLabel(id))+'">☆ Ajouter</button>')));
 }
 function groupPage(id){
- const g=groups.find(g=>g.id===id);
- let result='<div class="cb-eyebrow">Bibliothèque</div><h1>'+g.label+'</h1><p class="mut">'+g.desc+'</p>';
- if(id==='learn'||id==='profile')result+='<div class="cb-grid">'+universeTile(CBAcademy.tile(),'academy')+'</div>';
- if(id==='aboard')result+='<div class="cb-grid">'+universeTile(CBExpedition.tile('boat'),'boat')+universeTile(CBExpedition.tile('coach'),'coach')+explorerTile()+'</div>';
- if(id==='learn')result+='<div class="cb-grid">'+universeTile(CBExpedition.tile('ocean'),'ocean')+'</div>';
- if(id==='practice')result+='<div class="cb-grid">'+universeTile(CBPerformance.tile(),'performance')+'</div>';
- if(id==='profile')result+=CBAccount.reminder()+'<div class="cb-grid">'+CBAccount.tile()+'<article class="cb-card"><a class="cb-card-link" href="/installer/index.html?partage"><h3>Partager l’app</h3><p>QR code et étapes d’installation sur iPhone</p></a></article><article class="cb-card"><a class="cb-card-link" href="#/profile/favorites"><h3>Mes favoris</h3><p>'+prefs.favorites.length+' modules enregistrés</p></a></article><article class="cb-card"><a class="cb-card-link" href="#/profile/settings"><h3>Réglages</h3><p>Thème, type de bateau</p></a></article><article class="cb-card"><a class="cb-card-link" href="#/profile/offline"><h3>Hors ligne et sauvegardes</h3><p>Préparer le cache, exporter ou restaurer</p></a></article></div>';
- const items=catalog.filter(m=>m.group===id);
- for(const cat of [...new Set(items.map(m=>m.category))])result+='<h2>'+esc(cat)+'</h2>'+grid(items.filter(m=>m.category===cat));
- return result;
+ const all=layout[id],parts=id==='profile'&&invite()?[all[1],all[0],all[2]]:all,shown=id==='learn'&&chip!=='Tout'?parts.filter(x=>x[0]===chip):parts;
+ return '<h1>'+groups.find(g=>g.id===id).label+'</h1>'+(id==='profile'?CBAccount.reminder():'')
+  +(id==='learn'?'<div class="cb-chips" role="group" aria-label="Filtrer par thème">'+['Tout',...parts.map(x=>x[0])].map(c=>'<button type="button" data-chip="'+c+'" aria-pressed="'+(c===chip)+'">'+c+'</button>').join('')+'</div>':'')
+  +(id==='aboard'?'<div class="cb-tools">'+tools.map(toolTile).join('')+'</div>':'')
+  +shown.map(([t,ids])=>'<h2>'+t+'</h2>'+list(ids.map(item))).join('');
 }
 function searchPage(){
- return '<div class="cb-search"><h1>Recherche globale</h1><p class="mut">Recherche locale dans les titres, textes visibles et mots-clés des modules pédagogiques et outils locaux (hors notes et données personnelles). Pas d’appel réseau.</p><label for="cb-query">Rechercher un cours, un terme ou un outil</label><input id="cb-query" type="search" value="'+esc(query)+'" placeholder="nœud, vent apparent, mouillage…"><label for="cb-filter">Catégorie</label><select id="cb-filter"><option value="all">Toutes</option>'+groups.map(g=>'<option value="'+g.id+'"'+(filter===g.id?' selected':'')+'>'+g.label+'</option>').join('')+'</select><label class="row"><input type="checkbox" id="cb-only-fav" '+(onlyFavorites?'checked':'')+'> Favoris uniquement</label><p id="cb-results-count" role="status"></p><div id="cb-results"></div></div>';
+ return '<div class="cb-search"><h1>Recherche</h1><label for="cb-query">Un cours, un terme, un outil ou un réglage</label><input id="cb-query" type="search" enterkeyhint="search" autocomplete="off" value="'+esc(query)+'" placeholder="nœud, chrono, MMSI…"><div class="cb-filters"><label for="cb-filter" class="cb-hide">Onglet</label><select id="cb-filter"><option value="all">Tous les onglets</option>'+groups.map(g=>'<option value="'+g.id+'"'+(filter===g.id?' selected':'')+'>'+g.label+'</option>').join('')+'</select><label class="row"><input type="checkbox" id="cb-only-fav" '+(onlyFavorites?'checked':'')+'> Raccourcis</label></div><p id="cb-results-count" role="status"></p><div id="cb-results"></div></div>';
 }
+const searchable=[
+ ...catalog.map(m=>({title:m.title,keywords:m.keywords,text:m.text,group:m.group,fav:m.id,html:()=>row(m)})),
+ ...pages.map(x=>({title:x.title,keywords:x.keywords,text:normalize(x.title+' '+x.objective+' '+x.keywords),group:x.group,fav:starred(x)&&x.route,html:()=>pageRow(x)})),
+ ...tools.filter(t=>t.keywords).map(t=>({title:t.title,keywords:t.keywords,text:normalize(t.title+' '+t.keywords),group:'aboard',fav:'outil:'+t.id,html:()=>toolRow(t)}))
+];
 function results(){
  const words=normalize(query).split(' ').filter(Boolean);
- const matches=catalog.filter(m=>(filter==='all'||filter===m.group)&&(!onlyFavorites||prefs.favorites.includes(m.id))&&words.every(w=>m.text.includes(w))).map(m=>({m,score:words.reduce((n,w)=>n+(normalize(m.title).includes(w)?8:0)+(normalize(m.keywords).includes(w)?4:0)+1,0)})).sort((a,b)=>b.score-a.score).map(x=>x.m);
+ if(!words.length&&filter==='all'&&!onlyFavorites){
+  $('cb-results-count').textContent='Souvent utile';
+  $('cb-results').innerHTML=list(['aboard/securite-bord','permis','noeuds','meteo','quiz'].map(item));return;
+ }
+ const matches=searchable.filter(m=>(filter==='all'||filter===m.group)&&(!onlyFavorites||m.fav&&prefs.favorites.includes(m.fav))&&words.every(w=>m.text.includes(w))).map(m=>({m,score:words.reduce((n,w)=>n+(normalize(m.title).includes(w)?8:0)+(normalize(m.keywords).includes(w)?4:0)+1,words.length>1&&normalize(m.title+' | '+m.keywords).includes(words.join(' '))?20:0)})).sort((a,b)=>b.score-a.score).map(x=>x.m);
  $('cb-results-count').textContent=matches.length+' résultat'+(matches.length===1?'':'s');
- $('cb-results').innerHTML=matches.length?grid(matches):'<p>Aucun résultat. Essaie un terme plus court ou modifie les filtres.</p>';
+ $('cb-results').innerHTML=matches.length?list(matches.map(m=>m.html())):'<p>Aucun résultat. Essaie un terme plus court ou modifie les filtres.</p>';
 }
 function settings(){
  return '<div class="cb-settings"><h1>Réglages</h1><label for="cb-theme">Apparence</label><select id="cb-theme">'+[['auto','Système'],['light','Clair'],['dark','Sombre'],['cockpit','Cockpit contrasté']].map(([id,t])=>'<option value="'+id+'"'+(prefs.theme===id?' selected':'')+'>'+t+'</option>').join('')+'</select><h2 style="margin-top:24px">Type de bateau</h2><div id="cb-boat-slot"></div><p class="mut">Le type de bateau est partagé avec les modules historiques. Le cockpit instrumental reste accessible depuis À bord.</p><p><a class="cb-secondary" href="#/profile/bateau">Ouvrir le profil bateau</a></p><h2>Version 2.1.0 · recette visuelle</h2><p class="mut">Support pédagogique, non validé pour la navigation réelle.</p><p><a class="cb-secondary" href="?ui=legacy">Ouvrir l’interface historique</a></p><p><a href="/v1/">Consulter le prototype initial (illustratif)</a> · <a href="/v1/identity.html">Atelier graphique</a></p></div>';
@@ -152,63 +210,86 @@ function parse(){
  const h=location.hash.slice(1).replace(/^\/+/,'');
  if(!h||h==='accueil'||h==='home')return 'home';
  if(byId.has(h))return byId.get(h).group+'/'+h;
- if(['learn','practice','aboard','profile','search','profile/favorites','profile/settings','profile/offline','profile/account','learn/academy','practice/performance','aboard/boat-master','aboard/coach-studio','learn/ocean-life'].includes(h))return h;
+ if(h==='search'||layout[h]||pageBy.has(h))return h;
  const [g,id]=h.split('/');
  if(h.split('/').length===2&&byId.get(id)?.group===g)return h;
  return 'not-found';
 }
 function stop(id){if(!id)return;document.dispatchEvent(new CustomEvent('cb-view-leave',{detail:{id}}));}
+const isList=r=>r==='home'||r==='search'||r==='profile/favorites'||!!layout[r];
+// Chaque entrée d'historique reçoit une clé : si elle en a déjà une, on y revient et on rend sa position.
+function remember(next){
+ if(route){scrolls.set(route,scrollY);if(entry)scrolls.set(entry,scrollY);}
+ const known=history.state?.cb;
+ if(known){entry=known;return scrolls.get(known)??0;}
+ entry='e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+ history.replaceState({...history.state,cb:entry},'');
+ return isList(next)?scrolls.get(next)??0:0;
+}
 function render({focus=true}={}){
- const next=parse(),id=next.split('/')[1],m=byId.get(id);
+ const next=parse(),id=next.split('/')[1],m=byId.get(id),x=pageBy.get(next),top=focus||!route?remember(next):null,goal=target;target=null;
  if(active&&active!==m?.id)stop(active);
  if(originalSeg.parentElement!==$('nav'))$('nav').append(originalSeg);
  active=m?.id||null;route=next;page.dataset.route=next;
- const tab=next.split('/')[0];
+ const tab=next.split('/')[0];profileTab();
  if(navs.some(n=>n[0]===tab))lastMain=tab;
  for(const a of nav.querySelectorAll('a')){if(a.dataset.cbTab===(tab==='search'?lastMain:tab))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');}
  for(const s of sections)s.hidden=!(s.id==='accueil'&&next==='home'||s.id===m?.id);
- foot.hidden=next!=='profile/offline';context.hidden=!m;page.hidden=!!m;
+ foot.hidden=next!=='profile/offline';context.hidden=!m&&!x;page.hidden=!!m;after.hidden=true;after.innerHTML='';
+ if(m||x){const g=groups.find(g=>g.id===(m||x).group);context.innerHTML='<div class="cb-strip"><a class="cb-secondary cb-back" href="#/'+g.id+'">← '+esc(g.label)+'</a>'+(m?'<span class="cb-status">'+esc(m.level)+'</span>'+starButton(m.id):starred(x)?'<span class="cb-status"></span>'+starButton(x.route):'')+'</div>';}
  if(m){
    if(m.group==='learn'||m.group==='practice'){prefs.last=m.id;save();}
    window.CB?.visit?.(m.id);
-   context.innerHTML='<div class="cb-strip"><a class="cb-secondary" href="#/'+m.group+'">← '+esc(groups.find(g=>g.id===m.group).label)+'</a><button type="button" class="cb-star" data-fav="'+m.id+'" aria-label="Favori" aria-pressed="'+prefs.favorites.includes(m.id)+'">'+(prefs.favorites.includes(m.id)?'★':'☆')+'</button><span class="cb-status">'+esc(m.category)+' · '+esc(m.level)+'</span></div><p class="mut">'+esc(m.objective)+'</p>'+(m.related?'<p><a class="cb-secondary" href="'+path(m.related)+'">Activité liée : '+esc(byId.get(m.related).title)+'</a></p>':'');
+   const links=(m.related&&m.group!=='practice'?line('href="'+path(m.related)+'"',byId.get(m.related).title,'Activité liée'):'')+(m.id!=='assistant'&&window.CBCoach&&Object.hasOwn(window.CBCoachData.byId,m.id)?line('href="#/aboard/assistant" data-coach="'+m.id+'"','Question au Coach','À propos de ce module'):'');
+   if(links){after.innerHTML='<h2>Pour continuer</h2><div class="cb-list">'+links+'</div>';after.hidden=false;}
    if(m.id==='livret')context.insertAdjacentHTML('beforeend',CBAccount.reminder());
-   if(m.id!=='assistant'&&window.CBCoach&&Object.hasOwn(window.CBCoachData.byId,m.id)){const a=document.createElement('a');a.className='cb-secondary';a.href='#/aboard/assistant';a.textContent='Question au Coach';a.addEventListener('click',()=>CBCoach.setModule(m.id));context.append(a);}
    document.dispatchEvent(new CustomEvent('cb-view-enter',{detail:{id:m.id}}));
  }else if(next==='home')page.innerHTML=home();
- else if(next==='learn/academy')CBAcademy.mount(page);
- else if(next==='practice/performance')CBPerformance.mount(page);
- else if(next==='aboard/boat-master')CBExpedition.mount(page,'boat');
- else if(next==='aboard/coach-studio')CBExpedition.mount(page,'coach');
- else if(next==='learn/ocean-life')CBExpedition.mount(page,'ocean');
+ else if(x?.mount)x.mount(page);
  else if(next==='search'){page.innerHTML=searchPage();results();}
  else if(groups.some(g=>g.id===next))page.innerHTML=groupPage(next);
- else if(next==='profile/favorites')page.innerHTML='<h1>Mes favoris</h1>'+(prefs.favorites.length?grid(prefs.favorites.map(id=>byId.get(id))):'<p>Aucun favori. Utilise l’étoile d’un module pour le retrouver ici.</p>');
+ else if(next==='profile/favorites')page.innerHTML=pinsPage();
  else if(next==='profile/settings'){page.innerHTML=settings();$('cb-boat-slot').append(originalSeg);$('cb-theme').onchange=e=>theme(e.target.value);}
- else if(next==='profile/account')CBAccount.mount(page);
- else if(next==='profile/offline'){page.innerHTML='<h1>Préparation hors ligne</h1><p>Contrôler le cache et sauvegarder les données avant un départ.</p>';}
+ else if(next==='profile/offline'){page.innerHTML='<h1>Hors ligne et sauvegardes</h1><p>Contrôler le cache et sauvegarder les données avant un départ.</p>';}
  else page.innerHTML='<h1>Page introuvable</h1><p>Ce lien ne correspond à aucun module.</p><a class="cb-primary" href="#/home">Retour à l’accueil</a>';
- document.title=(m?.title||(next==='learn/academy'?'Academy':next==='practice/performance'?'Sailing Performance':next==='aboard/boat-master'?'Boat Master':next==='aboard/coach-studio'?'AI Coach':next==='learn/ocean-life'?'Ocean Life':next==='profile/account'?'Mon compte':null)||navs.find(n=>n[0]===next)?.[1]||'Choque&Borde')+' — Choque&Borde';
+ document.title=(m?.title||x?.title||(next==='search'?'Recherche':navs.find(n=>n[0]===next)?.[1])||'Choque&Borde')+' — Choque&Borde';
  cacheSummary();drawDebrief();
- if(focus){window.scrollTo(0,0);const h=(m?$(m.id):page).querySelector('h1,h2');if(h){h.tabIndex=-1;h.focus({preventScroll:true});}}
+ const to=goal&&$(goal);
+ if(to){to.scrollIntoView({block:'start'});const h=to.querySelector('h3')||to;h.tabIndex=-1;h.focus({preventScroll:true});}
+ else if(focus){window.scrollTo(0,top);const h=(m?$(m.id):page).querySelector('h1,h2');if(h){h.tabIndex=-1;h.focus({preventScroll:true});}}
 }
 function favorite(id){
- if(!byId.has(id))return;
+ if(!pins.has(id))return;
  prefs.favorites=prefs.favorites.includes(id)?prefs.favorites.filter(x=>x!==id):[...prefs.favorites,id];save();
- const selector='[data-fav="'+id+'"]';
  if(route==='search')results();
  else if(route==='home'||route==='profile/favorites')render({focus:false});
- for(const b of document.querySelectorAll(selector)){b.setAttribute('aria-pressed',String(prefs.favorites.includes(id)));b.textContent=prefs.favorites.includes(id)?'★':'☆';b.setAttribute('aria-label',(prefs.favorites.includes(id)?'Retirer des favoris : ':'Ajouter aux favoris : ')+byId.get(id).title);}
+ for(const b of document.querySelectorAll('[data-fav="'+id+'"]')){b.setAttribute('aria-pressed',String(prefs.favorites.includes(id)));b.textContent=prefs.favorites.includes(id)?'★':'☆';b.setAttribute('aria-label',starLabel(id));}
+ // La liste vient d'être redessinée : le focus reste sur l'étoile, ou va au titre si la ligne a disparu.
+ if(document.activeElement===document.body){const h=page.querySelector('[data-fav="'+id+'"]')||page.querySelector('h1');if(h){if(h.tagName==='H1')h.tabIndex=-1;h.focus({preventScroll:true});}}
 }
-document.addEventListener('click',e=>{const b=e.target.closest('[data-fav]');if(b){favorite(b.dataset.fav);return;}const a=e.target.closest('a[href^="#"]');if(!a||e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;const id=a.hash.slice(1);if(byId.has(id)||id==='accueil'){e.preventDefault();location.hash=id==='accueil'?'#/home':path(id);}});
+function reorder(id,d){
+ const a=prefs.favorites,i=a.indexOf(id),j=i+d;if(i<0||j<0||j>=a.length)return;
+ [a[i],a[j]]=[a[j],a[i]];save();render({focus:false});
+ const b=[...page.querySelectorAll('[data-move="'+id+'"]')];(b.find(x=>+x.dataset.dir===d&&!x.disabled)||b.find(x=>!x.disabled))?.focus({preventScroll:true});
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-fav]');if(b){favorite(b.dataset.fav);return;}const v=e.target.closest('[data-move]');if(v){reorder(v.dataset.move,+v.dataset.dir);return;}const c=e.target.closest('[data-chip]');if(c){chip=c.dataset.chip;render({focus:false});page.querySelector('[data-chip][aria-pressed=true]').focus({preventScroll:true});return;}const a=e.target.closest('a[href^="#"]');if(!a||e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+ if(a.dataset.tool&&window.CBBord){e.preventDefault();window.CB?.visit?.('abord');CBBord.open(a.dataset.tool);return;}
+ if(a.dataset.coach)CBCoach.setModule(a.dataset.coach);
+ target=a.dataset.target||null;
+ // Toucher l'onglet déjà ouvert remonte en haut de sa liste.
+ if(nav.contains(a)&&a.hash===location.hash){e.preventDefault();window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});return;}
+ // Rendu dans le geste même : sinon l'iPhone n'ouvre pas le clavier.
+ if(a.hash==='#/search'){e.preventDefault();if(route!=='search'){history.pushState(null,'','#/search');render();}const q=$('cb-query');q.focus({preventScroll:true});q.select();return;}
+const id=a.hash.slice(1);if(byId.has(id)||id==='accueil'){e.preventDefault();location.hash=id==='accueil'?'#/home':path(id);}});
 page.addEventListener('input',e=>{if(e.target.id==='cb-query'){query=e.target.value;results();}});
 page.addEventListener('change',e=>{if(e.target.id==='cb-filter'){filter=e.target.value;results();}if(e.target.id==='cb-only-fav'){onlyFavorites=e.target.checked;results();}});
 window.addEventListener('hashchange',()=>render());
-window.addEventListener('cb-storage-state',cacheSummary);
+window.addEventListener('cb-storage-state',()=>{cacheSummary();profileTab();});
 window.addEventListener('cb-offline-state',cacheSummary);
 window.addEventListener('online',cacheSummary);window.addEventListener('offline',cacheSummary);
 window.addEventListener('load',cacheSummary);
 root.classList.add('cb-app');
+history.scrollRestoration='manual';
 render({focus:false});
-window.CBShell={catalog,normalize,snapshot,route:()=>route,active:()=>active,render};
+window.CBShell={scrollOf:r=>scrolls.get(r),catalog,pages,tools,layout,pins,normalize,snapshot,route:()=>route,active:()=>active,render};
 })();

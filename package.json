@@ -19,6 +19,7 @@
     "test:explorer": "node tests/explorer.mjs",
     "test:performance": "node tests/performance.mjs",
     "test:expedition": "node tests/expedition.mjs",
+    "test:securite": "node tests/securite-bord.mjs",
     "test:visual": "node tests/visual-redesign.mjs",
     "test:account": "node tests/account.mjs",
     "test:installer": "node tests/installer.mjs",

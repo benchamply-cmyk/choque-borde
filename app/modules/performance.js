@@ -7,7 +7,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 let root=null,view='lab',review=null,notice='',lab={wind:12,target:'up',a:45,as:'foc',b:60,bs:'foc'},heading=45,sail='foc';
 function read(){const raw=CBStorage.read(key);return raw?D.validate(JSON.parse(raw)):D.empty();}
 function save(s){if(CBStorage.held())throw Error('Récupération des données en attente');D.validate(s);CBStorage.writeRaw(key,JSON.stringify(s));}
-function tile(){let detail='Polaires, VMG et défi tactique';try{const s=read();if(s.quiz.attempts)detail='Défi : '+s.quiz.best+'/'+D.cases.length+' · Sprint : '+fmt(s.sprint.best)+' pts';}catch{detail='Progression à récupérer';}return '<article class="cb-card"><a class="cb-card-link" href="#/practice/performance"><small>Simulateurs & défis</small><h3>Sailing Performance</h3><p>'+esc(detail)+'</p></a></article>';}
+function summary(){let detail='Polaires, VMG et défi tactique';try{const s=read();if(s.quiz.attempts)detail='Défi : '+s.quiz.best+'/'+D.cases.length+' · Sprint : '+fmt(s.sprint.best)+' pts';}catch{detail='Progression à récupérer';}return detail;}
 const button=(act,label,disabled=false,extra='')=>'<button type="button" class="cb-secondary" data-perf="'+act+'" '+extra+(disabled?' disabled':'')+'>'+label+'</button>';
 const select=(id,items,value)=>'<select id="'+id+'">'+items.map(([v,t])=>'<option value="'+v+'"'+(String(v)===String(value)?' selected':'')+'>'+t+'</option>').join('')+'</select>';
 const range=(id,min,max,step,value)=>'<input type="range" id="'+id+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+value+'">';
@@ -55,11 +55,11 @@ function sprintPreview(s){
 }
 function render(){
  if(!active())return;
- let state;try{state=read();}catch(e){root.innerHTML='<h1>Sailing Performance</h1><p role="alert">Données de jeu illisibles, aucun remplacement automatique.</p><a href="#/profile/offline">Sauvegardes</a>';return;}
- root.innerHTML='<div class="cb-eyebrow">Pratique hors ligne</div><h1>Sailing Performance</h1><p class="mut">Atelier de Simulation · bateau et conditions fictifs, sans prescription pour la navigation réelle.</p><div class="cb-perf-tabs" role="group" aria-label="Ateliers">'+[['lab','Laboratoire VMG'],['quiz','Défi polaire'],['sprint','Sprint tactique']].map(([id,t])=>'<button type="button" data-perf="view" data-view="'+id+'" aria-pressed="'+(view===id)+'">'+t+'</button>').join('')+'</div>'+(notice?'<p role="status">'+esc(notice)+'</p>':'')+(CBStorage.held()?'<p role="alert">Récupération en attente : sauvegarde des jeux bloquée. <a href="#/profile/offline">Ouvrir les sauvegardes</a>.</p>':'')+(view==='lab'?laboratory():view==='quiz'?challenge(state):sprint(state));
+ let state;try{state=read();}catch(e){root.innerHTML='<h1>Labo de vitesse</h1><p role="alert">Données de jeu illisibles, aucun remplacement automatique.</p><a href="#/profile/offline">Sauvegardes</a>';return;}
+ root.innerHTML='<div class="cb-eyebrow">Pratique hors ligne</div><h1>Labo de vitesse</h1><p class="mut">Atelier de Simulation · bateau et conditions fictifs, sans prescription pour la navigation réelle.</p><div class="cb-perf-tabs" role="group" aria-label="Ateliers">'+[['lab','Laboratoire VMG'],['quiz','Défi polaire'],['sprint','Sprint tactique']].map(([id,t])=>'<button type="button" data-perf="view" data-view="'+id+'" aria-pressed="'+(view===id)+'">'+t+'</button>').join('')+'</div>'+(notice?'<p role="status">'+esc(notice)+'</p>':'')+(CBStorage.held()?'<p role="alert">Récupération en attente : sauvegarde des jeux bloquée. <a href="#/profile/offline">Ouvrir les sauvegardes</a>.</p>':'')+(view==='lab'?laboratory():view==='quiz'?challenge(state):sprint(state));
  if(view==='lab')labResults();if(view==='sprint'){drawTrack(state);sprintPreview(state);}
 }
-async function mount(el){root=el;notice='';review=null;root.innerHTML='<h1>Sailing Performance</h1><p>Chargement…</p>';await CBStorage.ready;render();}
+async function mount(el){root=el;notice='';review=null;root.innerHTML='<h1>Labo de vitesse</h1><p>Chargement…</p>';await CBStorage.ready;render();}
 document.addEventListener('input',e=>{
  if(!active()||!root.contains(e.target))return;
  const id=e.target.id,v=e.target.value;
@@ -93,5 +93,5 @@ document.addEventListener('click',e=>{
  }catch(err){notice=err.message;render();}
 });
 window.addEventListener('cb-storage-state',()=>{if(CBStorage.held()&&active()&&root.querySelector('[data-perf=quiz-answer]:not([disabled]),[data-perf=sprint-move]:not([disabled]),[data-perf=quiz-reset]:not([disabled]),[data-perf=sprint-reset]:not([disabled])'))render();});
-window.CBPerformance={tile,mount};
+window.CBPerformance={detail:summary,mount};
 })();

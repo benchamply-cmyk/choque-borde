@@ -17,8 +17,8 @@ const noOverflow=async(page,label)=>{const s=await page.evaluate(()=>({w:documen
 try{
  for(const width of [320,390,768,1440]){
    const ctx=await browser.newContext({viewport:{width,height:844},acceptDownloads:true});const p=await ctx.newPage();p.on('pageerror',e=>errors.push(e.message));
-   await p.goto(base+'/');await ready(p);assert.equal(await p.locator('.cb-universes [data-universe]').count(),6);
-   assert.equal(await p.locator('.cb-universes [href="#/aboard/traversee"]').count(),1);assert.equal(await p.locator('[data-voyage-active]').count(),0);assert.equal(await p.locator('.cb-tabs a').count(),5);
+   await p.goto(base+'/');await ready(p);assert.equal(await p.locator('.cb-ateliers .cb-row').count(),6);
+   assert.equal(await p.locator('.cb-ateliers [href="#/aboard/traversee"]').count(),1);assert.equal(await p.locator('[data-voyage-active]').count(),0);assert.equal(await p.locator('.cb-tabs a').count(),5);
    for(const theme of ['light','dark','cockpit']){
      await route(p,'profile/settings');await p.selectOption('#cb-theme',theme);await route(p,'home');await noOverflow(p,width+' '+theme);
      assert.equal(await p.locator('html').getAttribute('data-theme'),theme);
@@ -38,8 +38,8 @@ try{
    const [download]=await Promise.all([p.waitForEvent('download'),p.locator('[data-download="7"]').click()]);assert.equal(download.suggestedFilename(),'choque-borde-logo-8.svg');
    assert.equal(await p.locator('#sizes .size').count(),3);
    if(process.env.CB_SCREENSHOTS&&width===390){await p.locator('[data-pal="0"]').click();await p.screenshot({path:process.env.CB_SCREENSHOTS+'/brand-390.png',fullPage:true});}
-   await ctx.setOffline(true);await p.goto(base+'/');await ready(p);assert.equal(await p.locator('.cb-universes [data-universe]').count(),6);
-   await ctx.close();console.log('✓ V2.1 : '+width+'px, trois thèmes, six univers, 8 logos, export SVG, hors ligne');
+   await ctx.setOffline(true);await p.goto(base+'/');await ready(p);assert.equal(await p.locator('.cb-ateliers .cb-row').count(),6);
+   await ctx.close();console.log('✓ V2.1 : '+width+'px, trois thèmes, six ateliers, 8 logos, export SVG, hors ligne');
  }
  assert.deepEqual(errors,[]);console.log('✓ Aucune erreur JavaScript');
 } finally { await browser.close(); await new Promise(r=>server.close(r)); }

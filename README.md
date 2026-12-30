@@ -8,13 +8,17 @@ Application PWA de formation d'équipier voile (mono/cata), installable et utili
 - V0.9 conservée sur la branche `archive/v0.9` (commit 16488fd74aae7111c996b08daafe4791feb995b5).
 - Ancien site de développement V2 : https://choquebordev2.netlify.app/ (projet Netlify choquebordev2, branche NEW-APP). Ne plus y saisir de données : son stockage est séparé de la production.
 - Code : app/ (HTML/CSS/JS, app/core pour le shell, le stockage et le hors ligne, app/modules pour les nouveaux espaces), netlify/functions/ (analyse photo, Coach, compteurs IA). Le secours visuel ?ui=legacy n'est pas un retour arrière de code.
-- Installation sur iPhone : https://choque-borde.netlify.app/installer/ (app/installer/index.html), page à partager avec QR code et étapes ; accès dans l’app par Livret > Partager l’app. Le QR code pointe toujours vers la production.
+- Installation sur iPhone : https://choque-borde.netlify.app/installer/ (app/installer/index.html), page à partager avec QR code et étapes ; accès dans l’app par Profil > Partager l’app. Le QR code pointe toujours vers la production.
 - Atelier graphique : /v1/identity.html ; prototype illustratif : /v1/.
 
 ## Contenu de la V2.1
 
 - 30 modules : les 27 de la V0.9 + météo, traversée, profil bateau. 6 univers, 5 onglets, recherche locale, favoris, préférences, thèmes (dont cockpit).
-- Espaces Academy (V1.1), Ocean Explorer (V1.2), Sailing Performance (V1.3), Boat Master (V1.4), AI Coach (V1.5), Ocean Life (V1.6).
+- Ateliers : Mes révisions (V1.1), Mode Traversée (V1.2), Labo de vitesse (V1.3), Technique du bateau (V1.4), Préparer ma question (V1.5), Vie en mer (V1.6).
+- Navigation : cinq onglets, listes compactes, outils d’À bord ouverts en un geste, recherche étendue aux ateliers, outils et réglages.
+- Raccourcis : étoile sur les cours, ateliers et outils ; les six premiers sur l’accueil, ordre au choix, synchronisés avec le compte.
+- Fiche sécurité du bateau (À bord) : emplacement du matériel, identité radio et appel de détresse prêt à lire. Saisie par l'équipage, hors ligne, synchronisée avec le compte. Dépôt et site publics : ne jamais y écrire les données d'un vrai bateau.
+- Hadock (/hadock/index.html, prototype sans lien depuis l'accueil) : diagnostics, journal, tâches et équipements du bord, hors ligne ; IA fermée en production. Voir docs/HADOCK-V0.1.md.
 - Refonte visuelle Ocean Academy × Performance, logo Rope Horizon, polices Barlow locales.
 - Historique des versions et recettes : docs/ (V1.0.1 à V2.1, REL-01-02, CB-01 à CB-11).
 
@@ -40,7 +44,10 @@ npm run test:expedition
 npm run test:visual
 npm run test:account
 npm run test:installer
+npm run test:securite
 npm run test:surveiller
+npm run test:hadock
+npm run test:hadock:ui
 ```
 
 Le test release extrait la V0.9 originale depuis Git : conserver son commit accessible (clone avec historique). Les tests navigateur sont Chromium, pas Safari iPhone. Les API IA sont simulées ou refusées sans appel fournisseur. En cas de changement app/, exécuter npm run offline:manifest puis node tools/offline-manifest.mjs --check. Netlify publie app/ et vérifie le manifeste au build. Aucun changement de nom de cache manuel : empreinte calculée à partir des assets et du worker. Les origines de preview, prototype et production ont des stockages distincts.

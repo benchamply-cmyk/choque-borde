@@ -1,4 +1,4 @@
-// Page « Installer l'app » : lien direct, partage depuis le Livret, application installée, hors ligne (Chromium).
+// Page « Installer l'app » : lien direct, partage depuis le Profil, application installée, hors ligne (Chromium).
 import {chromium} from 'playwright';
 import {createServer} from 'node:http';
 import {readFileSync,existsSync,statSync} from 'node:fs';
@@ -47,7 +47,7 @@ try{
   await check('Application installée : adresse d’installation renvoyée vers l’accueil',async()=>{
     const p=await open('/installer/',{init:installed});await p.waitForURL(base+'/index.html*');await p.waitForFunction(()=>window.CBShell);await p.context().close();
   });
-  await check('Livret > Partager l’app : QR code en premier, retour au Livret, y compris hors ligne',async()=>{
+  await check('Profil > Partager l’app : QR code en premier, retour au Profil, y compris hors ligne',async()=>{
     const p=await open('/#/profile',{init:installed});
     await p.waitForFunction(()=>window.CBOffline?.status()?.ready===true,null,{timeout:30000});
     await p.context().setOffline(true);
