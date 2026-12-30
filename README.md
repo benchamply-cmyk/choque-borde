@@ -18,7 +18,7 @@ Application PWA de formation d'équipier voile (mono/cata), installable et utili
 - Navigation : cinq onglets, listes compactes, outils d’À bord ouverts en un geste, recherche étendue aux ateliers, outils et réglages.
 - Raccourcis : étoile sur les cours, ateliers et outils ; les six premiers sur l’accueil, ordre au choix, synchronisés avec le compte.
 - Fiche sécurité du bateau (À bord) : emplacement du matériel, identité radio et appel de détresse prêt à lire. Saisie par l'équipage, hors ligne, synchronisée avec le compte. Dépôt et site publics : ne jamais y écrire les données d'un vrai bateau.
-- Hadock (/hadock/index.html, prototype sans lien depuis l'accueil) : diagnostics, journal, tâches et équipements du bord, hors ligne ; IA fermée en production. Voir docs/HADOCK-V0.1.md.
+- Hadock (/hadock/index.html, prototype, entrée dans Profil pour les comptes autorisés) : diagnostics, journal, tâches et équipements du bord, hors ligne ; IA réservée aux mêmes comptes. Voir docs/HADOCK-V0.1.md.
 - Refonte visuelle Ocean Academy × Performance, logo Rope Horizon, polices Barlow locales.
 - Historique des versions et recettes : docs/ (V1.0.1 à V2.1, REL-01-02, CB-01 à CB-11).
 

@@ -127,6 +127,7 @@ const server=createServer(async(req,res)=>{
   let path=new URL(req.url,'http://localhost').pathname,body='';for await(const c of req)body+=c;
   if(path.startsWith('/.netlify/identity')||path.startsWith('/api/'))calls++;
   if(path.startsWith('/.netlify/identity')){const [s,d]=identity(path.slice(18),req.method,body,req.headers);res.writeHead(s,{'Content-Type':typeof d==='string'?'text/html':'application/json'});res.end(typeof d==='string'?d:J(d));return;}
+  if(path==='/api/hadock'&&req.method==='GET'){const u=bearer(req.headers.authorization);res.writeHead(u?200:401,{'Content-Type':'application/json'});res.end(J(u?{autorise:u===users.get(captain)}:{error:'?'}));return;}
   if(path==='/api/progression'){
     const r=await handler(new Request('http://'+req.headers.host+req.url,{method:req.method,headers:req.headers,body:body||undefined}),prod);
     if(dropPut&&req.method==='PUT'){dropPut=false;req.socket.destroy();return;}
@@ -153,11 +154,25 @@ const logout=async p=>{await p.click('[data-do=logout]');await Promise.all([p.wa
 const gain=(p,n)=>p.evaluate(n=>CB.gain(n),n);
 const cloud=mail=>{const v=stores.get('progression').get('compte/'+users.get(mail).id);return v&&JSON.parse(v.raw).records;};
 const xp=async p=>(await raw(p,'voile-prog')).xp;
-const ben='ben@test.fr';
+const ben='ben@test.fr',captain='capitaine@test.fr';
 try{
   await check('Comptes non activés sur Netlify : message clair, aucun appel sans action',async()=>{
     enabled=false;const p=await device();assert.equal(calls,0);
     await login(p,ben);await p.waitForFunction(()=>/pas encore ouverts/.test(document.querySelector('[data-notice]').textContent));enabled=true;await p.context().close();
+  });
+  await check('Hadock dans le Profil : compte autorisé seulement, gardé hors ligne, retiré à la déconnexion',async()=>{
+    for(const mail of [captain,'equipier@test.fr'])users.set(mail,{id:randomUUID(),email:mail,password:'motdepasse-1',confirmed:true});
+    const link='#cb-page a[href="/hadock/index.html"]',known=p=>p.waitForFunction(()=>JSON.parse(localStorage.getItem('cb-account'))?.hadockAt);
+    const show=async p=>{await p.evaluate(()=>{location.hash='#/profile';});await p.waitForFunction(()=>CBShell.route()==='profile');};
+    const p=await device();await show(p);assert.equal(await p.locator(link).count(),0);
+    await p.evaluate(()=>{location.hash='#/profile/account';});await p.waitForSelector('[data-form]');
+    await login(p,captain);await known(p);await show(p);await p.waitForSelector(link);
+    await p.click(link);await p.waitForURL(/hadock/);await p.click('a.back');await p.waitForSelector(link);
+    await p.context().setOffline(true);await p.evaluate(()=>CBAccount.sync());await show(p);assert.equal(await p.locator(link).count(),1);
+    await p.context().setOffline(false);await p.evaluate(()=>{location.hash='#/profile/account';});await p.waitForSelector('[data-do=logout]');await logout(p);
+    await show(p);assert.equal(await p.locator(link).count(),0);await p.context().close();
+    const q=await device();await login(q,'equipier@test.fr');await known(q);await show(q);assert.equal(await q.locator(link).count(),0);await q.context().close();
+    stores.get('progression').clear(); // comptes propres à ce contrôle
   });
   const phone=await device({'voile-prog':prog(200,{assidu:5}),'voile-vus':{allures:1,vent:1},'voile-chat':[{role:'user',content:'secret'}]});
   await check('Inscription, confirmation par e-mail sans connexion automatique, reprise de la progression locale',async()=>{

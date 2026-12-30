@@ -17,6 +17,10 @@ assert.equal((await handler(req({...input,padding:'x'.repeat(50000)}))).status,4
 enabled=false;assert.equal((await handler(req())).status,503);
 const urgent=await handler(req({...input,messages:[{role:'user',content:'urgence'}]}));assert.equal((await urgent.json()).mode,'orientation');
 enabled=true;user=null;assert.equal((await handler(req())).status,401);user={id:'allowed-test'};allowed=false;assert.equal((await handler(req())).status,403);assert.equal(calls,1);
+// Accès : oui ou non pour le compte connecté, sans quota, sans appel et même IA fermée.
+{const get=()=>handler(new Request('https://hadock.test/api/hadock')),before=reservations;enabled=false;
+user=null;assert.equal((await get()).status,401);user={id:'allowed-test'};allowed=true;assert.deepEqual(await (await get()).json(),{autorise:true});
+allowed=false;assert.deepEqual(await (await get()).json(),{autorise:false});assert.deepEqual([calls,reservations],[1,before]);}
 let db=null,version=0;const store={async getWithMetadata(){return db?{data:structuredClone(db),etag:String(version)}:null;},async setJSON(k,v,opt){if(opt.onlyIfNew&&db||opt.onlyIfMatch&&opt.onlyIfMatch!==String(version))return {modified:false};db=structuredClone(v);version++;return {modified:true};}};
 const reserve=createReserve({getStore:()=>store,daily:2,monthly:3,globalDaily:3,now:()=>new Date('2026-12-26T12:00:00Z')});
 const rs=await Promise.all([reserve({id:'a'}),reserve({id:'a'}),reserve({id:'a'})]);assert.equal(rs.filter(r=>r.ok).length,2);assert.equal((await reserve({id:'b'})).ok,true);assert.equal((await reserve({id:'c'})).ok,false);

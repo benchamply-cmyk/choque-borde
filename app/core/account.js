@@ -142,8 +142,20 @@ function sync({apply=false}={}){
   if(running)return apply?running.then(()=>sync({apply})):running;
   clearTimeout(timer);timer=null;notify({busy:true,error:''});
   running=lock(()=>session()?cycle(apply):undefined).catch(e=>notify({error:e instanceof Failure?e.message:'Synchronisation interrompue. Ta progression reste sur l’appareil.'}))
-    .finally(()=>{running=null;notify({busy:false});banner();});
+    .finally(()=>{running=null;notify({busy:false});banner();lock(hadockAccess);});
   return running;
+}
+// Hadock dans le Profil : le serveur seul sait quel compte y a droit. La réponse reste dans la session, pour le hors ligne.
+async function hadockAccess(){
+  const s=session();if(!s?.refresh||s.choice||state.error||!navigator.onLine||Date.now()-(s.hadockAt||0)<3600000)return;
+  try{
+    const r=await request('/api/hadock',{headers:{Authorization:'Bearer '+await accessToken()},signal:AbortSignal.timeout(8000)});
+    if(!r.ok)return;
+    const hadock=(await r.json()).autorise===true;
+    if(session()?.uid!==s.uid)return;
+    patch({hadock,hadockAt:Date.now()});
+    if(hadock!==!!s.hadock)window.dispatchEvent(new Event('cb-account-access'));
+  }catch{/* sans réponse, l'accès connu reste affiché */}
 }
 function schedule(){if(!timer&&session()&&!session().choice)timer=setTimeout(()=>{timer=null;if(navigator.onLine)sync();},DELAY);}
 
@@ -308,5 +320,5 @@ window.addEventListener('load',async()=>{
   // Ouverture sur l'accueil, sans action de l'utilisateur : on peut appliquer et recharger sans rien interrompre.
   if(incoming&&!touched&&!location.search&&window.CBShell?.route()==='home'&&Date.now()-(get(EPOCH)||0)>60000)sync({apply:true});
 });
-window.CBAccount={mount,detail,reminder,sync,status:()=>({account:!!session()||CBStorage.mode()==='account',connected:!!session()?.refresh,incoming,...state})};
+window.CBAccount={mount,detail,reminder,sync,status:()=>({account:!!session()||CBStorage.mode()==='account',connected:!!session()?.refresh,hadock:!!session()?.hadock&&!session().choice,incoming,...state})};
 })();
