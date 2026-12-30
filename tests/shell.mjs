@@ -141,10 +141,12 @@ try{
    await ctx.setOffline(true);await p.reload();await ready(p);await go(p,'learn/noeuds');assert(await p.locator('#noeuds').isVisible());await go(p,'profile/favorites');assert(await p.locator('[href="#/learn/noeuds"]').isVisible());await go(p,'search');await p.fill('#cb-query','noeud');assert(await p.locator('#cb-results [href="#/learn/noeuds"]').count());await go(p,'profile/offline');assert(await p.locator('#offl').isVisible());await ctx.setOffline(false);
  });
  await ctx.close();
- for(const w of [320,390,768,1440]){
+ for(const w of [320,390,760,768,1000,1440]){
    const c=await b.newContext({viewport:{width:w,height:844}}),q=await c.newPage();q.on('pageerror',e=>errs.push(e.message));await q.goto(base+'/');await q.waitForFunction(()=>!!window.CBShell);
    await check('Responsive shell '+w+'px : accueil, catalogues, recherche, réglages',async()=>{
-     for(const r of ['home','learn','practice','aboard','profile','search','profile/settings','profile/offline','learn/allures','practice/regate','aboard/securite']){await go(q,r);const size=await q.evaluate(()=>({w:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));assert(size.scroll<=size.w+1,r+' '+JSON.stringify(size));}
+     const g=await q.evaluate(()=>{const n=document.querySelector('.cb-tabs').getBoundingClientRect(),h=document.querySelector('.cb-head').getBoundingClientRect(),f=[...document.querySelectorAll('.cb-tabs a')].map(a=>a.getBoundingClientRect());return {haut:n.top>=h.top&&n.bottom<=h.bottom,bas:Math.abs(n.bottom-innerHeight)<1,ligne:f.every(x=>x.top===f[0].top),marque:document.querySelector('.cb-brand').getBoundingClientRect().right<=f[0].left,loupe:f[4].right<=document.querySelector('.cb-action').getBoundingClientRect().left,gauche:getComputedStyle(document.body).paddingLeft};});
+     assert.equal(g.ligne,true);if(w>=760)assert.deepEqual([g.haut,g.marque,g.loupe,g.gauche],[true,true,true,'0px'],'menu dans la barre du haut');else assert(g.bas,'menu en bas sur téléphone');
+     for(const r of ['home','learn','practice','aboard','profile','search','profile/favorites','profile/settings','profile/offline','learn/allures','practice/regate','aboard/securite']){await go(q,r);const size=await q.evaluate(()=>({w:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));assert(size.scroll<=size.w+1,r+' '+JSON.stringify(size));}
    });
    await c.close();
  }
