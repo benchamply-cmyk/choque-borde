@@ -1,5 +1,5 @@
 // Choque&Borde CB-01. Cache immutable, vérifié, distinct par release.
-// Les anciennes vues restent sur leur worker jusqu'à fermeture de leurs onglets.
+// Une nouvelle version attend CB_UPDATE (ou la fermeture des onglets) ; chaque vue ouverte se recharge alors.
 importScripts('offline-manifest.js');
 const M=globalThis.CB_OFFLINE;
 const V='cb-offline-'+M.release;
@@ -30,7 +30,7 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
     }
     await c.put(manifestURL,new Response(manifestBody,{headers:{'Content-Type':'text/javascript; charset=utf-8'}}));
   }catch(e){await caches.delete(V);throw e;}
-  // Pas de skipWaiting : ne pas mélanger le code des onglets ouverts.
+  // Pas de skipWaiting ici : seule une page prête à se recharger le demande (CB_UPDATE).
 })()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
   const keys=await caches.keys();
@@ -63,6 +63,12 @@ async function repair(){
   return verify();
 }
 self.addEventListener('message',e=>{
+  if(e.data?.type==='CB_UPDATE')e.waitUntil((async()=>{
+    // « alone » : au lancement, seulement si aucune autre vue n'est ouverte.
+    const go=!e.data.alone||(await self.clients.matchAll({type:'window',includeUncontrolled:true})).length<=1;
+    e.ports[0]?.postMessage(go);
+    if(go)await self.skipWaiting();
+  })());
   if(e.data?.type==='CB_REPAIR'&&e.ports[0])e.waitUntil(repair().then(r=>e.ports[0].postMessage(r)).catch(err=>e.ports[0].postMessage({ready:false,error:String(err)})));
   if(e.data?.type==='CB_CHECK'&&e.ports[0])e.waitUntil(verify().then(r=>e.ports[0].postMessage(r)).catch(err=>e.ports[0].postMessage({ready:false,error:String(err)})));
 });

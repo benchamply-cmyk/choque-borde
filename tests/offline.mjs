@@ -10,11 +10,16 @@ const root=fileURLToPath(new URL('../app/',import.meta.url));
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css','.json':'application/json','.webmanifest':'application/manifest+json','.png':'image/png','.svg':'image/svg+xml','.ttf':'font/ttf','.txt':'text/plain'};
 const inventory=JSON.parse(readFileSync(root+'offline-manifest.js','utf8').replace(/^globalThis.CB_OFFLINE=/,'').trim().replace(/;$/,''));
 let corruptInstall=false,failedAssets=0,apiRequests=0,networkRequests=[];
+// Version suivante simulée : seul un fichier et son empreinte changent.
+let suivante=false;
+const accueil2=Buffer.from(readFileSync(root+'index.html','utf8').replace('<html','<html data-version="2"'));
+const manifeste2='globalThis.CB_OFFLINE='+JSON.stringify({...inventory,release:'b'.repeat(24),assets:inventory.assets.map(a=>a.path==='index.html'?{...a,bytes:accueil2.length,sha256:createHash('sha256').update(accueil2).digest('hex')}:a)})+';\n';
 const server=createServer((req,res)=>{
   let path=new URL(req.url,'http://localhost').pathname;
   networkRequests.push(path);
   if(path.startsWith('/api/')){apiRequests++;res.writeHead(503,{'Content-Type':'application/json'});res.end('{"error":"offline test"}');return;}
   if(path.endsWith('/'))path+='index.html';
+  if(suivante&&(path==='/index.html'||path==='/offline-manifest.js')){res.writeHead(200,{'Content-Type':types[extname(path)],'Cache-Control':'no-store'});res.end(path==='/index.html'?accueil2:manifeste2);return;}
   const file=resolve(root,'.'+path);
   if(!file.startsWith(resolve(root)+sep)||!existsSync(file)||!statSync(file).isFile()){res.writeHead(404);res.end();return;}
   if(corruptInstall&&path==='/fonts/Barlow-Regular.ttf'){if(req.headers['sec-fetch-dest']==='empty')failedAssets++;res.writeHead(500);res.end('bad');return;}
@@ -184,6 +189,22 @@ try{
     assert.equal(await q.evaluate(async release=>(await caches.keys()).includes('cb-offline-'+release),inventory.release),false);
     assert(await q.evaluate(async()=>!!await (await caches.open('choque-borde-v0.9-test')).match('/legacy')));
     await bad.close();corruptInstall=false;
+  });
+  await check('Mise à jour : proposée, appliquée à tous les onglets, automatique au lancement, données gardées',async()=>{
+    const v2=p=>p.waitForFunction(()=>document.documentElement.dataset.version==='2'&&window.CBOffline?.status()?.ready===true,{},{timeout:30000});
+    for(const cas of ['bouton','lancement']){
+      suivante=false;const c=await b.newContext({viewport:{width:390,height:844}}),q=await c.newPage();
+      await q.goto(base+'/index.html#/home');await waitReady(q);await q.evaluate(()=>{window.premier=1;CBStorage.writeRaw('voile-type','"cata"');});
+      assert.equal(await q.evaluate(()=>document.documentElement.dataset.version),undefined,'premier cache : pas de rechargement');
+      const r=cas==='bouton'?await c.newPage():null;if(r){await r.goto(base+'/index.html#/learn');await waitReady(r);}
+      suivante=true;await q.evaluate(async()=>{await (await navigator.serviceWorker.getRegistration()).update();});
+      await q.waitForSelector('#cb-update-banner');assert.equal(await q.evaluate(()=>document.documentElement.dataset.version),undefined);
+      if(r){await q.reload();await q.waitForSelector('#cb-update-banner');await q.click('#cb-update-banner button');await v2(r);assert.equal(await r.evaluate(()=>CBShell.route()),'learn');}
+      else await q.reload();
+      await v2(q);assert.equal(await q.locator('#cb-update-banner').count(),0);assert.equal(await q.evaluate(()=>localStorage.getItem('voile-type')),'"cata"');
+      await c.close();
+    }
+    suivante=false;
   });
   console.log('CB-01 : tests Chromium terminés');
 }finally{await b.close();await new Promise(r=>server.close(r));}
