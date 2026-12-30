@@ -18,6 +18,7 @@ Application PWA de formation d'équipier voile (mono/cata), installable et utili
 - Navigation : cinq onglets, listes compactes, outils d’À bord ouverts en un geste, recherche étendue aux ateliers, outils et réglages.
 - Raccourcis : étoile sur les cours, ateliers et outils ; les six premiers sur l’accueil, ordre au choix, synchronisés avec le compte.
 - Fiche sécurité du bateau (À bord) : emplacement du matériel, identité radio et appel de détresse prêt à lire. Saisie par l'équipage, hors ligne, synchronisée avec le compte. Dépôt et site publics : ne jamais y écrire les données d'un vrai bateau.
+- Hadock (/hadock/index.html, prototype sans lien depuis l'accueil) : diagnostics, journal, tâches et équipements du bord, hors ligne ; IA fermée en production. Voir docs/HADOCK-V0.1.md.
 - Refonte visuelle Ocean Academy × Performance, logo Rope Horizon, polices Barlow locales.
 - Historique des versions et recettes : docs/ (V1.0.1 à V2.1, REL-01-02, CB-01 à CB-11).
 
@@ -45,6 +46,8 @@ npm run test:account
 npm run test:installer
 npm run test:securite
 npm run test:surveiller
+npm run test:hadock
+npm run test:hadock:ui
 ```
 
 Le test release extrait la V0.9 originale depuis Git : conserver son commit accessible (clone avec historique). Les tests navigateur sont Chromium, pas Safari iPhone. Les API IA sont simulées ou refusées sans appel fournisseur. En cas de changement app/, exécuter npm run offline:manifest puis node tools/offline-manifest.mjs --check. Netlify publie app/ et vérifie le manifeste au build. Aucun changement de nom de cache manuel : empreinte calculée à partir des assets et du worker. Les origines de preview, prototype et production ont des stockages distincts.

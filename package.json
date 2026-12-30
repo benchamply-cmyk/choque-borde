@@ -23,7 +23,9 @@
     "test:visual": "node tests/visual-redesign.mjs",
     "test:account": "node tests/account.mjs",
     "test:installer": "node tests/installer.mjs",
-    "test:surveiller": "node tests/surveiller.mjs"
+    "test:surveiller": "node tests/surveiller.mjs",
+    "test:hadock": "node tests/hadock.mjs",
+    "test:hadock:ui": "node tests/hadock-ui.mjs"
   },
   "devDependencies": {
     "playwright": "1.63.0"
