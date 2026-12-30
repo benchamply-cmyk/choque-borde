@@ -32,6 +32,11 @@ async function bounded(req){
 const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store'}});
 export function createHandler({authenticate,authorize,enabled,reserve,ask,reference,emergency,urgentText,handleError}){
   return async(req,ctx)=>{
+    // Accès seul : dit au compte connecté s'il est autorisé. Ni quota, ni appel payant, ni identité renvoyée.
+    if(req.method==='GET')try{
+      const me=await authenticate(req);
+      return me?json({autorise:!!authorize(me)}):json({error:'Connexion requise.'},401);
+    }catch(error){return handleError(error);}
     if(req.method!=='POST')return json({error:'Méthode refusée.'},405);
     if(req.headers.get('origin')!==new URL(req.url).origin)return json({error:'Origine refusée.'},403);
     let input;
