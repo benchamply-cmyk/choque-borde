@@ -1,7 +1,7 @@
 // Loaded after the original inline helpers. Local search is deterministic.
 (()=>{
 'use strict';
-const D=window.CBCoachData,$=id=>document.getElementById(id);
+const D=window.CBCoachData,K=window.CBSavoir,$=id=>document.getElementById(id);
 const read=(k,f)=>{try{return JSON.parse(CBStorage.read('voile-'+k))??f;}catch{return f;}};
 const write=(k,v)=>CBStorage.writeRaw('voile-'+k,JSON.stringify(v));
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -20,6 +20,9 @@ function status(s){$('chS').textContent=s;}
 function saveDraft(q){try{write('coach-draft',{question:q.slice(0,500),mode:$('chMode').value,module:$('chModule').value||null,level:$('chLevel').value||null});return true;}catch(e){status('Brouillon non sauvegardé : '+e.message);return false;}}
 const link=c=>window.CB_USE_LEGACY?(c.id==='boat-master'||c.id==='ocean-life'||c.id==='performance'?'index.html'+c.href:'#'+c.id):c.href;
 function refs(ids){return (Array.isArray(ids)?ids:[]).filter(id=>Object.hasOwn(D.byId,id)).map(id=>'<a href="'+link(D.byId[id])+'">'+esc(D.byId[id].title)+'</a>').join(' · ');}
+// Fiches de savoir partagées avec Hadock : même contenu hors ligne que les extraits remis à l'IA.
+const sheet=c=>'<details class="cb-savoir"><summary><b>'+esc(c.title)+'</b></summary>'+(c.verifie.length?'<p class="small mut">Points vérifiés le '+K.VERIFIED.split('-').reverse().join('/')+'</p><ul>'+c.verifie.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>':'')+(c.general.length?'<p class="small mut">Usage général, sans source dédiée</p><ul>'+c.general.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>':'')+(c.sources.length?'<p class="small">Sources : '+c.sources.map(s=>'<a href="'+esc(s.url)+'" target="_blank" rel="noopener noreferrer">'+esc(s.label)+'</a>').join(' · ')+'</p>':'')+'</details>';
+const sheets=ids=>(Array.isArray(ids)?ids:[]).filter(id=>Object.hasOwn(K.byId,id)).map(id=>sheet(K.byId[id])).join('');
 function netState(){
  const off=!navigator.onLine;
  $('chI').disabled=busy;$('chB').disabled=off||busy||!$('chConsent').checked;
@@ -30,13 +33,13 @@ function netState(){
 function draw(){
  const c=context();
  $('chContextSummary').textContent='Envoi prévu : question, spécialité '+$('chMode').selectedOptions[0].text+', '+(c.module?D.byId[c.module].title:'aucun module')+', '+(c.level||'niveau non renseigné')+', '+(c.bateau||'type non partagé')+(c.revision?', demande de révision':'')+'. Aucun carnet, profil complet, position ou score transmis automatiquement.';
- $('chL').innerHTML=chat.length?chat.map(m=>'<div class="msg '+(m.role==='user'?'me':'cb')+'">'+(m.role==='assistant'?'<small>'+esc(m.mode==='orientation'?'Orientation de sécurité (texte fixe)':m.mode==='ia'?'Réponse IA — à vérifier':'Ancienne réponse IA')+'</small><br>':'')+esc(m.content)+(m.role==='assistant'&&refs(m.references)?'<p class="small">Repères pédagogiques fournis : '+refs(m.references)+'</p>':'')+'</div>').join(''):'<p class="small mut">Pas encore de question. Choisis une suggestion ou écris une question.</p>';
+ $('chL').innerHTML=chat.length?chat.map(m=>'<div class="msg '+(m.role==='user'?'me':'cb')+'">'+(m.role==='assistant'?'<small>'+esc(m.mode==='orientation'?'Orientation de sécurité (texte fixe)':m.mode==='ia'?'Réponse IA — à vérifier':'Ancienne réponse IA')+'</small><br>':'')+esc(m.content)+(m.role==='assistant'&&refs(m.references)?'<p class="small">Repères pédagogiques fournis : '+refs(m.references)+'</p>':'')+(m.role==='assistant'?sheets(m.fiches):'')+'</div>').join(''):'<p class="small mut">Pas encore de question. Choisis une suggestion ou écris une question.</p>';
  $('chSug').innerHTML=[D.byId[c.module]?.suggestion,window.CBExpeditionData.modes[c.mode]?.question,'Quelle différence entre border et choquer ?','Comment lire un bulletin marin ?','Quelles sont les limites du compas du téléphone ?'].filter(Boolean).map(s=>'<button type="button" class="small" data-s="'+esc(s)+'">'+esc(s)+'</button>').join('');
  $('chL').scrollTop=$('chL').scrollHeight;netState();
 }
 function docs(){
- const q=$('chI').value.trim(),matches=D.find(q,context().module);
- $('chDocs').innerHTML='<div class="card"><h3>Recherche documentaire locale — aucune génération IA</h3>'+(D.emergency(q)?'<p class="note">'+esc(D.urgentText)+'</p>':'')+(matches.length?matches.map(r=>'<p><b><a href="'+link(r)+'">'+esc(r.title)+'</a></b><br>'+esc(r.text)+'</p>').join(''):'<p>Aucun repère correspondant. Reformule ou ouvre la bibliothèque des cours.</p>')+'<p class="small mut">Résumés pédagogiques fixes, relecture experte à faire.</p></div>';
+ const q=$('chI').value.trim(),matches=D.find(q,context().module),fiches=K.find(q,{limit:4});
+ $('chDocs').innerHTML='<div class="card"><h3>Recherche documentaire locale — aucune génération IA</h3>'+(D.emergency(q)?'<p class="note">'+esc(D.urgentText)+'</p>':'')+fiches.map(sheet).join('')+(matches.length?matches.map(r=>'<p><b><a href="'+link(r)+'">'+esc(r.title)+'</a></b><br>'+esc(r.text)+'</p>').join(''):fiches.length?'':'<p>Aucun repère correspondant. Reformule ou ouvre la bibliothèque des cours.</p>')+'<p class="small mut">Résumés pédagogiques fixes, relecture experte à faire.</p></div>';
 }
 function history(q){
  let h=chat.filter(m=>m.mode!=='orientation').slice(-10).map(m=>({role:m.role,content:m.content.slice(0,1500)}));
@@ -59,7 +62,7 @@ async function ask(){
  try{
   const d=await request('/api/assistant',{consent:true,messages,history:share,context:c});
   if(typeof d.reponse!=='string'||!d.reponse.trim())throw Error('Réponse IA illisible');
-  const next=[...chat,{role:'user',content:q},{role:'assistant',content:d.reponse,mode:d.mode==='orientation'?'orientation':'ia',references:Array.isArray(d.references)?d.references.filter(id=>Object.hasOwn(D.byId,id)):[]}].slice(-20);
+  const next=[...chat,{role:'user',content:q},{role:'assistant',content:d.reponse,mode:d.mode==='orientation'?'orientation':'ia',references:Array.isArray(d.references)?d.references.filter(id=>Object.hasOwn(D.byId,id)):[],fiches:Array.isArray(d.fiches)?d.fiches.filter(id=>Object.hasOwn(K.byId,id)):[]}].slice(-20);
   chat=next;try{write('chat',chat);}catch(e){$('chI').value='';status('Réponse reçue mais sauvegarde locale échouée : '+e.message);return;}
   $('chI').value='';saveDraft('');status(d.mode==='orientation'?'Orientation de sécurité, sans appel au modèle.':d.restant!=null?'Questions restantes aujourd’hui : '+d.restant:'Réponse reçue.');
   if(d.mode!=='orientation')window.CBCoachLegacy?.rewardQuestion();

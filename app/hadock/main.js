@@ -1,6 +1,6 @@
 import {EMPTY,normalize,record,payload,MODES,SECTIONS,localSummary} from './state.js';
 const $=id=>document.getElementById(id), view=$('view'), dialog=$('dialog'), KEY='hadock-v1', PREF='hadock-persist-v1';
-const D=window.CBCoachData;
+const D=window.CBCoachData,K=window.CBSavoir;
 let persistent=false,state=EMPTY(),token=null,busy=false,active='chat', selectedNote='';
 try{persistent=localStorage.getItem(PREF)==='yes';const raw=persistent?localStorage.getItem(KEY):sessionStorage.getItem(KEY);if(raw)state=normalize(JSON.parse(raw));}catch{status('Sauvegarde locale inaccessible.');}
 function status(s){$('status').textContent=s;}
@@ -41,11 +41,21 @@ $('account').onclick=()=>{
  }catch(e){msg.textContent=e.message;}finally{go.disabled=false;p.querySelector('input').value='';}};
  show('Connexion privée',f);
 };
+// Une fiche : points lus dans une source citée d'un côté, usage général de l'autre.
+function sheet(c,open=false){
+ const n=el('details','','card savoir');n.open=open;n.append(el('summary',c.title));
+ const part=(label,points)=>{if(!points.length)return;const ul=el('ul');ul.append(...points.map(t=>el('li',t)));n.append(el('small',label),ul);};
+ part('Points vérifiés le '+K.VERIFIED.split('-').reverse().join('/'),c.verifie);part('Usage général, sans source dédiée',c.general);
+ if(c.sources.length){const p=el('p');p.append(el('small','Sources : '));c.sources.forEach((s,i)=>{const a=el('a',s.label);a.href=s.url;a.target='_blank';a.rel='noopener noreferrer';if(i)p.append(' · ');p.append(a);});n.append(p);}
+ return n;
+}
+// Danger réel : le texte d'alerte d'abord, puis les fiches réflexes à ouvrir, sans réseau ni IA.
+function urgent(q){const hits=K?K.find(q,{limit:3}).filter(c=>c.theme==='securite'):[];return D.urgentText+(hits.length?'\n\nFiches réflexes dans la Bibliothèque : '+hits.map(c=>c.title).join(' ; ')+'.':'');}
 function referenceCards(container,q){
- container.replaceChildren();if(!D){container.append(el('p','Corpus local indisponible.','muted'));return;}
+ container.replaceChildren();if(!D||!K){container.append(el('p','Corpus local indisponible.','muted'));return;}
  if(D.emergency(q))container.append(el('p',D.urgentText));
- const hits=D.find(q);for(const r of hits){const c=card();c.append(el('h2',r.title),el('p',r.text),el('small','Repère pédagogique non certifié'));container.append(c);}
- if(!hits.length)container.append(el('p','Aucun résultat dans les repères locaux.','muted'));
+ const hits=K.find(q,{limit:6});hits.forEach((c,i)=>container.append(sheet(c,i===0)));
+ if(!hits.length)container.append(el('p','Aucune fiche ne correspond. Essaie un mot précis : ris, batterie, marée…','muted'));
 }
 function chatView(){
  const c=card(), modes=field('Spécialité','mode',state.mode,{choices:MODES}), messages=el('div','','messages');
@@ -60,13 +70,13 @@ function chatView(){
  question.oninput=()=>{state.draft=question.value;flags[2].checked=false;save();};note.oninput=()=>{selectedNote=note.querySelector('textarea').value;flags[2].checked=false;};modes.querySelector('select').addEventListener('change',()=>flags[2].checked=false);for(const x of flags.slice(0,2))x.onchange=()=>flags[2].checked=false;
  f.append(q,note,share,hist,consent,row(submit,search,clear),el('small','Le mode IA nécessite une session autorisée. Sans réseau, la recherche fixe reste disponible. Aucun envoi automatique ni réessai.'),results);
  f.onsubmit=async e=>{e.preventDefault();if(busy)return;const value=question.value.trim();
-  if(D?.emergency(value)){state.chat.push({role:'user',content:value,date:new Date().toISOString(),mode:'local'},{role:'assistant',content:D.urgentText,date:new Date().toISOString(),mode:'orientation'});state.draft='';save();render();return;}
+  if(D?.emergency(value)){state.chat.push({role:'user',content:value,date:new Date().toISOString(),mode:'local'},{role:'assistant',content:urgent(value),date:new Date().toISOString(),mode:'orientation'});state.draft='';save();render();return;}
   if(!navigator.onLine){status('Hors ligne : aucun envoi.');return;}
   if(!token||token.exp<=Date.now()){status('Connecte-toi au compte autorisé avant un appel IA.');return;}
   let body;try{body=payload(state,{consent:flags[2].checked,history:flags[1].checked,profile:flags[0].checked,note:note.querySelector('textarea').value,question:value});}catch(err){status(err.message);return;}
   busy=true;flags[2].checked=false;submit.disabled=true;question.disabled=true;status('Requête envoyée volontairement…');
   try{const res=await fetch('/api/hadock',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+token.access},body:JSON.stringify(body),cache:'no-store',signal:AbortSignal.timeout(45000)});const d=await res.json();if(!res.ok||typeof d.reponse!=='string')throw Error(d.error||'Réponse indisponible.');
-  const refs=Array.isArray(d.references)&&d.references.length?'\n\nRepères fournis : '+d.references.map(r=>r.title).join(', '):'';
+  const refs=Array.isArray(d.references)&&d.references.length?'\n\nFiches utilisées (Bibliothèque) : '+d.references.map(r=>r.title).join(', '):'';
   state.chat.push({role:'user',content:value,date:new Date().toISOString(),mode:'local'},{role:'assistant',content:d.reponse+refs,date:new Date().toISOString(),mode:d.mode==='orientation'?'orientation':'ia'});state.chat=state.chat.slice(-80);state.draft='';selectedNote='';save();status(d.restant===undefined?'Réponse reçue.':d.restant+' requêtes restantes selon quota Hadock.');
   }catch(err){status((err.message||'Service indisponible')+' — brouillon conservé, aucun renvoi automatique.');}finally{busy=false;if(active==='chat')render();}
  };c.append(f);view.append(c);
@@ -129,8 +139,16 @@ function profileView(){
  const add=el('button','Enregistrer le profil','primary');add.type='submit';f.append(add);f.onsubmit=e=>{e.preventDefault();state.profile=formData(f);save();status('Profil local enregistré ; jamais transmis sans sélection explicite.');};c.append(el('p','Renseigne uniquement les données que tu souhaites conserver. Le profil n’est pas synchronisé ni partagé automatiquement.','muted'),f);view.append(c);
 }
 function libraryView(){
- const c=card(),f=field('Rechercher dans les repères locaux','search','',{placeholder:'Batterie, voile, compas, diesel…'}),results=el('div');c.append(f,el('small','Corpus pédagogique local de Choque&Borde, réutilisé sans modification. Ne remplace pas un manuel ni une procédure officielle.'));view.append(c,results);
- f.oninput=()=>referenceCards(results,f.querySelector('input').value);if(D)for(const r of D.cards){const x=card();x.append(el('h2',r.title),el('p',r.text));results.append(x);}
+ const c=card(),f=field('Rechercher dans les fiches','search','',{placeholder:'Ris, batterie, marée, mouillage…'}),results=el('div');view.append(c,results);
+ if(!K){c.append(el('p','Fiches indisponibles.','muted'));return;}
+ const theme=field('Thème','theme','',{choices:{'':'Tous les thèmes',...K.themes}}),input=f.querySelector('input'),select=theme.querySelector('select');
+ c.append(f,theme,el('small',K.cards.length+' fiches originales, lisibles hors ligne. Relecture par un professionnel à faire. Ne remplacent ni un manuel ni un texte officiel.'));
+ const draw=()=>{
+  if(input.value.trim()){select.value='';referenceCards(results,input.value);return;}
+  results.replaceChildren();
+  for(const [k,label] of Object.entries(K.themes)){if(select.value&&select.value!==k)continue;results.append(el('h2',label,'theme'),...K.cards.filter(x=>x.theme===k).map(x=>sheet(x)));}
+ };
+ input.oninput=draw;select.onchange=()=>{input.value='';draw();};draw();
 }
 function settingsView(){
  const c=card(),toggle=check('Conserver sur cet appareil après fermeture');toggle.querySelector('input').checked=persistent;

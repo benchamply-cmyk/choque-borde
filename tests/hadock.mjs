@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import {createHandler,validate} from '../netlify/lib/hadock-core.mjs';
 import {createReserve} from '../netlify/lib/hadock-quota.mjs';
 import {EMPTY,normalize,payload,localSummary,record} from '../app/hadock/state.js';
-let calls=0,reservations=0,enabled=true,user={id:'allowed-test'},allowed=true;
-const handler=createHandler({authenticate:async()=>user,authorize:()=>allowed,enabled:()=>enabled,reserve:async()=>{reservations++;return {ok:true,remaining:4};},ask:async p=>{calls++;assert.match(p.system[1].text,/Contexte déclaré/);return {text:'Réponse simulée'};},reference:()=>[],emergency:q=>q==='urgence',urgentText:'Alerter les secours',handleError:()=>new Response('{}',{status:503})});
+let found=[],lastSupport,lastSystem,calls=0,reservations=0,enabled=true,user={id:'allowed-test'},allowed=true;
+const handler=createHandler({authenticate:async()=>user,authorize:()=>allowed,enabled:()=>enabled,reserve:async()=>{reservations++;return {ok:true,remaining:4};},ask:async p=>{calls++;lastSystem=p.system;assert.match(p.system[1].text,/Contexte déclaré/);return {text:'Réponse simulée'};},reference:(q,support)=>{lastSupport=support;return found;},emergency:q=>q==='urgence',urgentText:'Alerter les secours',handleError:()=>new Response('{}',{status:503})});
 const input={consent:true,history:false,mode:'diagnostic',context:{boat:'',note:''},messages:[{role:'user',content:'Question'}]};
 const req=(data=input,origin='https://hadock.test')=>new Request('https://hadock.test/api/hadock',{method:'POST',headers:{origin,'content-type':'application/json'},body:JSON.stringify(data)});
 assert.equal((await handler(req())).status,200);assert.equal(calls,1);assert.equal(reservations,1);
@@ -25,6 +25,11 @@ let db=null,version=0;const store={async getWithMetadata(){return db?{data:struc
 const reserve=createReserve({getStore:()=>store,daily:2,monthly:3,globalDaily:3,now:()=>new Date('2026-12-26T12:00:00Z')});
 const rs=await Promise.all([reserve({id:'a'}),reserve({id:'a'}),reserve({id:'a'})]);assert.equal(rs.filter(r=>r.ok).length,2);assert.equal((await reserve({id:'b'})).ok,true);assert.equal((await reserve({id:'c'})).ok,false);
 const state=EMPTY();state.profile.name='Boat secret';state.tasks.push(record({title:'Test',done:false,priority:'haute'}));assert.equal(localSummary(state).tasks,1);assert.equal(payload(state,{question:'test',consent:true,profile:false}).context.boat,'');assert.match(payload(state,{question:'test',consent:true,profile:true}).context.boat,/Boat secret/);assert.throws(()=>payload(state,{question:'test',consent:false}));assert.deepEqual(normalize(JSON.parse(JSON.stringify(state))),state);assert.throws(()=>normalize({schema:2}));assert.equal(validate(input).mode,'diagnostic');
+// Fiches de savoir : l'extrait complet part à l'IA, seuls l'identifiant et le titre reviennent au navigateur.
+enabled=allowed=true;found=[{id:'ris',title:'Prendre un ris',extrait:'# Prendre un ris\n- [vérifié] point'}];
+const withCards=await (await handler(req({...input,history:true,context:{boat:'',note:'note du bord'},messages:[{role:'user',content:'Question précédente'},{role:'assistant',content:'Réponse'},{role:'user',content:'Et la nuit ?'}]}))).json();
+assert.deepEqual(withCards.references,[{id:'ris',title:'Prendre un ris'}]);assert.match(lastSystem[1].text,/Fiches de savoir :\n\n# Prendre un ris\n- \[vérifié\] point/);assert.match(lastSystem[0].text,/usage général/);assert.equal(lastSupport,'Question précédente note du bord');
+found=[];await handler(req());assert.match(lastSystem[1].text,/Aucune fiche de savoir ne correspond/);
 console.log('Hadock: validation, consentement, confidentialité, auth, mode désactivé, urgence, limites atomiques, sauvegarde et contexte OK.');
 const {createPhotoHandler,validatePhoto}=await import('../netlify/lib/hadock-photo.mjs');
 const jpeg='data:image/jpeg;base64,'+Buffer.from([255,216,255,217]).toString('base64');

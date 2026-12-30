@@ -1,6 +1,6 @@
 // Narrow, separate offline shell: no API, account or user data ever cached.
-const CACHE='hadock-shell-89ef9637e274';
-const files=['./index.html','./style.css','./main.js','./state.js','./manifest.webmanifest','../modules/coach-data.js'];
+const CACHE='hadock-shell-faa08a2106da';
+const files=['./index.html','./style.css','./main.js','./state.js','./manifest.webmanifest','../modules/coach-data.js','../modules/savoir-data.js'];
 const urls=files.map(p=>new URL(p,self.registration.scope).href);
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(async c=>{for(const u of urls){const res=await fetch(u,{cache:'reload'});if(!res.ok||res.redirected)throw Error('Ressource indisponible');await c.put(u,res);}})));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('hadock-shell-')&&k!==CACHE)await caches.delete(k);await self.clients.claim();})()));
