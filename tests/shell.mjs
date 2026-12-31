@@ -157,6 +157,7 @@ try{
    const nu=await chromium.launch();
    try{for(const w of [320,760]){
      const v=await nu.newPage({viewport:{width:w,height:844}});v.on('pageerror',e=>errs.push(e.message));await v.goto(base+'/');await v.waitForFunction(()=>!!window.CBShell);
+     await v.click('.cb-w-go button'); // présentation de première visite
      assert.equal(await onglet(v),'Connecter');await v.click('[data-cb-tab=profile]');await v.waitForFunction(()=>CBShell.route()==='profile');
      const sans=await liens(v);assert.equal(sans[0],'#/profile/account');assert.deepEqual([...sans].sort(),[...avec].sort());assert.equal(await v.locator('#cb-page h1').textContent(),'Profil');
      assert(await v.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&[...document.querySelectorAll('.cb-tabs a')].every(a=>a.scrollWidth<=a.clientWidth)));

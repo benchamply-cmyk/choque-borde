@@ -2,7 +2,7 @@
 
 Registre des décisions **en vigueur**, relevé le 30/12/2026 dans les documents, les PR et le code. Une décision = un numéro, jamais réutilisé. Une décision remplacée reste ici avec « remplacée par NNN ». État et reste à faire : `docs/ETAT.md`.
 
-Prochain numéro libre : 022.
+Prochain numéro libre : 023.
 
 | N° | Décision | Source |
 |---|---|---|
@@ -27,6 +27,7 @@ Prochain numéro libre : 022.
 | 019 | Hadock : entrée du Profil et IA réservées aux comptes autorisés | PR 46, 30/12 |
 | 020 | Fiches de savoir communes au Coach et à Hadock. « Vérifié » seulement si la source a été lue | PR 40, 30/12 |
 | 021 | Une branche et une PR par évolution, « GO MERGE » obligatoire, commit de fusion, retour arrière par revert | README |
+| 022 | Page de bienvenue au chargement : présentation complète à la première visite seulement, logo seul ensuite | PR 50, 31/12 |
 
 ## Remplacées
 
@@ -45,3 +46,4 @@ Prochain numéro libre : 022.
 2. La dépense de Hadock n'est pas comptée dans le budget de la 017. L'y ajouter ?
 3. Le bateau se saisit à trois endroits : Profil bateau, Technique du bateau et Hadock. Une seule fiche ?
 4. Le site est public sans relecture nautique ni recette iPhone consignées. Les faire, ou accepter le risque par écrit ?
+5. L'appareil retient, même sans compte, que la page de bienvenue a été vue (clé `cb-bienvenue`, PR 50). Accepter cette exception à la 011 ?

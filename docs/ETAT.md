@@ -1,9 +1,10 @@
-# État de Choque&Borde (30/12/2026)
+# État de Choque&Borde (31/12/2026)
 
 Source de vérité pour l'état et le reste à faire. Décisions : `docs/DECISIONS.md`. Étapes passées : `docs/archive/`.
 
 ## En ligne
 - V2.1.0, publiée depuis `main`, avec les ajouts des PR 35 à 47 : comptes, page d'installation, fiche sécurité, raccourcis, Hadock, fiches de savoir.
+- Page de bienvenue au chargement (PR 50) : complète à la première visite de l'accueil, logo seul ensuite ; réouverture par Profil > Découvrir l'app.
 - Surveillance toutes les 6 heures. Elle ne voit ni un crédit Anthropic épuisé, ni la dépense de Hadock.
 - L'IA de Hadock est ouverte en production aux comptes autorisés.
 

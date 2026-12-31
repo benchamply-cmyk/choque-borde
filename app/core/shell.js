@@ -66,6 +66,7 @@ const pages=[
  {route:'profile/favorites',title:'Mes raccourcis',objective:'Choisir et ordonner.',keywords:'étoile favoris accueil',detail:()=>prefs.favorites.length?prefs.favorites.length+' choisi'+(prefs.favorites.length>1?'s':''):''},
  {route:'profile/settings',title:'Réglages',objective:'Thème et type de bateau.',keywords:'thème sombre clair cockpit apparence mono cata préférences'},
  {route:'profile/offline',title:'Hors ligne et sauvegardes',objective:'Préparer, exporter ou restaurer.',keywords:'cache sauvegarde export exporter import restaurer données avion'},
+ {route:'profile/decouvrir',title:'Découvrir l’app',objective:'Contenu et guide de navigation.',keywords:'aide guide présentation bienvenue mode emploi menu',mount:el=>CBWelcome.mount(el,layout)},
  {href:'/installer/index.html?partage',group:'profile',title:'Partager l’app',objective:'QR code et guides d’installation.',keywords:'installer installation qr code écran accueil iphone ipad android mac windows ordinateur téléphone dock'}
 ].map(x=>({...x,group:x.group||x.route.split('/')[0],href:x.href||'#/'+x.route}));
 const pageBy=new Map(pages.filter(x=>x.route).map(x=>[x.route,x]));
@@ -83,7 +84,7 @@ const layout={
  learn:[['Réviser',['learn/academy']],['Fondamentaux',['allures','bases','reglages','vent']],['Manœuvres',['manoeuvres','voilure','mouillage','port','noeuds']],['Navigation',['cap','permis']],['Météo et mer',['meteo','culture','learn/ocean-life']]],
  practice:[['S’évaluer',['quiz','scenarios','tempete']],['Simuler',['regate','practice/performance','vr']],['Jouer',['jeux','ouvent','escape','armateur']]],
  aboard:[['Sécurité',['securite','fiche']],['Traversée et bateau',['traversee','aboard/boat-master']],['Aide',['assistant','photo','aboard/coach-studio']]],
- profile:[['Progression',['livret','profile/favorites','bateau']],['Compte et données',['profile/account','profile/offline']],['App',['profile/settings','partager']]]
+ profile:[['Progression',['livret','profile/favorites','bateau']],['Compte et données',['profile/account','profile/offline']],['App',['profile/decouvrir','profile/settings','partager']]]
 };
 // Tout ce qui peut recevoir une étoile : modules, ateliers et outils. L'identifiant est celui enregistré dans voile-ui.
 const starred=x=>x.route&&x.group!=='profile';
@@ -296,4 +297,5 @@ root.classList.add('cb-app');
 history.scrollRestoration='manual';
 render({focus:false});
 window.CBShell={scrollOf:r=>scrolls.get(r),catalog,pages,tools,layout,pins,normalize,snapshot,route:()=>route,active:()=>active,render};
+CBWelcome.ready(layout);
 })();

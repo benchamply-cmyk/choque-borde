@@ -1,0 +1,38 @@
+/* Page de chargement et présentation de l'app. Autonome : elle s'affiche avant le reste de l'interface. */
+.cb-welcome{--w-card:#ffffff12;--w-line:#ffffff2e;--w-mut:#c9dce7;--w-accent:#8cdef0;position:fixed;inset:0;z-index:200;box-sizing:border-box;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:linear-gradient(160deg,#0b5f8f 0%,#082b40 55%);color:#fff;font:16px/1.45 Barlow,system-ui,sans-serif;overflow-y:auto;overscroll-behavior:contain}
+.cb-welcome:focus{outline:none}
+html:has(.cb-welcome[open]){overflow:hidden}
+:root[data-theme=cockpit] .cb-welcome{background:#000;--w-card:#111;--w-line:#aaa;--w-mut:#e5e5e5;--w-accent:#ffcf66}
+.cb-w-in{box-sizing:border-box;max-width:720px;min-height:100%;margin:auto;display:flex;flex-direction:column;padding:calc(20px + env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) 0 max(20px,env(safe-area-inset-left))}
+.cb-w-brand{display:flex;align-items:center;gap:14px}
+.cb-w-brand img{width:60px;height:60px;border-radius:16px;flex:none}
+.cb-welcome .cb-w-brand p{margin:0;font:700 26px/1.1 "Barlow Condensed",Barlow,sans-serif;letter-spacing:.03em}
+.cb-w-wait{margin:0;color:var(--w-mut)}
+/* Version courte : logo centré, le temps du chargement. */
+.cb-welcome[data-mode=court] .cb-w-in{align-items:center;justify-content:center;text-align:center;gap:14px;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+.cb-welcome[data-mode=court] .cb-w-brand{flex-direction:column}
+.cb-welcome[data-mode=court] .cb-w-brand img{width:96px;height:96px;border-radius:24px}
+.cb-welcome[data-mode=court] :is(.cb-w-intro,.cb-w-go),.cb-welcome[data-mode=complet] .cb-w-wait{display:none}
+.cb-w-intro{flex:1}
+.cb-w-body{color:var(--w-ink,inherit)}
+.cb-welcome h1{font-size:clamp(34px,6vw,46px);margin:18px 0 6px}
+.cb-welcome .cb-w-body h2,.cb-w-body h2{font-size:23px;margin:20px 0 8px}
+.cb-w-body p{margin:0 0 .6em}
+.cb-w-doors{display:grid;gap:9px}
+.cb-w-door{display:grid;grid-template-columns:42px minmax(0,1fr);gap:0 12px;align-items:center;padding:11px 14px;border:1px solid var(--w-line);border-radius:16px;background:var(--w-card);color:inherit;text-decoration:none}
+.cb-w-door:focus-visible,.cb-w-go button:focus-visible{outline:3px solid var(--w-accent);outline-offset:2px}
+.cb-w-body svg{width:24px;height:24px;fill:none;stroke:var(--w-accent);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cb-w-door svg{width:30px;height:30px;justify-self:center}
+.cb-w-door b{font-size:18px}
+.cb-w-door small,.cb-w-tips span{display:block;color:var(--w-mut);font-size:15px;line-height:1.35}
+.cb-w-tips{list-style:none;margin:0;padding:0;display:grid;gap:11px}
+.cb-w-tips li{display:grid;grid-template-columns:42px minmax(0,1fr);gap:12px;align-items:start;padding:0 14px}
+.cb-w-tips svg{justify-self:center;margin-top:1px}
+.cb-w-body .cb-w-note{margin:16px 0;font-size:14px;color:var(--w-mut)}
+.cb-w-go{position:sticky;bottom:0;padding:12px 0 calc(14px + env(safe-area-inset-bottom));background:#082b40}
+:root[data-theme=cockpit] .cb-w-go{background:#000}
+.cb-w-go button{display:block;width:100%;min-height:52px;border:0;border-radius:14px;background:#fff;color:#082b40;font:600 18px Barlow,system-ui,sans-serif;cursor:pointer}
+.cb-w-go button:disabled{background:#ffffff2e;color:#fff;opacity:1;cursor:progress}
+@media(min-width:700px){.cb-w-doors{grid-template-columns:repeat(3,minmax(0,1fr))}.cb-w-door{grid-template-columns:minmax(0,1fr);align-content:start;gap:6px}.cb-w-door svg{justify-self:start}.cb-w-tips{grid-template-columns:repeat(2,minmax(0,1fr))}.cb-w-tips li{padding:0;grid-template-columns:30px minmax(0,1fr)}}
+/* Même contenu, rouvert depuis le Profil : couleurs du thème choisi. */
+.cb-page .cb-w-body{--w-card:var(--card);--w-line:var(--line);--w-mut:var(--mut);--w-accent:var(--cb-accent)}
