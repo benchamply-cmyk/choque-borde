@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Installer Choque&amp;Borde sur iPhone</title>
-<meta name="description" content="Installe Choque&amp;Borde, l’application pour apprendre la voile, sur ton iPhone. Gratuit, sans App Store.">
+<title>Installer Choque&amp;Borde sur téléphone ou ordinateur</title>
+<meta name="description" content="Installe Choque&amp;Borde, l’application pour apprendre la voile, sur iPhone, iPad, Android, Mac ou Windows. Gratuit, sans App Store.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Installer Choque&amp;Borde">
@@ -23,8 +23,12 @@
 <script>
 // Si iOS a retenu cette adresse à l'installation, l'application rejoint quand même l'accueil.
 // ?partage : page ouverte depuis le Profil pour montrer le QR code.
-window.CB_PARTAGE=new URLSearchParams(location.search).has('partage');
-if(!window.CB_PARTAGE&&(navigator.standalone===true||matchMedia('(display-mode: standalone)').matches))location.replace('/index.html');
+// ?format=mobile|ordinateur : page ouverte depuis les deux icônes de la barre du haut. Sans page d'origine,
+// c'est l'icône de l'application installée qui a gardé cette adresse : elle rejoint aussi l'accueil.
+const params=new URLSearchParams(location.search);
+window.CB_PARTAGE=params.has('partage');window.CB_FORMAT=params.get('format');
+window.CB_DEPUIS_APP=document.referrer.startsWith(location.origin+'/');
+if(!window.CB_PARTAGE&&!(window.CB_FORMAT&&window.CB_DEPUIS_APP)&&(navigator.standalone===true||matchMedia('(display-mode: standalone)').matches))location.replace('/index.html');
 </script>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#edf4f8,#07141d);--card:light-dark(#fff,#102b3d);--ink:light-dark(#102b3d,#f4f8fb);--mut:light-dark(#455f70,#b3c9d6);--line:light-dark(#cbdde7,#29495c);--soft:light-dark(#deedf5,#153348);--accent:light-dark(#0b5f8f,#8cdef0);--red:#d7263d}
@@ -48,7 +52,19 @@ ol{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:14px}
 .step small{display:block;margin-top:8px;font-size:15px;color:var(--mut)}
 .step svg{display:block;width:100%;max-width:340px;height:auto;margin:0 auto;border-radius:14px}
 .key{display:inline-block;padding:0 7px;border:1px solid var(--line);border-radius:7px;background:var(--soft);font-weight:600}
-.after,details{padding:18px;background:var(--card);border:1px solid var(--line);border-radius:18px}
+.step.plain{grid-template-columns:minmax(0,1fr)}
+.formats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:24px}
+.formats button{flex-direction:column;justify-content:center;gap:6px;padding:14px 8px;border-width:2px;border-radius:18px;font-size:17px}
+.formats button[aria-pressed=true]{border-color:var(--accent);background:var(--soft)}
+.formats svg{width:34px;height:34px;fill:none;stroke:var(--accent);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.formats small{font-size:14px;font-weight:500;color:var(--mut)}
+.now{display:grid;gap:10px;justify-items:start;padding:18px;margin-bottom:24px;background:var(--card);border:2px solid var(--accent);border-radius:18px}
+.now button{background:#0b5f8f;border-color:#0b5f8f;color:#fff}
+.panel{display:grid;gap:14px}.panel>p{color:var(--mut)}
+.os>summary{font:700 22px/1.2 "Barlow Condensed",sans-serif;min-height:44px;padding:8px 0}
+.os>summary small{display:block;font:500 15px/1.4 Barlow,sans-serif;color:var(--mut)}
+.os .step{background:var(--bg)}
+.after,details{padding:14px 18px;background:var(--card);border:1px solid var(--line);border-radius:18px}
 .after p,details p{margin-top:10px}
 summary{cursor:pointer;font-weight:600;min-height:28px}
 .share{padding:20px;background:#082b40;color:#fff;border-radius:22px;display:grid;gap:14px;justify-items:center;text-align:center}
@@ -65,22 +81,30 @@ footer{color:var(--mut);font-size:15px}
 /* Illustrations : schémas simplifiés de l'écran, dessinés dans la page */
 .s-bg{fill:var(--soft)}.s-card{fill:light-dark(#fff,#1d4159)}.s-line{fill:light-dark(#c6d6e0,#3a5b70)}.s-ink{fill:var(--ink)}.s-stroke{stroke:var(--ink);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.s-hit{fill:none;stroke:var(--red);stroke-width:3}
 .step text{font:600 14px Barlow,sans-serif;fill:var(--ink)}
-@media(min-width:620px){.step{grid-template-columns:minmax(0,1fr) 300px;align-items:center}}
+@media(min-width:620px){.step:not(.plain){grid-template-columns:minmax(0,1fr) 300px;align-items:center}}
 @media(min-width:960px){main>.in{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:32px;align-items:start}.share{position:sticky;top:24px;grid-column:2;grid-row:1}.guide{grid-column:1;grid-row:1}}
 @media(max-width:959px){main>.in{display:grid;gap:28px;width:100%}}
 </style>
 </head>
 <body>
 <header><div class="in">
-<a class="btn back" href="/index.html#/profile" data-back hidden>← Retour au profil</a>
+<a class="btn back" href="/index.html" data-back hidden>← Retour à l’app</a>
 <div class="brand"><img src="/icon-192.png" alt="">CHOQUE&amp;BORDE</div>
-<h1>Installe l’app sur ton iPhone</h1>
-<p>Pour apprendre la voile à ton rythme, même hors ligne. C’est gratuit et ça ne passe pas par l’App Store.</p>
+<h1>Installe l’app sur ton appareil</h1>
+<p>Pour apprendre la voile à ton rythme, même hors ligne. C’est la même app partout, gratuite et sans magasin d’applications.</p>
 </div></header>
 <main><div class="in">
 <div class="guide">
-<div class="warn" data-inapp role="note" hidden style="margin-bottom:24px"><strong>Cette page est ouverte dans une autre application.</strong><p>L’installation n’y est pas toujours possible. Copie le lien, puis colle-le dans Safari.</p><div><button type="button" data-copy>Copier le lien</button></div></div>
-<h2>Les étapes</h2>
+<div class="warn" data-inapp role="note" hidden style="margin-bottom:24px"><strong>Cette page est ouverte dans une autre application.</strong><p>L’installation n’y est pas toujours possible. Copie le lien, puis colle-le dans Safari (iPhone) ou Chrome (Android).</p><div><button type="button" data-copy>Copier le lien</button></div></div>
+<div class="now" data-now hidden><strong>Ton navigateur peut l’installer tout de suite.</strong><button type="button" data-install>Installer Choque&amp;Borde</button></div>
+<div class="formats" role="group" aria-label="Choisir l’appareil">
+<button type="button" data-format="mobile" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>Mobile<small>iPhone, iPad, Android</small></button>
+<button type="button" data-format="ordinateur" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 20h8"/></svg>Ordinateur<small>Mac, Windows</small></button>
+</div>
+<section class="panel" id="mobile" aria-labelledby="mobile-t">
+<h2 id="mobile-t">Sur téléphone et tablette</h2>
+<p>L’app s’ouvre en plein écran depuis son icône, avec le menu en bas sur téléphone.</p>
+<details class="os" id="iphone"><summary>iPhone et iPad<small>Avec Safari</small></summary>
 <ol>
 <li class="step"><div><h3><span>1</span>Ouvre cette page dans Safari</h3><p>Si elle s’est ouverte dans WhatsApp, Instagram ou Messenger, passe d’abord dans Safari.</p></div>
 <svg viewBox="0 0 300 120" aria-hidden="true"><rect class="s-bg" width="300" height="120"/><rect class="s-line" x="24" y="18" width="150" height="10" rx="5"/><rect class="s-line" x="24" y="38" width="220" height="10" rx="5"/><rect class="s-card" x="16" y="66" width="268" height="38" rx="19"/><rect class="s-hit" x="16" y="66" width="268" height="38" rx="19"/><text x="150" y="90" text-anchor="middle">choque-borde.netlify.app</text></svg></li>
@@ -92,14 +116,52 @@ footer{color:var(--mut);font-size:15px}
 <svg viewBox="0 0 300 160" aria-hidden="true"><rect class="s-bg" width="300" height="160"/><rect class="s-card" x="16" y="14" width="268" height="132" rx="16"/><text x="222" y="39" text-anchor="middle" style="fill:var(--accent)">Ajouter</text><rect class="s-hit" x="184" y="20" width="76" height="28" rx="10"/><image href="/icon-192.png" x="32" y="56" width="38" height="38"/><text x="82" y="80">Choque&amp;Borde</text><rect class="s-line" x="32" y="104" width="236" height="1"/><text x="32" y="130" style="font-size:13px">Ouvrir comme app web</text><rect x="228" y="114" width="40" height="23" rx="11.5" fill="#13955a"/><circle cx="256" cy="125.5" r="9" fill="#fff"/></svg></li>
 <li class="step"><div><h3><span>5</span>Ouvre l’app depuis son icône</h3><p>Garde du réseau pour cette première ouverture : l’app se prépare à fonctionner hors ligne.</p></div>
 <svg viewBox="0 0 300 130" aria-hidden="true"><rect class="s-bg" width="300" height="130"/><g class="s-line"><rect x="28" y="22" width="52" height="52" rx="13"/><rect x="220" y="22" width="52" height="52" rx="13"/><rect x="30" y="84" width="48" height="8" rx="4"/><rect x="222" y="84" width="48" height="8" rx="4"/></g><clipPath id="ic"><rect x="124" y="22" width="52" height="52" rx="13"/></clipPath><image href="/icon-192.png" x="124" y="22" width="52" height="52" clip-path="url(#ic)"/><rect class="s-hit" x="120" y="18" width="60" height="60" rx="16"/><text x="150" y="98" text-anchor="middle">Choque&amp;Borde</text></svg></li>
-</ol>
-<section class="after" style="margin-top:28px"><h2>Garder ta progression</h2><p>Sans compte, ta progression s’efface quand tu fermes l’app. Pour la garder et la retrouver, crée ton compte depuis l’app installée : onglet Connecter, puis Mon compte.</p><p>Le lien reçu par e-mail s’ouvre dans Safari. Une fois ton adresse confirmée, reviens dans l’app et connecte-toi.</p></section>
-<details style="margin-top:14px"><summary>Tu as un téléphone Android ?</summary><p>Ouvre cette page dans Chrome, touche le menu <span class="key" aria-label="trois points">⋮</span> à droite de l’adresse, puis « Installer et créer un raccourci » et « Installer ». Sur certaines versions, le menu affiche « Ajouter à l’écran d’accueil ».</p></details>
+</ol></details>
+<details class="os" id="android"><summary>Android<small>Avec Chrome</small></summary>
+<ol>
+<li class="step plain"><div><h3><span>1</span>Ouvre cette page dans Chrome</h3><p>Si elle s’est ouverte dans WhatsApp, Instagram ou Messenger, passe d’abord dans Chrome.</p></div></li>
+<li class="step plain"><div><h3><span>2</span>Touche le menu <span class="key" aria-label="trois points">⋮</span></h3><p>Il se trouve à droite de l’adresse.</p></div></li>
+<li class="step plain"><div><h3><span>3</span>Choisis « Installer et créer un raccourci »</h3><p>Touche ensuite « Installer ».</p><small>Sur certaines versions, le menu affiche « Ajouter à l’écran d’accueil ».</small></div></li>
+<li class="step plain"><div><h3><span>4</span>Ouvre l’app depuis son icône</h3><p>Garde du réseau pour cette première ouverture : l’app se prépare à fonctionner hors ligne.</p></div></li>
+</ol></details>
+</section>
+<section class="panel" id="ordinateur" aria-labelledby="ordinateur-t">
+<h2 id="ordinateur-t">Sur ordinateur</h2>
+<p>L’app s’ouvre dans sa propre fenêtre, avec le menu en haut. Choisis ton navigateur.</p>
+<details class="os" id="safari"><summary>Mac avec Safari<small>macOS Sonoma (14) ou plus récent</small></summary>
+<ol>
+<li class="step plain"><div><h3><span>1</span>Ouvre cette page dans Safari</h3><p>Il faut macOS Sonoma (14) ou plus récent.</p></div></li>
+<li class="step"><div><h3><span>2</span>Clique sur Fichier, puis « Ajouter au Dock »</h3><p>Le menu Fichier est tout en haut de l’écran.</p><small>Le bouton Partager de Safari propose la même action.</small></div>
+<svg viewBox="0 0 300 150" aria-hidden="true"><rect class="s-bg" width="300" height="150"/><rect class="s-card" width="300" height="28"/><text x="16" y="19">Safari</text><text x="72" y="19">Fichier</text><text x="134" y="19" style="opacity:.45">Édition</text><rect class="s-card" x="62" y="34" width="200" height="104" rx="12"/><rect class="s-line" x="78" y="50" width="120" height="9" rx="4"/><text x="78" y="87">Ajouter au Dock…</text><rect class="s-hit" x="68" y="68" width="188" height="30" rx="10"/><rect class="s-line" x="78" y="114" width="90" height="9" rx="4"/></svg></li>
+<li class="step plain"><div><h3><span>3</span>Clique sur Ajouter</h3><p>Tu peux garder le nom proposé.</p></div></li>
+<li class="step plain"><div><h3><span>4</span>Ouvre l’app depuis le Dock</h3><p>Tu la retrouves aussi avec Spotlight. Garde du réseau pour cette première ouverture : l’app se prépare à fonctionner hors ligne.</p></div></li>
+</ol></details>
+<details class="os" id="chrome"><summary>Mac ou Windows avec Chrome<small>La même méthode sur les deux</small></summary>
+<ol>
+<li class="step plain"><div><h3><span>1</span>Ouvre cette page dans Chrome</h3><p>Hors navigation privée.</p></div></li>
+<li class="step"><div><h3><span>2</span>Clique sur « Installer » dans la barre d’adresse</h3><p>Le bouton est à droite de l’adresse.</p><small>Tu ne le vois pas ? Ouvre le menu <span class="key" aria-label="trois points">⋮</span> en haut à droite, puis « Caster, enregistrer et partager » et « Installer la page en tant qu’appli ».</small></div>
+<svg viewBox="0 0 300 110" aria-hidden="true"><rect class="s-bg" width="300" height="110"/><rect class="s-card" x="12" y="16" width="276" height="38" rx="19"/><text x="28" y="40" style="font-size:12px">choque-borde.netlify.app</text><g class="s-stroke"><rect x="224" y="26" width="20" height="14" rx="2"/><path d="M230 45h8M234 29v7M231 33l3 3 3-3"/></g><rect class="s-hit" x="214" y="18" width="40" height="34" rx="10"/><text x="234" y="84" text-anchor="middle">Installer</text></svg></li>
+<li class="step plain"><div><h3><span>3</span>Confirme, puis ouvre l’app</h3><p>Elle a sa propre fenêtre et son icône. Garde du réseau pour cette première ouverture : l’app se prépare à fonctionner hors ligne.</p></div></li>
+</ol></details>
+<details class="os" id="edge"><summary>Windows avec Edge<small>Le navigateur fourni avec Windows</small></summary>
+<ol>
+<li class="step plain"><div><h3><span>1</span>Ouvre cette page dans Edge</h3><p>Si Edge te propose d’installer l’app, accepte : c’est fini.</p></div></li>
+<li class="step plain"><div><h3><span>2</span>Sinon, ouvre le menu <span class="key" aria-label="trois points">…</span> en haut à droite</h3><p>Choisis « Autres outils », puis « Applications » et « Installer ce site en tant qu’application ».</p><small>Les mots peuvent changer un peu selon la version d’Edge.</small></div></li>
+<li class="step plain"><div><h3><span>3</span>Confirme, puis ouvre l’app</h3><p>Elle a sa propre fenêtre et son icône. Garde du réseau pour cette première ouverture : l’app se prépare à fonctionner hors ligne.</p></div></li>
+</ol></details>
+<details class="os" id="firefox"><summary>Windows avec Firefox<small>Firefox 143 ou plus récent</small></summary>
+<ol>
+<li class="step plain"><div><h3><span>1</span>Ouvre cette page dans Firefox</h3><p>Il faut Windows et Firefox 143 ou plus récent, hors navigation privée.</p></div></li>
+<li class="step plain"><div><h3><span>2</span>Clique sur le bouton des applications web</h3><p>Il se trouve dans la barre d’adresse.</p></div></li>
+<li class="step plain"><div><h3><span>3</span>Ouvre l’app depuis le menu Démarrer</h3><p>Firefox l’ajoute aussi à la barre des tâches. Garde du réseau pour cette première ouverture : l’app se prépare à fonctionner hors ligne.</p></div></li>
+</ol><p>Sur Mac et Linux, Firefox n’installe pas les applications web : utilise Safari ou Chrome.</p></details>
+</section>
+<section class="after" style="margin-top:28px"><h2>Garder ta progression</h2><p>Sans compte, ta progression s’efface quand tu fermes l’app. Pour la garder et la retrouver sur ton téléphone comme sur ton ordinateur, crée ton compte depuis l’app installée : onglet Connecter, puis Mon compte.</p><p>Le lien reçu par e-mail s’ouvre dans ton navigateur. Une fois ton adresse confirmée, reviens dans l’app et connecte-toi.</p></section>
 <footer style="margin-top:24px"><p>Tu veux d’abord regarder ? <a href="/index.html">Ouvre l’app dans le navigateur</a>. Support pédagogique, qui ne remplace ni une formation encadrée ni le chef de bord.</p></footer>
 </div>
 <section class="share" aria-labelledby="share-t">
 <h2 id="share-t">Partager avec un ami</h2>
-<p>Fais-lui scanner ce code avec l’appareil photo de son iPhone.</p>
+<p>Fais-lui scanner ce code avec l’appareil photo de son téléphone.</p>
 <div class="qr"><svg viewBox="-4 -4 41 41" role="img" aria-label="QR code vers choque-borde.netlify.app/installer/" shape-rendering="crispEdges"><path fill="#fff" d="M-4-4h41v41h-41z"/><path fill="#082b40" d="M0 0h7v1h-7zM8 0h1v1h-1zM11 0h1v1h-1zM16 0h1v1h-1zM18 0h4v1h-4zM23 0h1v1h-1zM26 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h1v1h-1zM10 1h1v1h-1zM12 1h1v1h-1zM14 1h1v1h-1zM17 1h1v1h-1zM20 1h1v1h-1zM23 1h2v1h-2zM26 1h1v1h-1zM32 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM10 2h2v1h-2zM13 2h3v1h-3zM18 2h1v1h-1zM20 2h1v1h-1zM24 2h1v1h-1zM26 2h1v1h-1zM28 2h3v1h-3zM32 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM8 3h2v1h-2zM11 3h1v1h-1zM18 3h2v1h-2zM21 3h1v1h-1zM24 3h1v1h-1zM26 3h1v1h-1zM28 3h3v1h-3zM32 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM9 4h1v1h-1zM16 4h1v1h-1zM18 4h1v1h-1zM22 4h3v1h-3zM26 4h1v1h-1zM28 4h3v1h-3zM32 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM10 5h1v1h-1zM12 5h2v1h-2zM15 5h4v1h-4zM23 5h1v1h-1zM26 5h1v1h-1zM32 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM24 6h1v1h-1zM26 6h7v1h-7zM8 7h1v1h-1zM11 7h1v1h-1zM15 7h3v1h-3zM19 7h1v1h-1zM22 7h1v1h-1zM24 7h1v1h-1zM0 8h1v1h-1zM2 8h2v1h-2zM5 8h3v1h-3zM9 8h2v1h-2zM12 8h1v1h-1zM14 8h5v1h-5zM21 8h4v1h-4zM26 8h1v1h-1zM29 8h1v1h-1zM31 8h2v1h-2zM0 9h3v1h-3zM4 9h2v1h-2zM7 9h1v1h-1zM10 9h1v1h-1zM13 9h2v1h-2zM17 9h3v1h-3zM23 9h1v1h-1zM26 9h2v1h-2zM29 9h2v1h-2zM32 9h1v1h-1zM2 10h1v1h-1zM4 10h1v1h-1zM6 10h2v1h-2zM9 10h1v1h-1zM12 10h2v1h-2zM16 10h1v1h-1zM18 10h1v1h-1zM21 10h5v1h-5zM27 10h3v1h-3zM31 10h2v1h-2zM0 11h1v1h-1zM2 11h2v1h-2zM7 11h1v1h-1zM9 11h4v1h-4zM16 11h2v1h-2zM19 11h4v1h-4zM25 11h1v1h-1zM27 11h1v1h-1zM29 11h1v1h-1zM32 11h1v1h-1zM2 12h1v1h-1zM4 12h3v1h-3zM8 12h1v1h-1zM10 12h3v1h-3zM14 12h1v1h-1zM16 12h1v1h-1zM20 12h3v1h-3zM24 12h2v1h-2zM27 12h3v1h-3zM31 12h2v1h-2zM5 13h1v1h-1zM7 13h5v1h-5zM13 13h2v1h-2zM17 13h1v1h-1zM20 13h2v1h-2zM23 13h1v1h-1zM27 13h1v1h-1zM29 13h3v1h-3zM0 14h1v1h-1zM2 14h3v1h-3zM6 14h1v1h-1zM9 14h4v1h-4zM18 14h3v1h-3zM24 14h1v1h-1zM26 14h4v1h-4zM0 15h1v1h-1zM2 15h1v1h-1zM7 15h1v1h-1zM10 15h1v1h-1zM12 15h4v1h-4zM21 15h3v1h-3zM25 15h3v1h-3zM29 15h2v1h-2zM1 16h1v1h-1zM6 16h1v1h-1zM8 16h2v1h-2zM11 16h4v1h-4zM16 16h1v1h-1zM18 16h1v1h-1zM20 16h3v1h-3zM24 16h3v1h-3zM28 16h3v1h-3zM1 17h1v1h-1zM3 17h2v1h-2zM10 17h2v1h-2zM15 17h1v1h-1zM18 17h1v1h-1zM20 17h1v1h-1zM22 17h5v1h-5zM28 17h2v1h-2zM31 17h2v1h-2zM0 18h1v1h-1zM2 18h1v1h-1zM6 18h7v1h-7zM14 18h2v1h-2zM18 18h1v1h-1zM21 18h1v1h-1zM25 18h4v1h-4zM30 18h1v1h-1zM0 19h2v1h-2zM3 19h1v1h-1zM7 19h3v1h-3zM11 19h2v1h-2zM14 19h5v1h-5zM22 19h1v1h-1zM24 19h1v1h-1zM26 19h1v1h-1zM28 19h1v1h-1zM32 19h1v1h-1zM1 20h1v1h-1zM4 20h1v1h-1zM6 20h3v1h-3zM11 20h1v1h-1zM13 20h1v1h-1zM16 20h1v1h-1zM19 20h1v1h-1zM22 20h2v1h-2zM29 20h3v1h-3zM0 21h2v1h-2zM4 21h1v1h-1zM7 21h2v1h-2zM10 21h1v1h-1zM15 21h2v1h-2zM20 21h5v1h-5zM26 21h1v1h-1zM29 21h1v1h-1zM32 21h1v1h-1zM2 22h1v1h-1zM4 22h4v1h-4zM11 22h1v1h-1zM14 22h2v1h-2zM17 22h5v1h-5zM23 22h1v1h-1zM26 22h1v1h-1zM29 22h4v1h-4zM1 23h5v1h-5zM10 23h1v1h-1zM12 23h2v1h-2zM15 23h1v1h-1zM20 23h1v1h-1zM22 23h2v1h-2zM26 23h4v1h-4zM32 23h1v1h-1zM0 24h1v1h-1zM2 24h1v1h-1zM4 24h1v1h-1zM6 24h2v1h-2zM9 24h1v1h-1zM11 24h2v1h-2zM17 24h1v1h-1zM19 24h1v1h-1zM22 24h1v1h-1zM24 24h6v1h-6zM32 24h1v1h-1zM8 25h6v1h-6zM15 25h2v1h-2zM19 25h1v1h-1zM21 25h1v1h-1zM23 25h2v1h-2zM28 25h2v1h-2zM31 25h1v1h-1zM0 26h7v1h-7zM8 26h1v1h-1zM12 26h1v1h-1zM17 26h3v1h-3zM21 26h1v1h-1zM23 26h2v1h-2zM26 26h1v1h-1zM28 26h1v1h-1zM0 27h1v1h-1zM6 27h1v1h-1zM8 27h1v1h-1zM10 27h1v1h-1zM15 27h1v1h-1zM17 27h3v1h-3zM23 27h2v1h-2zM28 27h3v1h-3zM0 28h1v1h-1zM2 28h3v1h-3zM6 28h1v1h-1zM10 28h1v1h-1zM12 28h1v1h-1zM14 28h5v1h-5zM22 28h7v1h-7zM30 28h1v1h-1zM32 28h1v1h-1zM0 29h1v1h-1zM2 29h3v1h-3zM6 29h1v1h-1zM8 29h1v1h-1zM10 29h3v1h-3zM14 29h1v1h-1zM16 29h2v1h-2zM19 29h1v1h-1zM21 29h2v1h-2zM27 29h1v1h-1zM31 29h2v1h-2zM0 30h1v1h-1zM2 30h3v1h-3zM6 30h1v1h-1zM8 30h1v1h-1zM14 30h3v1h-3zM20 30h1v1h-1zM22 30h1v1h-1zM26 30h2v1h-2zM29 30h1v1h-1zM0 31h1v1h-1zM6 31h1v1h-1zM11 31h2v1h-2zM17 31h1v1h-1zM20 31h1v1h-1zM22 31h1v1h-1zM24 31h5v1h-5zM32 31h1v1h-1zM0 32h7v1h-7zM8 32h1v1h-1zM12 32h1v1h-1zM14 32h1v1h-1zM16 32h6v1h-6zM23 32h1v1h-1zM28 32h3v1h-3z"/></svg></div>
 <p>choque-borde.netlify.app/installer/</p>
 <div class="actions"><button type="button" data-share hidden>Envoyer le lien</button><button type="button" data-copy>Copier le lien</button></div>
@@ -114,10 +176,30 @@ const $=s=>document.querySelector(s),ua=navigator.userAgent;
 const say=t=>{$('[data-status]').textContent=t;};
 if(window.CB_PARTAGE){
   // Même ordre à l'écran, au clavier et au lecteur d'écran : le QR code passe devant.
-  $('.guide').before($('.share'));$('[data-back]').hidden=false;
+  $('.guide').before($('.share'));$('[data-back]').hidden=false;$('[data-back]').href='/index.html#/profile';$('[data-back]').textContent='← Retour au profil';
   document.title='Partager Choque&Borde';$('h1').textContent='Partage l’app avec tes amis';
   $('header p').textContent='Ils scannent le code ou ouvrent le lien, puis suivent les étapes.';
 }
+else if(window.CB_DEPUIS_APP){
+  // Retour à l'écran exact d'où l'on vient.
+  const b=$('[data-back]');b.hidden=false;b.onclick=e=>{if(history.length>1){e.preventDefault();history.back();}};
+}
+// Format demandé, sinon celui de l'appareil. Un iPad se présente comme un Mac, mais avec un écran tactile.
+const android=/Android/.test(ua),tactile=android||/iPhone|iPad|iPod/.test(ua)||/Macintosh/.test(ua)&&navigator.maxTouchPoints>1;
+const show=f=>{
+  for(const id of ['mobile','ordinateur']){$('#'+id).hidden=id!==f;$('[data-format='+id+']').setAttribute('aria-pressed',String(id===f));}
+  if(!window.CB_PARTAGE)$('h1').textContent=f==='mobile'?'Installe l’app sur ton téléphone':'Installe l’app sur ton ordinateur';
+};
+show(['mobile','ordinateur'].includes(window.CB_FORMAT)?window.CB_FORMAT:tactile||window.CB_PARTAGE?'mobile':'ordinateur');
+for(const b of document.querySelectorAll('[data-format]'))b.onclick=()=>show(b.dataset.format);
+// Le guide de l'appareil et du navigateur utilisés est déjà ouvert, dans les deux formats.
+$(android?'#android':'#iphone').open=true;
+$(/Edg\//.test(ua)?'#edge':/Firefox\//.test(ua)&&/Windows/.test(ua)?'#firefox':/Macintosh/.test(ua)&&!/Chrome\/|Firefox\//.test(ua)?'#safari':'#chrome').open=true;
+// Chrome et Edge : installation en un geste quand le navigateur la propose.
+let invite=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();invite=e;$('[data-now]').hidden=false;});
+addEventListener('appinstalled',()=>{$('[data-now]').hidden=true;});
+$('[data-install]').onclick=async()=>{const e=invite;invite=null;$('[data-now]').hidden=true;if(e)await e.prompt();};
 // Navigateurs intégrés reconnaissables ; les autres sont couverts par l'étape 1.
 const ios=/iPhone|iPad|iPod/.test(ua),standalone=navigator.standalone===true;
 if(!standalone&&(/Instagram|FBAN|FBAV|FB_IAB|Messenger|Snapchat|TikTok|musical_ly|BytedanceWebview/i.test(ua)||ios&&!/Safari\//.test(ua)))$('[data-inapp]').hidden=false;
@@ -126,7 +208,7 @@ for(const b of document.querySelectorAll('[data-copy]'))b.onclick=async()=>{
   catch{window.prompt('Copie ce lien :',link);}
 };
 if(navigator.share){const b=$('[data-share]');b.hidden=false;b.onclick=async()=>{
-  try{await navigator.share({title:'Choque&Borde',text:'Choque&Borde, l’app pour apprendre la voile. Les étapes pour l’installer sur iPhone :',url:link});}
+  try{await navigator.share({title:'Choque&Borde',text:'Choque&Borde, l’app pour apprendre la voile. Les étapes pour l’installer :',url:link});}
   catch(e){if(e.name!=='AbortError')say('Partage impossible ici. Utilise « Copier le lien ».');}
 };}
 })();

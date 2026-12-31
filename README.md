@@ -8,7 +8,7 @@ Application PWA de formation d'équipier voile (mono/cata), installable et utili
 - V0.9 conservée sur la branche `archive/v0.9` (commit 16488fd74aae7111c996b08daafe4791feb995b5).
 - État et reste à faire : `docs/ETAT.md`. Décisions en vigueur : `docs/DECISIONS.md`.
 - Code : app/ (HTML/CSS/JS, app/core pour le shell, le stockage et le hors ligne, app/modules pour les nouveaux espaces), netlify/functions/ (analyse photo, Coach, compteurs IA). Le secours visuel ?ui=legacy n'est pas un retour arrière de code.
-- Installation sur iPhone : https://choque-borde.netlify.app/installer/ (app/installer/index.html), page à partager avec QR code et étapes ; accès dans l’app par Profil > Partager l’app. Le QR code pointe toujours vers la production.
+- Installation (iPhone, iPad, Android, Mac, Windows) : https://choque-borde.netlify.app/installer/ (app/installer/index.html), page à partager avec QR code et un guide par appareil et navigateur ; accès dans l’app par les icônes Mobile et Ordinateur de la barre du haut (?format=mobile ou ?format=ordinateur) et par Profil > Partager l’app. Le QR code pointe toujours vers la production.
 - Atelier graphique : /v1/identity.html ; prototype illustratif : /v1/.
 
 ## Contenu de la V2.1
