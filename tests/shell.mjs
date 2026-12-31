@@ -40,7 +40,7 @@ try{
  });
  await check('Sécurité : hors de la barre du haut, accessible depuis À bord',async()=>{
    await go(p,'home');assert.equal(await p.locator('.cb-head [href*="securite"]').count(),0);
-   await p.click('[data-cb-tab="aboard"]');await p.click('#cb-page [href="#/aboard/dossier-securite"]');await p.click('#cb-page .cb-card-link[href="#/aboard/securite"]');
+   await p.click('[data-cb-tab="aboard"]');await p.click('#cb-page .cb-dossier[href="#/aboard/securite"]');
    await p.waitForFunction(()=>CBShell.active()==='securite');assert(await p.locator('#securite').isVisible());
  });
  await check('Rangement : cinq onglets en dossiers, chaque contenu une seule fois',async()=>{
@@ -48,9 +48,26 @@ try{
    for(const g of ['learn','practice','aboard','profile']){await go(p,g);const cartes=await liens('.cb-dossier');nombre[g]=cartes.length;
      for(const h of cartes){if(!h.includes('/dossier-')){vus.push(h);continue;}await go(p,h.slice(2));vus.push(...await liens('.cb-list .cb-card-link'));assert.equal(await p.locator('.cb-back').getAttribute('href'),'#/'+g);assert.equal(await p.locator('[data-cb-tab='+g+']').getAttribute('aria-current'),'page');}}
    assert.deepEqual(nombre,{learn:5,practice:3,aboard:3,profile:5});assert.equal(new Set(vus).size,vus.length,'doublon');
+   for(const h of vus.filter(x=>x.startsWith('#/'))){await go(p,h.slice(2));vus.push(...[...new Set(await p.locator('.cb-onglets a').evaluateAll(a=>a.map(x=>x.getAttribute('href'))))].filter(x=>x!==h));}
+   assert.equal(new Set(vus).size,vus.length,'doublon entre onglets');
    const attendus=await p.evaluate(()=>[...CBShell.catalog.map(m=>'#/'+m.group+'/'+m.id),...CBShell.pages.map(x=>x.href)]);
    assert.deepEqual(attendus.filter(h=>!vus.includes(h)),['#/aboard/abord'],'accessible par les outils');
    await go(p,'aboard');assert.equal(await p.locator('#cb-page .cb-tool').count(),6);
+ });
+ await check('Pages regroupées : onglets, anciennes adresses, un seul onglet courant, retour vers le menu',async()=>{
+   const groupes=await p.evaluate(()=>CBShell.fusions.map(f=>[f.nom,f.onglets]));assert.equal(groupes.length,6);
+   for(const [nom,onglets] of groupes)for(const [id] of onglets){const h=await p.evaluate(id=>{const m=CBShell.catalog.find(x=>x.id===id);return m?m.group+'/'+m.id:id;},id);
+     await go(p,h);const n=p.locator('.cb-onglets');assert.equal(await n.getAttribute('aria-label'),nom);assert.equal(await n.locator('a').count(),onglets.length,h);assert.equal(await n.locator('[aria-current=page]').count(),1,h);assert.equal(await n.locator('[aria-current=page]').getAttribute('href'),'#/'+h);assert.equal(await p.locator('.cb-back').count(),1);}
+   await go(p,'practice/ouvent');await p.click('.cb-onglets [data-jeu=ordre]');await p.waitForFunction(()=>CBShell.active()==='jeux');assert.equal(await p.locator('.cb-onglets [aria-current]').textContent(),'Ordre');
+   await p.click('.cb-onglets [data-jeu=barre]');assert.equal(await p.locator('.cb-onglets [aria-current]').textContent(),'Penons');assert(await p.locator('#gGo').isVisible());
+ });
+ await check('Avant de larguer : la check-list garde ses coches, la page Urgence commence par l’homme à la mer',async()=>{
+   await go(p,'aboard/avant-de-larguer');const c=p.locator('#ckL input').first(),avant=await c.isChecked();await c.click();await p.reload();await p.waitForFunction(()=>window.CBShell?.route()==='aboard/avant-de-larguer');
+   assert.equal(await p.locator('#ckL input').first().isChecked(),!avant);await p.locator('#ckL input').first().click();
+   await go(p,'aboard/securite');assert.equal(await p.locator('#ckL').isVisible(),false);assert(await p.locator('#hSteps').isVisible());assert(await p.locator('#urgNum').isVisible());
+ });
+ await check('Réglages : le type de bateau non choisi reste lisible',async()=>{
+   await go(p,'profile/settings');const [t,f]=await p.locator('#cb-boat-slot .seg button[aria-pressed=false]').evaluate(e=>[getComputedStyle(e).color,getComputedStyle(document.body).backgroundColor]);assert.notEqual(t,'rgb(255, 255, 255)',f);
  });
  await check('Écran large : les contenus des dossiers sont visibles sans geste de plus',async()=>{
    await p.setViewportSize({width:1280,height:844});await go(p,'learn');assert.equal(await p.locator('#cb-page .cb-dossier-ouvert').count(),5);assert.equal(await p.locator('#cb-page .cb-row').count(),15);
@@ -78,11 +95,11 @@ try{
    await p.click('[data-cb-tab=learn]');await p.waitForFunction(()=>scrollY===0);await p.setViewportSize({width:390,height:844});
  });
  await check('Retour présent dans tous les ateliers et pages du Profil',async()=>{
-   for(const x of await p.evaluate(()=>CBShell.pages.filter(x=>x.route).map(x=>{const d=CBShell.dossiers.find(d=>d.ids.includes(x.route));return [x.route,d.ids.length>1?d.route:d.tab];}))){await go(p,x[0]);assert.equal(await p.locator('#cb-context .cb-back:visible').getAttribute('href'),'#/'+x[1],x[0]);}
+   for(const x of await p.evaluate(()=>CBShell.pages.filter(x=>x.route).map(x=>{const d=CBShell.dossiers.find(d=>d.ids.includes(x.route));const n=new Set(d.ids.map(i=>CBShell.fusions.find(f=>f.onglets.some(o=>o[0]===i))||i)).size;return [x.route,n>1?d.route:d.tab];}))){await go(p,x[0]);assert.equal(await p.locator('#cb-context .cb-back:visible').getAttribute('href'),'#/'+x[1],x[0]);}
  });
  await check('Recherche : champ prêt, ateliers, outils et réglages trouvés',async()=>{
    await go(p,'home');await p.click('.cb-head [href="#/search"]');assert.equal(await p.evaluate(()=>document.activeElement.id),'cb-query');assert((await p.locator('#cb-query').boundingBox()).height>=44);
-   for(const [q,h] of [['academy','learn/academy'],['mmsi','aboard/securite-bord'],['ocean explorer','aboard/traversee'],['fiche à bord','aboard/fiche'],['export','profile/offline'],['theme','profile/settings'],['compte','profile/account'],['reglages','profile/settings'],['boat master','aboard/boat-master'],['checklist','aboard/abord'],['chrono','aboard/abord']]){
+   for(const [q,h] of [['academy','learn/academy'],['mmsi','aboard/securite-bord'],['ocean explorer','aboard/traversee'],['fiche à bord','aboard/fiche'],['export','profile/offline'],['theme','profile/settings'],['compte','profile/account'],['reglages','profile/settings'],['boat master','aboard/boat-master'],['checklist','aboard/avant-de-larguer'],['checklist voix','aboard/abord'],['chrono','aboard/abord']]){
      await p.fill('#cb-query',q);assert.equal(await p.locator('#cb-results .cb-card-link').first().getAttribute('href'),'#/'+h,q);}
    await p.fill('#cb-query','');await p.goBack();await p.waitForFunction(()=>CBShell.route()==='home');
  });
@@ -138,7 +155,7 @@ try{
  await check('Tempête et barre aux penons : les chronos ne tournent pas dans une autre vue',async()=>{
    await go(p,'practice/tempete');await p.locator('#tpBox button[data-sc="0"]').click();await p.evaluate(()=>{Tempete.debug.fast=60;});
    await go(p,'home');const n=await p.evaluate(()=>Tempete.G.n);await p.waitForTimeout(500);assert.equal(await p.evaluate(()=>Tempete.G.n),n);
-   await go(p,'practice/jeux');await p.locator('#gTabs [data-game="barre"]').click();await p.click('#gGo');await p.waitForTimeout(400);await go(p,'home');const t=await p.locator('#gT').textContent();await p.waitForTimeout(1200);assert.equal(await p.locator('#gT').textContent(),t);await go(p,'practice/jeux');assert.equal(await p.locator('#gGo').textContent(),'Reprendre');await p.click('#gGo');await p.waitForTimeout(1100);assert.notEqual(await p.locator('#gT').textContent(),t);await go(p,'home');
+   await go(p,'practice/jeux');await p.click('.cb-onglets [data-jeu=barre]');await p.click('#gGo');await p.waitForTimeout(400);await go(p,'home');const t=await p.locator('#gT').textContent();await p.waitForTimeout(1200);assert.equal(await p.locator('#gT').textContent(),t);await go(p,'practice/jeux');assert.equal(await p.locator('#gGo').textContent(),'Reprendre');await p.click('#gGo');await p.waitForTimeout(1100);assert.notEqual(await p.locator('#gT').textContent(),t);await go(p,'home');
  });
  await check('Débriefing réel quiz, score et erreurs sauvegardés',async()=>{
    await go(p,'practice/quiz');
@@ -156,7 +173,7 @@ try{
    await check('Responsive shell '+w+'px : accueil, catalogues, recherche, réglages',async()=>{
      const g=await q.evaluate(()=>{const n=document.querySelector('.cb-tabs').getBoundingClientRect(),h=document.querySelector('.cb-head').getBoundingClientRect(),f=[...document.querySelectorAll('.cb-tabs a')].map(a=>a.getBoundingClientRect());return {haut:n.top>=h.top&&n.bottom<=h.bottom,bas:Math.abs(n.bottom-innerHeight)<1,ligne:f.every(x=>x.top===f[0].top),marque:document.querySelector('.cb-brand').getBoundingClientRect().right<=f[0].left,loupe:f[4].right<=document.querySelector('.cb-action').getBoundingClientRect().left,gauche:getComputedStyle(document.body).paddingLeft,actions:[...document.querySelectorAll('.cb-head .cb-action')].map(a=>{const r=a.getBoundingClientRect(),x=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return r.width>=44&&r.height>=44&&r.right<=innerWidth&&a.contains(x);}),libre:document.querySelector('.cb-brand').getBoundingClientRect().right<=document.querySelector('.cb-action').getBoundingClientRect().left};});assert.deepEqual([g.actions,g.libre],[[true,true,true],true],'mobile, ordinateur et recherche accessibles');
      assert.equal(g.ligne,true);if(w>=760)assert.deepEqual([g.haut,g.marque,g.loupe,g.gauche],[true,true,true,'0px'],'menu dans la barre du haut');else assert(g.bas,'menu en bas sur téléphone');
-     for(const r of ['home','learn','practice','aboard','profile','learn/dossier-vent','search','profile/favorites','profile/settings','profile/offline','learn/allures','practice/regate','aboard/securite']){await go(q,r);const size=await q.evaluate(()=>({w:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));assert(size.scroll<=size.w+1,r+' '+JSON.stringify(size));}
+     for(const r of ['home','learn','practice','aboard','profile','learn/dossier-vent','aboard/avant-de-larguer','aboard/photo','practice/ouvent','search','profile/favorites','profile/settings','profile/offline','learn/allures','practice/regate','aboard/securite']){await go(q,r);const size=await q.evaluate(()=>({w:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));assert(size.scroll<=size.w+1,r+' '+JSON.stringify(size));}
    });
    await c.close();
  }
@@ -169,7 +186,7 @@ try{
      const v=await nu.newPage({viewport:{width:w,height:844}});v.on('pageerror',e=>errs.push(e.message));await v.goto(base+'/');await v.waitForFunction(()=>!!window.CBShell);
      await v.click('.cb-w-go button'); // présentation de première visite
      assert.equal(await onglet(v),'Connecter');await v.click('[data-cb-tab=profile]');await v.waitForFunction(()=>CBShell.route()==='profile');
-     const sans=await liens(v);assert.equal(sans[0],w<760?'#/profile/dossier-compte':'#/profile/account');assert.deepEqual([...sans].sort(),[...avec[w]].sort());assert.equal(await v.locator('#cb-page h1').textContent(),'Profil');
+     const sans=await liens(v);assert.equal(sans[0],'#/profile/account');assert.deepEqual([...sans].sort(),[...avec[w]].sort());assert.equal(await v.locator('#cb-page h1').textContent(),'Profil');
      assert(await v.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&[...document.querySelectorAll('.cb-tabs a')].every(a=>a.scrollWidth<=a.clientWidth)));
      if(w===760)assert(await v.evaluate(()=>[...document.querySelectorAll('.cb-tabs a')].pop().getBoundingClientRect().right<=document.querySelector('.cb-action').getBoundingClientRect().left),'loupe');
      await v.click('#cb-page .cb-reminder a.cb-primary');await v.waitForSelector('[data-form]');await v.close();

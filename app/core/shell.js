@@ -62,6 +62,7 @@ const pages=[
  {route:'aboard/coach-studio',title:'Préparer ma question',objective:'Spécialité, niveau et durée avant le coach.',keywords:'ai coach studio parcours ia',detail:()=>CBExpedition.detail('coach'),mount:el=>CBExpedition.mount(el,'coach')},
  {route:'learn/ocean-life',title:'Vie en mer',objective:'Océans, découvertes et loisirs.',keywords:'ocean life cétacés plancton marée courants loisirs',detail:()=>CBExpedition.detail('ocean'),mount:el=>CBExpedition.mount(el,'ocean')},
  {route:'aboard/securite-bord',title:'Fiche sécurité du bateau',objective:'Où est le matériel, quoi dire à la VHF.',keywords:'mmsi indicatif mayday détresse '+CBSecuriteData.groups.map(g=>g[0]+' '+g[1].map(i=>i[1]).join(' ')).join(' '),detail:()=>CBSecurite.detail(),mount:el=>CBSecurite.mount(el)},
+ {route:'aboard/avant-de-larguer',title:'Avant de larguer',objective:'Ma check-list de sécurité, à cocher.',keywords:'checklist check-list départ gilet longe vérifications',mount:el=>{el.innerHTML='<h1>Avant de larguer</h1>';el.append(avantDepart);}},
  {route:'profile/account',title:'Mon compte',objective:'Connexion et synchronisation.',keywords:'compte connexion mot de passe email synchro',detail:()=>CBAccount.detail(),mount:el=>CBAccount.mount(el)},
  {route:'profile/favorites',title:'Mes raccourcis',objective:'Choisir et ordonner.',keywords:'étoile favoris accueil',detail:()=>prefs.favorites.length?prefs.favorites.length+' choisi'+(prefs.favorites.length>1?'s':''):''},
  {route:'profile/settings',title:'Réglages',objective:'Thème et type de bateau.',keywords:'thème sombre clair cockpit apparence mono cata préférences'},
@@ -95,7 +96,7 @@ const layout={
   ['Jouer',['jeux','ouvent','escape','armateur'],'jouer','<rect x="3" y="7" width="18" height="11" rx="5"/><path d="M8 10v5M5.5 12.5h5M16 11.5v.1M18 14v.1"/>']
  ],
  aboard:[
-  ['Sécurité',['securite','aboard/securite-bord','fiche'],'securite','<path d="M12 3 5 6v5c0 5 3 8 7 10 4-2 7-5 7-10V6z"/><path d="m9 12 2 2 4-4"/>'],
+  ['Sécurité',['securite','aboard/avant-de-larguer','aboard/securite-bord','fiche'],'securite','<path d="M12 3 5 6v5c0 5 3 8 7 10 4-2 7-5 7-10V6z"/><path d="m9 12 2 2 4-4"/>'],
   ['Traversée',['traversee'],'traversee','<path d="M4 19c3 0 3-6 8-6s4-7 8-7"/><circle cx="4" cy="19" r="1.5"/><circle cx="20" cy="6" r="1.5"/>'],
   ['Coach',['assistant','aboard/coach-studio','photo'],'coach','<path d="M4 5h16v11H9l-5 4zM8 9h8M8 12h5"/>']
  ],
@@ -107,6 +108,18 @@ const layout={
   ['Partager l’app',['partager'],'partager','<path d="M12 15V3M8 7l4-4 4 4M5 12v8h14v-8"/>']
  ]
 };
+// Pages regroupées : une seule entrée dans le menu, un onglet par page. Chaque page garde son adresse, son étoile et ses données.
+const fusions=[
+ {nom:'Sécurité',onglets:[['securite','Urgence'],['aboard/avant-de-larguer','Avant de larguer'],['aboard/securite-bord','Mon bateau'],['fiche','Mémo équipage']]},
+ {nom:'Coach',onglets:[['assistant','Poser une question'],['aboard/coach-studio','Préparer'],['photo','Analyser une photo']]},
+ {nom:'Vitesse et routage',onglets:[['practice/performance','Labo de vitesse'],['vr','Virtual Regatta']]},
+ {nom:'Mini-jeux',onglets:[['jeux','Pièces','piece'],['jeux','Ordre','ordre'],['jeux','Amarres','amarre'],['jeux','Penons','barre'],['ouvent','Où est le vent ?']]},
+ {nom:'Mon compte',onglets:[['profile/account','Connexion'],['profile/offline','Sauvegardes et hors ligne']]},
+ {nom:'Réglages et aide',onglets:[['profile/settings','Réglages'],['profile/favorites','Mes raccourcis'],['profile/decouvrir','Découvrir l’app']]}
+];
+const fusionDe=id=>fusions.find(f=>f.onglets.some(o=>o[0]===id));
+// Entrées visibles d'un dossier : un contenu seul, ou un groupe de pages.
+const entrees=ids=>[...new Set(ids.map(id=>fusionDe(id)||id))];
 const dossiers=Object.entries(layout).flatMap(([tab,a])=>a.map(([nom,ids,slug,svg])=>({tab,nom,ids,svg,route:tab+'/dossier-'+slug})));
 const dossierBy=new Map(dossiers.map(d=>[d.route,d]));
 // Onglet et dossier d'un module ou d'une page. Sans dossier (outils), l'onglet est celui de l'adresse.
@@ -205,9 +218,18 @@ const large=matchMedia('(min-width:760px)');
 const portes={learn:'Le savoir, du bateau à la météo',practice:'Questions, simulateurs et jeux',aboard:'Les outils à ouvrir en navigation'};
 const carte=(href,svg,nom,texte)=>'<a class="cb-dossier" href="'+href+'">'+icon(svg)+'<span><b>'+esc(nom)+'</b><small>'+esc(texte)+'</small></span></a>';
 const contenu=id=>byId.get(id)||pageBy.get(id)||pages.find(x=>!x.route);
-// Téléphone : une carte par dossier, ou le contenu directement s'il est seul. Écran large : les contenus sont visibles sans geste de plus.
-const dossier=d=>large.matches?'<section class="cb-dossier-ouvert"><h2>'+icon(d.svg)+esc(d.nom)+'</h2>'+list(d.ids.map(item))+'</section>'
- :carte(d.ids.length>1?'#/'+d.route:contenu(d.ids[0]).href||path(d.ids[0]),d.svg,d.nom,d.ids.length>1?d.ids.map(id=>contenu(id).title).join(' · '):contenu(d.ids[0]).objective);
+const lien=id=>contenu(id).href||path(id);
+const libelles=f=>f.onglets.map(o=>o[1]).join(' · ');
+const entree=e=>e.nom?line('href="'+lien(e.onglets[0][0])+'"',e.nom,libelles(e)):item(e);
+// Téléphone : une carte par dossier, ou l'accès direct s'il n'a qu'une entrée. Écran large : tout est visible sans geste de plus.
+function dossier(d){
+ const e=entrees(d.ids),seul=e.length===1?e[0]:null;
+ if(large.matches)return '<section class="cb-dossier-ouvert"><h2>'+icon(d.svg)+esc(d.nom)+'</h2>'+list(seul?d.ids.map(item):e.map(entree))+'</section>';
+ if(!seul)return carte('#/'+d.route,d.svg,d.nom,e.map(x=>x.nom||contenu(x).title).join(' · '));
+ return seul.nom?carte(lien(d.ids[0]),d.svg,d.nom,libelles(seul)):carte(lien(seul),d.svg,d.nom,contenu(seul).objective);
+}
+const jeu=()=>$('gTabs').querySelector('[aria-selected=true]')?.dataset.game;
+const onglets=id=>{const f=fusionDe(id);return f?'<nav class="cb-onglets" aria-label="'+esc(f.nom)+'">'+f.onglets.map(([o,n,g])=>'<a href="'+lien(o)+'"'+(g?' data-jeu="'+g+'"':'')+(o===id&&(!g||g===jeu())?' aria-current="page"':'')+'>'+esc(n)+'</a>').join('')+'</nav>':'';};
 function groupPage(id){
  let d=dossiers.filter(d=>d.tab===id);if(id==='profile'&&invite())d=[d[2],...d.filter((x,i)=>i!==2)];
  return '<h1>'+groups.find(g=>g.id===id).label+'</h1>'+(id==='profile'?CBAccount.reminder():'')
@@ -237,6 +259,8 @@ function settings(){
  return '<div class="cb-settings"><h1>Réglages</h1><label for="cb-theme">Apparence</label><select id="cb-theme">'+[['auto','Système'],['light','Clair'],['dark','Sombre'],['cockpit','Cockpit contrasté']].map(([id,t])=>'<option value="'+id+'"'+(prefs.theme===id?' selected':'')+'>'+t+'</option>').join('')+'</select><h2 style="margin-top:24px">Type de bateau</h2><div id="cb-boat-slot"></div><p class="mut">Le type de bateau est partagé avec les modules historiques. Le cockpit instrumental reste accessible depuis À bord.</p><p><a class="cb-secondary" href="#/profile/bateau">Ouvrir le profil bateau</a></p><h2>Version 2.1.0</h2><p class="mut">Support pédagogique, non validé pour la navigation réelle.</p></div>';
 }
 const originalSeg=$('nav').querySelector('.seg');
+// La check-list a son onglet : sa carte quitte la page Urgence, où l'homme à la mer passe en premier.
+const avantDepart=$('ckL').closest('.card'),reserve=document.createElement('div');reserve.hidden=true;document.body.append(reserve);reserve.append(avantDepart);
 function cacheSummary(){
  const el=$('cb-cache-summary');if(!el)return;
  const s=window.CBOffline?.status();el.textContent=s?.ready?'Cache vérifié · '+s.total+' ressources':'Cache à préparer ou vérifier';
@@ -264,6 +288,7 @@ function remember(next){
 function render({focus=true}={}){
  const next=parse(),id=next.split('/')[1],m=byId.get(id),x=pageBy.get(next),top=focus||!route?remember(next):null,goal=target;target=null;
  if(active&&active!==m?.id)stop(active);
+ if(avantDepart.parentElement!==reserve)reserve.append(avantDepart);
  if(originalSeg.parentElement!==$('nav'))$('nav').append(originalSeg);
  active=m?.id||null;route=next;page.dataset.route=next;
  const ici=m||x?placeOf(m||x):{tab:next.split('/')[0]},tab=ici.tab;profileTab();
@@ -271,7 +296,7 @@ function render({focus=true}={}){
  for(const a of nav.querySelectorAll('a')){if(a.dataset.cbTab===(tab==='search'?lastMain:tab))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');}
  for(const s of sections)s.hidden=!(s.id==='accueil'&&next==='home'||s.id===m?.id);
  foot.hidden=next!=='profile/offline';const d=dossierBy.get(next);context.hidden=!m&&!x&&!d;page.hidden=!!m;after.hidden=true;after.innerHTML='';
- if(m||x||d){const up=!large.matches&&ici.dossier?.ids.length>1?ici.dossier:null;context.innerHTML='<div class="cb-strip"><a class="cb-secondary cb-back" href="#/'+(up?.route||tab)+'">← '+esc(up?.nom||groups.find(g=>g.id===tab).label)+'</a>'+(m?'<span class="cb-status">'+esc(m.level)+'</span>'+starButton(m.id):x&&starred(x)?'<span class="cb-status"></span>'+starButton(x.route):'')+'</div>';}
+ if(m||x||d){const up=!large.matches&&ici.dossier&&entrees(ici.dossier.ids).length>1?ici.dossier:null;context.innerHTML='<div class="cb-strip"><a class="cb-secondary cb-back" href="#/'+(up?.route||tab)+'">← '+esc(up?.nom||groups.find(g=>g.id===tab).label)+'</a>'+(m?'<span class="cb-status">'+esc(m.level)+'</span>'+starButton(m.id):x&&starred(x)?'<span class="cb-status"></span>'+starButton(x.route):'')+'</div>'+(m||x?onglets((m||x).id||x.route):'');}
  if(m){
    if(m.group==='learn'||m.group==='practice'){prefs.last=m.id;save();}
    window.CB?.visit?.(m.id);
@@ -282,7 +307,7 @@ function render({focus=true}={}){
  }else if(next==='home')page.innerHTML=home();
  else if(x?.mount)x.mount(page);
  else if(next==='search'){page.innerHTML=searchPage();results();}
- else if(d)page.innerHTML='<h1>'+esc(d.nom)+'</h1>'+list(d.ids.map(item));
+ else if(d)page.innerHTML='<h1>'+esc(d.nom)+'</h1>'+list(entrees(d.ids).length>1?entrees(d.ids).map(entree):d.ids.map(item));
  else if(groups.some(g=>g.id===next))page.innerHTML=groupPage(next);
  else if(next==='profile/favorites')page.innerHTML=pinsPage();
  else if(next==='profile/settings'){page.innerHTML=settings();$('cb-boat-slot').append(originalSeg);$('cb-theme').onchange=e=>theme(e.target.value);}
@@ -310,6 +335,7 @@ function reorder(id,d){
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-fav]');if(b){favorite(b.dataset.fav);return;}const v=e.target.closest('[data-move]');if(v){reorder(v.dataset.move,+v.dataset.dir);return;}const a=e.target.closest('a[href^="#"]');if(!a||e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
  if(a.dataset.tool&&window.CBBord){e.preventDefault();window.CB?.visit?.('abord');CBBord.open(a.dataset.tool);return;}
+ if(a.dataset.jeu){$('gTabs').querySelector('[data-game="'+a.dataset.jeu+'"]').click();if(active==='jeux'){e.preventDefault();a.closest('nav').outerHTML=onglets('jeux');context.querySelector('[aria-current]').focus({preventScroll:true});return;}}
  if(a.dataset.coach)CBCoach.setModule(a.dataset.coach);
  target=a.dataset.target||null;
  // Toucher l'onglet déjà ouvert remonte en haut de sa liste.
@@ -329,6 +355,6 @@ window.addEventListener('load',cacheSummary);
 root.classList.add('cb-app');
 history.scrollRestoration='manual';
 render({focus:false});
-window.CBShell={scrollOf:r=>scrolls.get(r),catalog,pages,tools,layout,dossiers,pins,normalize,snapshot,route:()=>route,active:()=>active,render};
+window.CBShell={scrollOf:r=>scrolls.get(r),catalog,pages,tools,layout,dossiers,fusions,pins,normalize,snapshot,route:()=>route,active:()=>active,render};
 CBWelcome.ready(layout);
 })();
