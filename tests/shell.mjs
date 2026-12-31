@@ -40,15 +40,26 @@ try{
  });
  await check('Sécurité : hors de la barre du haut, accessible depuis À bord',async()=>{
    await go(p,'home');assert.equal(await p.locator('.cb-head [href*="securite"]').count(),0);
-   await p.click('[data-cb-tab="aboard"]');await p.click('#cb-page .cb-card-link[href="#/aboard/securite"]');
+   await p.click('[data-cb-tab="aboard"]');await p.click('#cb-page [href="#/aboard/dossier-securite"]');await p.click('#cb-page .cb-card-link[href="#/aboard/securite"]');
    await p.waitForFunction(()=>CBShell.active()==='securite');assert(await p.locator('#securite').isVisible());
  });
- await check('Rangement : chaque module et chaque page une seule fois dans les onglets',async()=>{
-   const vus=[];for(const g of ['learn','practice','aboard','profile']){await go(p,g);vus.push(...await p.locator('#cb-page .cb-list .cb-card-link').evaluateAll(a=>a.map(x=>x.getAttribute('href'))));}
-   assert.equal(new Set(vus).size,vus.length,'doublon');
+ await check('Rangement : cinq onglets en dossiers, chaque contenu une seule fois',async()=>{
+   const liens=sel=>p.locator('#cb-page '+sel).evaluateAll(a=>a.map(x=>x.getAttribute('href'))),vus=[],nombre={};
+   for(const g of ['learn','practice','aboard','profile']){await go(p,g);const cartes=await liens('.cb-dossier');nombre[g]=cartes.length;
+     for(const h of cartes){if(!h.includes('/dossier-')){vus.push(h);continue;}await go(p,h.slice(2));vus.push(...await liens('.cb-list .cb-card-link'));assert.equal(await p.locator('.cb-back').getAttribute('href'),'#/'+g);assert.equal(await p.locator('[data-cb-tab='+g+']').getAttribute('aria-current'),'page');}}
+   assert.deepEqual(nombre,{learn:5,practice:3,aboard:3,profile:5});assert.equal(new Set(vus).size,vus.length,'doublon');
    const attendus=await p.evaluate(()=>[...CBShell.catalog.map(m=>'#/'+m.group+'/'+m.id),...CBShell.pages.map(x=>x.href)]);
-   assert.deepEqual(attendus.filter(h=>!vus.includes(h)).sort(),['#/aboard/abord','#/aboard/securite-bord'],'accessibles par les outils');
+   assert.deepEqual(attendus.filter(h=>!vus.includes(h)),['#/aboard/abord'],'accessible par les outils');
    await go(p,'aboard');assert.equal(await p.locator('#cb-page .cb-tool').count(),6);
+ });
+ await check('Écran large : les contenus des dossiers sont visibles sans geste de plus',async()=>{
+   await p.setViewportSize({width:1280,height:844});await go(p,'learn');assert.equal(await p.locator('#cb-page .cb-dossier-ouvert').count(),5);assert.equal(await p.locator('#cb-page .cb-row').count(),15);
+   await p.click('#cb-page [href="#/aboard/boat-master"]');await p.waitForFunction(()=>CBShell.route()==='aboard/boat-master');assert.equal(await p.locator('[data-cb-tab=learn]').getAttribute('aria-current'),'page');assert.equal(await p.locator('.cb-back').getAttribute('href'),'#/learn');
+   await go(p,'learn');await p.setViewportSize({width:390,height:844});await p.waitForFunction(()=>document.querySelectorAll('#cb-page .cb-dossier').length===5);
+ });
+ await check('Accueil : trois portes et réglages sans anciennes versions',async()=>{
+   await go(p,'home');assert.deepEqual(await p.locator('#cb-page .cb-portes a').evaluateAll(a=>a.map(x=>x.getAttribute('href'))),['#/learn','#/practice','#/aboard']);
+   await go(p,'profile/settings');assert.equal(await p.locator('#cb-page a[href*="legacy"],#cb-page a[href^="/v1"]').count(),0);await go(p,'aboard');
  });
  await check('Outils À bord ouverts en un geste, focus rendu à la fermeture',async()=>{
    for(const [t,pane] of [['chrono','chrono'],['cap','cap'],['ck','ck']]){await p.click('#cb-page [data-tool="'+t+'"]');assert(await p.locator('#bdP-'+pane).isVisible(),t);await p.click('#bdX');assert.equal(await p.evaluate(()=>document.activeElement.dataset.tool),t);assert.equal(await p.evaluate(()=>CBShell.route()),'aboard');}
@@ -56,19 +67,18 @@ try{
    const y=await p.locator('#urgNum').evaluate(e=>e.getBoundingClientRect().top);assert(y>=60&&y<400,'numéros à l’écran : '+y);
  });
  await check('Retour à la position exacte, onglet actif remonte en haut',async()=>{
-   await go(p,'learn');await p.evaluate(()=>scrollTo(0,500));await p.click('#cb-page [href="#/learn/port"]');await p.waitForFunction(()=>CBShell.active()==='port');assert.equal(await p.evaluate(()=>scrollY),0);
-   const y=()=>p.evaluate(()=>scrollY);await p.evaluate(()=>scrollTo(0,300));
-   const avant=await p.evaluate(()=>CBShell.scrollOf('learn'));assert(avant>300);
-   await p.goBack();await p.waitForFunction(()=>CBShell.route()==='learn');assert.equal(await y(),avant,'retour navigateur');
+   await p.setViewportSize({width:390,height:420});
+   await go(p,'learn');await p.evaluate(()=>scrollTo(0,250));await p.click('#cb-page [href="#/learn/dossier-manoeuvres"]');await p.waitForFunction(()=>CBShell.route()==='learn/dossier-manoeuvres');assert.equal(await p.evaluate(()=>scrollY),0);
+   const y=()=>p.evaluate(()=>scrollY);await p.click('#cb-page [href="#/learn/port"]');await p.waitForFunction(()=>CBShell.active()==='port');await p.evaluate(()=>scrollTo(0,300));
+   const avant=await p.evaluate(()=>CBShell.scrollOf('learn'));assert(avant>100);
+   await p.goBack();await p.waitForFunction(()=>CBShell.route()==='learn/dossier-manoeuvres');
    await p.goForward();await p.waitForFunction(()=>CBShell.active()==='port');assert.equal(await y(),300,'avance');
+   await p.click('.cb-back');await p.waitForFunction(()=>CBShell.route()==='learn/dossier-manoeuvres');
    await p.click('.cb-back');await p.waitForFunction(()=>CBShell.route()==='learn');assert.equal(await y(),avant,'bouton Cours');
-   await p.click('[data-cb-tab=learn]');await p.waitForFunction(()=>scrollY===0);
- });
- await check('Filtres de Cours',async()=>{
-   await p.click('[data-chip="Navigation"]');assert.equal(await p.locator('#cb-page .cb-row').count(),2);await p.click('[data-chip="Tout"]');assert.equal(await p.locator('#cb-page .cb-row').count(),15);
+   await p.click('[data-cb-tab=learn]');await p.waitForFunction(()=>scrollY===0);await p.setViewportSize({width:390,height:844});
  });
  await check('Retour présent dans tous les ateliers et pages du Profil',async()=>{
-   for(const x of await p.evaluate(()=>CBShell.pages.filter(x=>x.route).map(x=>[x.route,x.group]))){await go(p,x[0]);assert.equal(await p.locator('#cb-context .cb-back:visible').getAttribute('href'),'#/'+x[1],x[0]);}
+   for(const x of await p.evaluate(()=>CBShell.pages.filter(x=>x.route).map(x=>{const d=CBShell.dossiers.find(d=>d.ids.includes(x.route));return [x.route,d.ids.length>1?d.route:d.tab];}))){await go(p,x[0]);assert.equal(await p.locator('#cb-context .cb-back:visible').getAttribute('href'),'#/'+x[1],x[0]);}
  });
  await check('Recherche : champ prêt, ateliers, outils et réglages trouvés',async()=>{
    await go(p,'home');await p.click('.cb-head [href="#/search"]');assert.equal(await p.evaluate(()=>document.activeElement.id),'cb-query');assert((await p.locator('#cb-query').boundingBox()).height>=44);
@@ -103,7 +113,7 @@ try{
    const noms=()=>p.locator('.cb-quick .cb-tool').allTextContents(),stock=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('voile-ui')).favorites);
    await p.locator('.cb-ordre [data-fav="noeuds"]').click();assert.deepEqual(await stock(),[]);
    await go(p,'home');assert.deepEqual(await noms(),['Chrono de départ','Homme à la mer','Testez-vous','Permis côtier et hauturier'],'proposés par défaut');
-   await go(p,'aboard');await p.click('#cb-page [data-fav="aboard/boat-master"]');
+   await go(p,'learn/dossier-bateau');await p.click('#cb-page [data-fav="aboard/boat-master"]');
    await go(p,'practice/performance');await p.click('#cb-context [data-fav="practice/performance"]');
    await go(p,'profile/favorites');await p.click('#cb-page [data-fav="outil:compas"]');
    assert.deepEqual(await stock(),['aboard/boat-master','practice/performance','outil:compas']);
@@ -146,20 +156,20 @@ try{
    await check('Responsive shell '+w+'px : accueil, catalogues, recherche, réglages',async()=>{
      const g=await q.evaluate(()=>{const n=document.querySelector('.cb-tabs').getBoundingClientRect(),h=document.querySelector('.cb-head').getBoundingClientRect(),f=[...document.querySelectorAll('.cb-tabs a')].map(a=>a.getBoundingClientRect());return {haut:n.top>=h.top&&n.bottom<=h.bottom,bas:Math.abs(n.bottom-innerHeight)<1,ligne:f.every(x=>x.top===f[0].top),marque:document.querySelector('.cb-brand').getBoundingClientRect().right<=f[0].left,loupe:f[4].right<=document.querySelector('.cb-action').getBoundingClientRect().left,gauche:getComputedStyle(document.body).paddingLeft,actions:[...document.querySelectorAll('.cb-head .cb-action')].map(a=>{const r=a.getBoundingClientRect(),x=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return r.width>=44&&r.height>=44&&r.right<=innerWidth&&a.contains(x);}),libre:document.querySelector('.cb-brand').getBoundingClientRect().right<=document.querySelector('.cb-action').getBoundingClientRect().left};});assert.deepEqual([g.actions,g.libre],[[true,true,true],true],'mobile, ordinateur et recherche accessibles');
      assert.equal(g.ligne,true);if(w>=760)assert.deepEqual([g.haut,g.marque,g.loupe,g.gauche],[true,true,true,'0px'],'menu dans la barre du haut');else assert(g.bas,'menu en bas sur téléphone');
-     for(const r of ['home','learn','practice','aboard','profile','search','profile/favorites','profile/settings','profile/offline','learn/allures','practice/regate','aboard/securite']){await go(q,r);const size=await q.evaluate(()=>({w:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));assert(size.scroll<=size.w+1,r+' '+JSON.stringify(size));}
+     for(const r of ['home','learn','practice','aboard','profile','learn/dossier-vent','search','profile/favorites','profile/settings','profile/offline','learn/allures','practice/regate','aboard/securite']){await go(q,r);const size=await q.evaluate(()=>({w:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));assert(size.scroll<=size.w+1,r+' '+JSON.stringify(size));}
    });
    await c.close();
  }
  await check('Onglet « Profil » avec un compte, « Connecter » sans compte, tous les contenus présents',async()=>{
-   const onglet=q=>q.locator('[data-cb-tab=profile]').textContent(),liens=q=>q.locator('#cb-page .cb-list .cb-card-link').evaluateAll(a=>a.map(x=>x.getAttribute('href')));
+   const onglet=q=>q.locator('[data-cb-tab=profile]').textContent(),liens=q=>q.locator('#cb-page .cb-dossiers a').evaluateAll(a=>a.map(x=>x.getAttribute('href')));
    const c=await b.newContext({viewport:{width:320,height:844}}),q=await c.newPage();await q.goto(base+'/#/profile');await q.waitForFunction(()=>!!window.CBShell);
-   assert.equal(await onglet(q),'Profil');const avec=await liens(q);await c.close();
+   assert.equal(await onglet(q),'Profil');const avec={};for(const w of [320,760]){await q.setViewportSize({width:w,height:844});await q.waitForFunction(n=>document.querySelectorAll('#cb-page .cb-dossier-ouvert').length===n,w<760?0:5);avec[w]=await liens(q);}await c.close();
    const nu=await chromium.launch();
    try{for(const w of [320,760]){
      const v=await nu.newPage({viewport:{width:w,height:844}});v.on('pageerror',e=>errs.push(e.message));await v.goto(base+'/');await v.waitForFunction(()=>!!window.CBShell);
      await v.click('.cb-w-go button'); // présentation de première visite
      assert.equal(await onglet(v),'Connecter');await v.click('[data-cb-tab=profile]');await v.waitForFunction(()=>CBShell.route()==='profile');
-     const sans=await liens(v);assert.equal(sans[0],'#/profile/account');assert.deepEqual([...sans].sort(),[...avec].sort());assert.equal(await v.locator('#cb-page h1').textContent(),'Profil');
+     const sans=await liens(v);assert.equal(sans[0],w<760?'#/profile/dossier-compte':'#/profile/account');assert.deepEqual([...sans].sort(),[...avec[w]].sort());assert.equal(await v.locator('#cb-page h1').textContent(),'Profil');
      assert(await v.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&[...document.querySelectorAll('.cb-tabs a')].every(a=>a.scrollWidth<=a.clientWidth)));
      if(w===760)assert(await v.evaluate(()=>[...document.querySelectorAll('.cb-tabs a')].pop().getBoundingClientRect().right<=document.querySelector('.cb-action').getBoundingClientRect().left),'loupe');
      await v.click('#cb-page .cb-reminder a.cb-primary');await v.waitForSelector('[data-form]');await v.close();

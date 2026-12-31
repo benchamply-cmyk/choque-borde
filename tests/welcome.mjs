@@ -34,7 +34,7 @@ try{
   const p=await visit('/?ui=legacy#quiz').catch(()=>null);assert.equal(p,null,'l’interface historique ne charge pas CBShell');
  });
  await check('Réouverture depuis le Profil et la recherche',async()=>{
-  const p=await visit('/#/profile');await p.click('a[href="#/profile/decouvrir"]');await p.waitForSelector('#cb-page .cb-w-body');assert.equal(await p.locator('#cb-page .cb-w-door').count(),3);
+  const p=await visit('/#/profile');await p.click('a[href="#/profile/dossier-reglages"]');await p.click('a[href="#/profile/decouvrir"]');await p.waitForSelector('#cb-page .cb-w-body');assert.equal(await p.locator('#cb-page .cb-w-door').count(),3);
   await p.evaluate(()=>location.hash='#/search');await p.fill('#cb-query','guide');assert(await p.locator('#cb-results a[href="#/profile/decouvrir"]').count());
  });
  await check('Écran visible avant les scripts ; jamais bloquant si l’app ne démarre pas',async()=>{
