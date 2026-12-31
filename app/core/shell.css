@@ -318,3 +318,14 @@
 }
 @media(min-width:1100px){.cb-dossiers{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(hover:hover){.cb-dossier:hover{border-color:var(--cb-accent)}}
+/* Pages regroupées : une ligne d'onglets sous le bouton retour. */
+.cb-onglets{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.cb-onglets a{display:flex;align-items:center;min-height:44px;padding:4px 14px;box-sizing:border-box;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-size:15px;font-weight:600;line-height:1.2;text-decoration:none}
+.cb-onglets a[aria-current]{background:var(--cb-ocean);border-color:var(--cb-ocean);color:#fff}
+:root[data-theme=cockpit] .cb-onglets a[aria-current]{background:var(--cb-focus);border-color:var(--cb-focus);color:#000}
+.cb-app #gTabs{display:none}
+.cb-app #securite .two:not(:has(>.card)){grid-template-columns:minmax(0,1fr)}
+#cb-boat-slot .seg{width:max-content;margin:0;background:var(--card);border:1px solid var(--line)}
+#cb-boat-slot .seg button[aria-pressed=false]{color:var(--ink)}
+#cb-boat-slot .seg button[aria-pressed=true]{background:var(--cb-ocean);color:#fff}
+:root[data-theme=cockpit] #cb-boat-slot .seg button[aria-pressed=true]{background:var(--cb-focus);color:#000}
