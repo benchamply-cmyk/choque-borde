@@ -43,3 +43,5 @@ Contrôles supplémentaires : 320/390 px et orientation paysage, taille texte et
 2. Comparer les étapes 2 à 4 avec les boutons réellement affichés par Safari.
 3. Installer depuis cette page, puis ouvrir l'icône : l'accueil de l'app s'affiche, pas la page d'installation.
 4. Profil > Partager l'app : le QR code est en premier, « Envoyer le lien » ouvre la feuille de partage, « Retour au profil » ramène dans l'app.
+5. Icônes Mobile et Ordinateur de la barre du haut : le bon guide s'ouvre, « Retour à l'app » ramène à l'écran d'origine.
+6. Sur Mac, comparer les étapes Safari et Chrome avec les menus réellement affichés, puis ouvrir l'app installée.
