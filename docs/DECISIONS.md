@@ -2,7 +2,7 @@
 
 Registre des décisions **en vigueur**, relevé le 30/12/2026 dans les documents, les PR et le code. Une décision = un numéro, jamais réutilisé. Une décision remplacée reste ici avec « remplacée par NNN ». État et reste à faire : `docs/ETAT.md`.
 
-Prochain numéro libre : 026.
+Prochain numéro libre : 027.
 
 | N° | Décision | Source |
 |---|---|---|
@@ -31,6 +31,7 @@ Prochain numéro libre : 026.
 | 023 | Contenus rangés en dossiers dans les cinq onglets (objet `layout` de `shell.js`) ; accueil réduit à la reprise, trois portes, les raccourcis et le défi du jour. Ranger un contenu ailleurs ne change jamais son adresse | 31/12, réorganisation |
 | 024 | Regrouper les pages en double en gardant les anciennes adresses et la progression | 31/12, réorganisation |
 | 025 | Réglages : plus de lien vers l'interface historique, le prototype ni l'atelier graphique. Leurs adresses restent, l'interface historique servant de secours | 31/12, réorganisation |
+| 026 | Exception à la 011 : l'appareil retient, même sans compte, que la page de bienvenue a été vue (clé `cb-bienvenue`) | PR 50, 31/12 |
 
 ## Remplacées
 
@@ -49,4 +50,3 @@ Prochain numéro libre : 026.
 2. La dépense de Hadock n'est pas comptée dans le budget de la 017. L'y ajouter ?
 3. Le bateau se saisit à trois endroits : Profil bateau, Technique du bateau et Hadock. Une seule fiche ?
 4. Le site est public sans relecture nautique ni recette iPhone consignées. Les faire, ou accepter le risque par écrit ?
-5. L'appareil retient, même sans compte, que la page de bienvenue a été vue (clé `cb-bienvenue`, PR 50). Accepter cette exception à la 011 ?
