@@ -6,9 +6,9 @@ Application PWA de formation d'équipier voile (mono/cata), installable et utili
 
 - Production : https://choque-borde.netlify.app/ (projet Netlify choque-borde, déploiement automatique depuis main, site public). V2.1 publiée le 22/12/2026 (PR #33, commit de fusion 982ce98).
 - V0.9 conservée sur la branche `archive/v0.9` (commit 16488fd74aae7111c996b08daafe4791feb995b5).
-- Ancien site de développement V2 : https://choquebordev2.netlify.app/ (projet Netlify choquebordev2, branche NEW-APP). Ne plus y saisir de données : son stockage est séparé de la production.
+- État et reste à faire : `docs/ETAT.md`. Décisions en vigueur : `docs/DECISIONS.md`.
 - Code : app/ (HTML/CSS/JS, app/core pour le shell, le stockage et le hors ligne, app/modules pour les nouveaux espaces), netlify/functions/ (analyse photo, Coach, compteurs IA). Le secours visuel ?ui=legacy n'est pas un retour arrière de code.
-- Installation sur iPhone : https://choque-borde.netlify.app/installer/ (app/installer/index.html), page à partager avec QR code et étapes ; accès dans l’app par Profil > Partager l’app. Le QR code pointe toujours vers la production.
+- Installation (iPhone, iPad, Android, Mac, Windows) : https://choque-borde.netlify.app/installer/ (app/installer/index.html), page à partager avec QR code et un guide par appareil et navigateur ; accès dans l’app par les icônes Mobile et Ordinateur de la barre du haut (?format=mobile ou ?format=ordinateur) et par Profil > Partager l’app. Le QR code pointe toujours vers la production.
 - Atelier graphique : /v1/identity.html ; prototype illustratif : /v1/.
 
 ## Contenu de la V2.1
@@ -20,7 +20,7 @@ Application PWA de formation d'équipier voile (mono/cata), installable et utili
 - Fiche sécurité du bateau (À bord) : emplacement du matériel, identité radio et appel de détresse prêt à lire. Saisie par l'équipage, hors ligne, synchronisée avec le compte. Dépôt et site publics : ne jamais y écrire les données d'un vrai bateau.
 - Hadock (/hadock/index.html, prototype, entrée dans Profil pour les comptes autorisés) : diagnostics, journal, tâches et équipements du bord, hors ligne ; IA réservée aux mêmes comptes. Voir docs/HADOCK-V0.1.md.
 - Refonte visuelle Ocean Academy × Performance, logo Rope Horizon, polices Barlow locales.
-- Historique des versions et recettes : docs/ (V1.0.1 à V2.1, REL-01-02, CB-01 à CB-11).
+- Historique des versions et anciennes recettes : docs/archive/, à ne pas appliquer.
 
 ## Développer et vérifier
 
@@ -46,6 +46,7 @@ npm run test:account
 npm run test:installer
 npm run test:securite
 npm run test:surveiller
+npm run test:savoir
 npm run test:hadock
 npm run test:hadock:ui
 ```
@@ -60,10 +61,10 @@ Coach local disponible hors ligne ; les appels réseau avec consentement sont de
 
 ## Recette et retour arrière
 
-- Plan de recette : docs/REL-01-02-release-candidate.md ; recette physique iPhone : docs/REL-recette-iPhone.md (historique CB-01-recette-iPhone.md).
+- Recette physique iPhone : docs/REL-recette-iPhone.md, écrite pour la V1.0 et à réécrire (docs/ETAT.md).
 - Tests qualitatifs du modèle : docs/CB-11-contextual-coach.md, uniquement après accord.
 - Retour arrière immédiat : dans Netlify (projet choque-borde, Deploys), republier le déploiement V0.9 6b24f970038deb1da14e092c, puis réactiver la publication automatique une fois main corrigée.
-- Retour arrière Git : PR de revert du commit de fusion (`git revert -m 1 982ce98`), testée, jamais de reset ni de force-push. Une restauration Git ne restaure pas les données du navigateur : exporter avant toute opération.
+- Retour arrière Git : PR de revert du commit de fusion en cause (`git revert -m 1 <commit>`), testée, jamais de reset ni de force-push. Revenir à la V0.9 retirerait aussi les comptes, la fiche sécurité et Hadock. Une restauration Git ne restaure pas les données du navigateur : exporter avant toute opération.
 - La V0.9 relit les clés historiques (voile-*) conservées par la V2.1 ; les données des nouveaux espaces seraient ignorées.
 
 ## IA et coûts

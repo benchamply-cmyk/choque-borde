@@ -67,7 +67,7 @@ const pages=[
  {route:'profile/settings',title:'Réglages',objective:'Thème et type de bateau.',keywords:'thème sombre clair cockpit apparence mono cata préférences'},
  {route:'profile/offline',title:'Hors ligne et sauvegardes',objective:'Préparer, exporter ou restaurer.',keywords:'cache sauvegarde export exporter import restaurer données avion'},
  {route:'profile/decouvrir',title:'Découvrir l’app',objective:'Contenu et guide de navigation.',keywords:'aide guide présentation bienvenue mode emploi menu',mount:el=>CBWelcome.mount(el,layout)},
- {href:'/installer/index.html?partage',group:'profile',title:'Partager l’app',objective:'QR code et installation sur iPhone.',keywords:'installer qr code écran accueil'}
+ {href:'/installer/index.html?partage',group:'profile',title:'Partager l’app',objective:'QR code et guides d’installation.',keywords:'installer installation qr code écran accueil iphone ipad android mac windows ordinateur téléphone dock'}
 ].map(x=>({...x,group:x.group||x.route.split('/')[0],href:x.href||'#/'+x.route}));
 const pageBy=new Map(pages.filter(x=>x.route).map(x=>[x.route,x]));
 // Outils ouverts en un geste depuis À bord, l'accueil et la recherche.
@@ -104,7 +104,9 @@ let active=null,route='',lastMain='home',query='',filter='all',onlyFavorites=fal
 const scrolls=new Map();
 let activity=read('activity',[]);if(!Array.isArray(activity))activity=[];
 const root=document.documentElement;
-const head=document.createElement('header');head.className='cb-head';head.innerHTML='<a class="cb-brand" href="#/home"><img src="brand/rope-horizon.png" alt=""><strong>CHOQUE&amp;BORDE</strong></a><span class="cb-spacer"></span><a class="cb-action" href="#/search" aria-label="Recherche globale"><svg class="cb-search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><span class="cb-search-label">Recherche</span></a>';
+// Les deux formats de l'app et leur guide d'installation : une page statique, hors du catalogue.
+const formats=[['mobile','Installer sur mobile','<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>'],['ordinateur','Installer sur ordinateur','<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 20h8"/>']];
+const head=document.createElement('header');head.className='cb-head';head.innerHTML='<a class="cb-brand" href="#/home"><img src="brand/rope-horizon.png" alt=""><strong>CHOQUE&amp;BORDE</strong></a><span class="cb-spacer"></span>'+formats.map(([id,n,svg])=>'<a class="cb-action cb-format" href="/installer/index.html?format='+id+'" aria-label="'+n+'" title="'+n+'"><svg class="cb-search-icon" viewBox="0 0 24 24" aria-hidden="true">'+svg+'</svg></a>').join('')+'<a class="cb-action" href="#/search" aria-label="Recherche globale"><svg class="cb-search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><span class="cb-search-label">Recherche</span></a>';
 const nav=document.createElement('nav');nav.className='cb-tabs';nav.setAttribute('aria-label','Navigation principale');nav.innerHTML=navs.map(([id,n,svg])=>'<a href="#/'+id+'" data-cb-tab="'+id+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+svg+'</svg>'+n+'</a>').join('');
 const page=document.createElement('main');page.className='cb-page';page.id='cb-page';
 const context=document.createElement('div');context.className='cb-page cb-context';context.id='cb-context';context.hidden=true;

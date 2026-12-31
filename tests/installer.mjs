@@ -25,10 +25,10 @@ const open=async(path,{init,...o}={})=>{
 };
 const installed=()=>Object.defineProperty(navigator,'standalone',{value:true});
 try{
-  await check('Lien direct : cinq étapes, QR code, aucun débordement (320 à 1280 px)',async()=>{
+  await check('Lien direct sur iPhone : cinq étapes ouvertes, QR code, aucun débordement (320 à 1280 px)',async()=>{
     for(const width of [320,390,768,1280]){
       const p=await open('/installer/',{viewport:{width,height:844}});
-      assert.equal(await p.locator('.step').count(),5);assert(await p.locator('.qr svg').isVisible());
+      assert.equal(await p.locator('.step:visible').count(),5);assert(await p.locator('.qr svg').isVisible());
       assert(await p.locator('[data-inapp]').isHidden());assert(await p.locator('[data-back]').isHidden());
       assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'débordement '+width);
       await p.context().close();
@@ -56,6 +56,36 @@ try{
     assert(await p.locator('.qr svg').isVisible());
     await p.click('[data-back]');await p.waitForFunction(()=>window.CBShell?.route()==='profile');
     await p.context().close();
+  });
+  await check('Barre du haut > Mobile et Ordinateur : bon guide, retour à l’écran d’origine, app installée et hors ligne',async()=>{
+    for(const width of [320,1280]){
+      const p=await open('/#/learn/noeuds',{init:installed,viewport:{width,height:844}});
+      await p.waitForFunction(()=>window.CBOffline?.status()?.ready===true,null,{timeout:30000});await p.context().setOffline(true);
+      for(const [f,autre] of [['mobile','ordinateur'],['ordinateur','mobile']]){
+        await p.click('.cb-head [href$="format='+f+'"]');await p.waitForURL('**/installer/index.html?format='+f);
+        assert(await p.locator('#'+f).isVisible());assert(await p.locator('#'+autre).isHidden());
+        await p.click('[data-format='+autre+']');assert(await p.locator('#'+autre).isVisible());assert(await p.locator('#'+f).isHidden());
+        await p.click('[data-back]');await p.waitForFunction(()=>window.CBShell?.route()==='learn/noeuds');
+      }
+      await p.context().close();
+    }
+  });
+  await check('Guide ouvert selon l’appareil et le navigateur, sans débordement une fois tout déplié',async()=>{
+    const mac='Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) ',win='Mozilla/5.0 (Windows NT 10.0; Win64; x64) ',cr='AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36';
+    for(const [userAgent,id,panneau] of [[safari,'iphone','mobile'],['Mozilla/5.0 (Linux; Android 16; K) '+cr.replace('Safari','Mobile Safari'),'android','mobile'],[mac+'AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15','safari','ordinateur'],[mac+cr,'chrome','ordinateur'],[win+cr,'chrome','ordinateur'],[win+cr+' Edg/143.0.0.0','edge','ordinateur'],[win.replace(') ','; rv:146.0) ')+'Gecko/20100101 Firefox/146.0','firefox','ordinateur']]){
+      const p=await open('/installer/',{userAgent,viewport:{width:320,height:844}});
+      assert.deepEqual(await p.locator('.os[open]:visible').evaluateAll(a=>a.map(x=>x.id)),[id],userAgent);assert(await p.locator('#'+panneau).isVisible());
+      for(const f of ['mobile','ordinateur']){await p.click('[data-format='+f+']');await p.evaluate(()=>document.querySelectorAll('details').forEach(d=>{d.open=true;}));assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),f);}
+      await p.context().close();
+    }
+  });
+  await check('Bouton d’installation directe : seulement si le navigateur la propose',async()=>{
+    const p=await open('/installer/');assert(await p.locator('[data-now]').isHidden());
+    await p.evaluate(()=>{const e=new Event('beforeinstallprompt',{cancelable:true});e.prompt=async()=>{window.demande=true;};dispatchEvent(e);});
+    await p.click('[data-install]');assert(await p.evaluate(()=>window.demande));assert(await p.locator('[data-now]').isHidden());await p.context().close();
+  });
+  await check('Icône installée depuis une adresse ?format : renvoyée vers l’accueil',async()=>{
+    const p=await open('/installer/index.html?format=mobile',{init:installed});await p.waitForURL(base+'/index.html*');await p.context().close();
   });
   await check('Copie du lien de production',async()=>{
     const p=await open('/installer/',{permissions:['clipboard-read','clipboard-write']});
