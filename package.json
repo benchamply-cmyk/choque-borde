@@ -26,6 +26,7 @@
     "test:surveiller": "node tests/surveiller.mjs",
     "test:hadock": "node tests/hadock.mjs",
     "test:savoir": "node tests/savoir.mjs",
+    "test:welcome": "node tests/welcome.mjs",
     "test:hadock:ui": "node tests/hadock-ui.mjs"
   },
   "devDependencies": {

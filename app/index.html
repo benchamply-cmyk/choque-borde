@@ -17,17 +17,8 @@
 <link rel="apple-touch-icon" href="icon-180.png" sizes="180x180">
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="core/shell.css">
+<link rel="stylesheet" href="core/welcome.css">
 <script>window.CB_USE_LEGACY=!!window.__CB_LEGACY||new URLSearchParams(location.search).get("ui")==="legacy";if(!window.CB_USE_LEGACY){try{const t=JSON.parse(localStorage.getItem("voile-ui")||sessionStorage.getItem("voile-ui"))?.theme;if(["light","dark","cockpit"].includes(t))document.documentElement.dataset.theme=t;}catch{}}</script>
-<script src="offline-manifest.js"></script>
-<script src="modules/coach-data.js"></script>
-<script src="modules/savoir-data.js"></script>
-<script src="modules/academy-data.js"></script>
-<script src="modules/performance-data.js"></script>
-<script src="modules/expedition-data.js"></script>
-<script src="modules/securite-bord.js"></script>
-<script src="core/storage.js"></script>
-<script src="core/offline.js"></script>
-<script src="core/merge.js"></script>
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#07141d);--ink:light-dark(#0d1b26,#e8f1f7);--mut:light-dark(#4a5d6b,#9db3c3);
@@ -209,6 +200,33 @@ html.bd-on,html.bd-on body{overflow:hidden}
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
+<dialog id="cb-welcome" class="cb-welcome" data-mode="court" aria-label="Bienvenue à bord de Choque&amp;Borde" tabindex="-1"><div class="cb-w-in">
+<div class="cb-w-brand"><img src="icon-192.png" alt="" width="96" height="96"><p>CHOQUE&amp;BORDE</p></div>
+<p class="cb-w-wait">Préparation du bord…</p>
+<div class="cb-w-intro"><h1>Bienvenue à bord</h1><p>Apprends la voile à ton rythme, sur monocoque ou catamaran, même sans réseau.</p><div data-w-body></div></div>
+<div class="cb-w-go"><button type="button" disabled>Chargement…</button></div>
+</div></dialog>
+<script>
+// Écran de chargement, affiché avant les scripts de l'app. Présentation complète : première visite de l'accueil, jamais sur un lien direct.
+if(!window.CB_USE_LEGACY)try{
+ const d=document.getElementById('cb-welcome');let vu=true;try{vu=!!localStorage.getItem('cb-bienvenue');}catch{}
+ if(!vu&&!location.search&&/^#?\/?(home|accueil)?$/.test(location.hash))d.dataset.mode='complet';
+ // Si l'app ne démarre pas, l'écran ne doit pas rester devant.
+ addEventListener('DOMContentLoaded',()=>{if(d.open&&!window.CBShell)d.close();});
+ d.showModal();
+}catch{}
+</script>
+<!-- Données et stockage : chargés après l'écran d'accueil pour qu'il s'affiche sans les attendre. -->
+<script src="offline-manifest.js"></script>
+<script src="modules/coach-data.js"></script>
+<script src="modules/savoir-data.js"></script>
+<script src="modules/academy-data.js"></script>
+<script src="modules/performance-data.js"></script>
+<script src="modules/expedition-data.js"></script>
+<script src="modules/securite-bord.js"></script>
+<script src="core/storage.js"></script>
+<script src="core/offline.js"></script>
+<script src="core/merge.js"></script>
 
 <nav class="scroll" id="nav" aria-label="Modules">
 <a href="#accueil">Accueil</a><a href="#accueil" data-th="ap">Apprendre</a><a href="#accueil" data-th="se">Sécurité</a><a href="#accueil" data-th="en">S’entraîner</a><a href="#accueil" data-th="jo">Jouer</a><a href="#accueil" data-th="ab">À bord</a><a href="#accueil" data-th="cu">Culture et livret</a>
@@ -1545,6 +1563,7 @@ window.CB={gain,check:checkB,stats:()=>({xp:xpTot(),mastered:mastered(),question
 <script src="modules/performance.js"></script>
 <script src="modules/expedition.js"></script>
 <script src="core/account.js"></script>
+<script src="core/welcome.js"></script>
 <script src="core/shell.js"></script>
 </body>
 </html>
