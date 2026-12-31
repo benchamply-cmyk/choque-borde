@@ -2,7 +2,7 @@
 
 Registre des décisions **en vigueur**, relevé le 30/12/2026 dans les documents, les PR et le code. Une décision = un numéro, jamais réutilisé. Une décision remplacée reste ici avec « remplacée par NNN ». État et reste à faire : `docs/ETAT.md`.
 
-Prochain numéro libre : 023.
+Prochain numéro libre : 026.
 
 | N° | Décision | Source |
 |---|---|---|
@@ -28,6 +28,9 @@ Prochain numéro libre : 023.
 | 020 | Fiches de savoir communes au Coach et à Hadock. « Vérifié » seulement si la source a été lue | PR 40, 30/12 |
 | 021 | Une branche et une PR par évolution, « GO MERGE » obligatoire, commit de fusion, retour arrière par revert | README |
 | 022 | Page de bienvenue au chargement : présentation complète à la première visite seulement, logo seul ensuite | PR 50, 31/12 |
+| 023 | Contenus rangés en dossiers dans les cinq onglets (objet `layout` de `shell.js`) ; accueil réduit à la reprise, trois portes, les raccourcis et le défi du jour. Ranger un contenu ailleurs ne change jamais son adresse | 31/12, réorganisation |
+| 024 | Regrouper les pages en double en gardant les anciennes adresses et la progression | 31/12, réorganisation |
+| 025 | Réglages : plus de lien vers l'interface historique, le prototype ni l'atelier graphique. Leurs adresses restent, l'interface historique servant de secours | 31/12, réorganisation |
 
 ## Remplacées
 

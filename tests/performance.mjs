@@ -23,7 +23,7 @@ try{
  await ctx.route('**/*',r=>r.request().url().startsWith(base+'/')?r.continue():r.abort());
  let p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));await p.goto(base+'/');await ready(p);
  await check('Accès Accueil/Pratique, 30 modules et 5 onglets préservés',async()=>{
-  for(const r of ['home','practice']){await go(p,r);assert(await p.locator('a[href="#/practice/performance"]').isVisible());}
+  for(const r of ['practice/dossier-simuler']){await go(p,r);assert(await p.locator('a[href="#/practice/performance"]').isVisible());}
   await p.locator('a[href="#/practice/performance"]').click();await p.locator('.cb-perf-tabs').waitFor();assert.equal(await p.locator('.cb-perf-tabs button').count(),3);assert.equal(await p.evaluate(()=>CBShell.catalog.length),30);assert.equal(await p.locator('.cb-tabs a').count(),5);
  });
  await check('Laboratoire : VMG signée, projection et optimum vérifiés',async()=>{

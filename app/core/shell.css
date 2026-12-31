@@ -235,10 +235,6 @@
 .cb-tool span{max-width:100%;overflow-wrap:break-word}
 .cb-tool svg{width:26px;height:26px;flex:none;fill:none;stroke:var(--cb-accent);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .cb-quick .cb-tool{flex-direction:row;justify-content:flex-start;text-align:left;min-height:62px;padding:8px 12px;gap:10px}
-.cb-chips{display:flex;gap:8px;overflow-x:auto;margin:0 calc(-1*max(16px,env(safe-area-inset-right))) 4px calc(-1*max(16px,env(safe-area-inset-left)));padding:3px max(16px,env(safe-area-inset-left));scrollbar-width:none}
-.cb-chips::-webkit-scrollbar{display:none}
-.cb-chips button{flex:none;min-height:44px;padding:0 15px;border-radius:22px;background:var(--card);color:var(--ink);border:1px solid var(--line);font-size:15px;font-weight:600}
-.cb-chips button[aria-pressed=true]{background:var(--cb-ocean);border-color:var(--cb-ocean);color:#fff}
 .cb-app .cb-home-hero{grid-template-columns:minmax(0,1fr) auto;gap:16px;min-height:0;padding:18px;border-radius:20px}
 .cb-app .cb-home-hero h2{font-size:clamp(25px,3.4vw,36px);margin:4px 0}
 .cb-app .cb-home-hero .cb-progress{margin:10px 0 6px}
@@ -307,3 +303,18 @@
 @media(min-width:760px) and (max-width:1099px){.cb-app .cb-head .cb-search-label{display:none}.cb-app .cb-head .cb-action{padding:9px}}
 @media(min-width:760px) and (max-width:819px){.cb-app .cb-tabs a{padding:0 6px}}
 @media(min-width:1100px){.cb-app .cb-tabs{right:calc(max(24px,env(safe-area-inset-right)) + 224px)}}
+/* Dossiers : une carte par thème sur téléphone, contenus dépliés sur écran large. */
+.cb-dossiers{display:grid;gap:10px}
+.cb-dossier{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;min-height:76px;padding:11px 14px 11px 12px;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:var(--cb-radius);box-shadow:var(--cb-shadow)}
+.cb-dossier b{display:block;font-size:18px;font-weight:600;line-height:1.25}
+.cb-dossier small{display:block;color:var(--mut);font-size:14px;line-height:1.35}
+.cb-dossier svg,.cb-dossier-ouvert h2 svg{width:42px;height:42px;padding:9px;box-sizing:border-box;border-radius:13px;background:var(--sea2);fill:none;stroke:var(--cb-accent);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+@media(min-width:760px){
+ .cb-dossiers{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 24px;align-items:start}
+ .cb-tools+.cb-dossiers{margin-top:24px}
+ .cb-dossiers.cb-portes{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:stretch}
+ .cb-dossiers .cb-list{grid-template-columns:minmax(0,1fr)}
+ .cb-app .cb-dossier-ouvert h2{display:flex;align-items:center;gap:10px;margin:0 0 10px}
+}
+@media(min-width:1100px){.cb-dossiers{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(hover:hover){.cb-dossier:hover{border-color:var(--cb-accent)}}
